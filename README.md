@@ -28,3 +28,26 @@ cards, so we sorted them (full list and reasons in [`data/decks/effects.md`](dat
 drawn at random with a fixed seed (`--seed 42`), with at most 3 copies of any card. This keeps
 both decks at 40 cards without adding cards from outside the original lists, and the draw is
 reproducible.
+
+## Game engine: simplified rules
+
+The engine follows the official Yu-Gi-Oh! TCG Rulebook v9.0, with the simplifications below. The
+full rules of the game, written as the corpus for the `check_rules` tool, are in
+[`data/rules/RULES.md`](data/rules/RULES.md) (one section per rule, with a stable ID and the
+rulebook page).
+
+| Official rule | In our engine | Why |
+|---|---|---|
+| Draw, Standby, Main 1, Battle, Main 2, End phases | No Standby Phase | No card in the two decks uses it |
+| Chains: both players respond to each other with Traps and Quick-Play Spells | No chains. The non-turn player gets one **response window** after a summon and after an attack declaration, and may activate one Set Trap | Chains are the most complex part of the rules and out of the MVP scope |
+| Traps can be activated in almost any phase | Traps only in those two windows, during the opponent's turn | Follows from the response-window design |
+| Quick-Play Spells can be used in any phase, and on the opponent's turn once Set | Played like Normal Spells, in your own Main Phase | No chains, so no need for fast spells |
+| A Special Summon can be in face-up Attack or Defense Position | Always face-up Attack Position | One move per target instead of two |
+| If the attack target leaves the field before damage, the attacker may choose a new target ("replay") | The attack is lost; the attacker counts as having attacked | Avoids a second declaration step |
+| A FLIP effect triggered by an attack resolves after damage calculation | It resolves as soon as the monster is turned face-up, before damage | Simpler battle sequence; only 2 Flip monsters are affected |
+| At the End Phase, the player chooses which cards to discard above 6 | Automatic discard, lowest ATK first (Spells/Traps count as 0) | Avoids a discard move type for a rare situation |
+| Both players at 0 LP at once is a draw | Not handled | Damage always hits one player at a time with our cards; every game ends by LP or deck-out |
+| A 0 ATK monster cannot destroy by battle | Not handled | No monster in the two decks has 0 ATK and no effect lowers ATK |
+
+The engine also distinguishes **destroying** a card (battle or a "destroy" effect) from
+**tributing** it (a cost), as the rulebook does, so the move log records each correctly.
