@@ -173,8 +173,11 @@ def new_game(deck0: list[CardData], deck1: list[CardData], seed: int, first: int
     uids = iter(range(10_000))
     players = []
     for p, deck in enumerate((deck0, deck1)):
-        cards = [CardInstance(next(uids), c, owner=p, controller=p) for c in deck]
-        rng.shuffle(cards)
+        # Shuffle first, then number: a uid must not reveal a card's place in the
+        # (known) decklist, or a face-down card's uid would give away its identity.
+        shuffled = list(deck)
+        rng.shuffle(shuffled)
+        cards = [CardInstance(next(uids), c, owner=p, controller=p) for c in shuffled]
         players.append(PlayerState(deck=cards))
     for pl in players:
         for _ in range(START_HAND):

@@ -151,27 +151,35 @@ PHASE_NAMES = {Phase.BATTLE: "the Battle Phase", Phase.MAIN2: "Main Phase 2",
                Phase.END: "the End Phase"}
 
 
-def card_label(s: GameState, uid: int, viewer: int) -> str:
-    """How `viewer` refers to a card: never reveals an opponent's face-down card."""
+def card_label(s: GameState, uid: int, viewer: int | None) -> str:
+    """How `viewer` refers to a card: never reveals an opponent's face-down card.
+    viewer=None gives the public label used in the shared move log (hides every face-down card)."""
     c = s.find(uid)
-    side = "your" if c.controller == viewer else "the opponent's"
+    if viewer is None:
+        side = f"player {c.controller}'s"
+    else:
+        side = "your" if c.controller == viewer else "the opponent's"
+    hidden = c.pos == Pos.SET and (viewer is None or c.controller != viewer)
     pl = s.players[c.controller]
     zone_of = lambda zones: next((i + 1 for i, z in enumerate(zones) if z is c), None)
     if zone_of(pl.monsters):
         zone = zone_of(pl.monsters)
-        if c.pos == Pos.SET and c.controller != viewer:
-            return f"the opponent's face-down monster in zone {zone}"
+        if hidden:
+            return f"{side} face-down monster in zone {zone}"
         stats = f"ATK {c.atk}" if c.pos == Pos.ATK else f"DEF {c.defense}"
         state = {"atk": "attack position", "def": "defense position",
                  "set": "face-down"}[c.pos.value]
         return f"{side} {c.data.name} ({stats}, {state})"
     if zone_of(pl.spells):
         zone = zone_of(pl.spells)
-        if c.pos == Pos.SET and c.controller != viewer:
-            return f"the opponent's face-down Spell/Trap in zone {zone}"
+        if hidden:
+            return f"{side} face-down Spell/Trap in zone {zone}"
         return f"{side} {c.data.name}"
     if any(g is c for g in s.players[c.owner].graveyard):
-        owner = "your" if c.owner == viewer else "the opponent's"
+        if viewer is None:
+            owner = f"player {c.owner}'s"
+        else:
+            owner = "your" if c.owner == viewer else "the opponent's"
         return f"{c.data.name} from {owner} graveyard"
     return c.data.name                                   # in the viewer's hand
 

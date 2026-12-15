@@ -1,11 +1,13 @@
-"""Game engine (F3): turn loop and phases.
+"""Game engine: turn loop (F3) and move resolution (F5).
 
 Rules references (R-...) point to data/rules/RULES.md.
-F4 adds legal_moves() and F5 adds step(); until then next_phase() and
-end_turn() are the public way to advance the game.
+Players act only through step(move) with a move from legal_moves().
 """
-from .cards import CardData
-from .state import GameState, Phase, new_game
+from . import battle
+from .cards import CardData, Kind
+from .effects import EFFECTS
+from .moves import MT, Move, card_label, legal_moves
+from .state import GameState, Phase, Pos, Window, new_game
 
 HAND_LIMIT = 6
 
@@ -18,19 +20,35 @@ class IllegalMove(Exception):
 
 
 class Engine:
-    def __init__(self, deck0: list[CardData], deck1: list[CardData], seed: int, first: int = 0):
+    def __init__(self, deck0: list[CardData], deck1: list[CardData], seed: int,
+                 first: int = 0, effects=EFFECTS):
         self.seed = seed
+        self.effects = effects
         self.s: GameState = new_game(deck0, deck1, seed, first)
         self._log("game_start", first=first)
         self._start_turn()
+
+    @classmethod
+    def from_state(cls, s: GameState, effects=EFFECTS) -> "Engine":
+        """Resume from a saved position (scenarios, tests)."""
+        eng = cls.__new__(cls)
+        eng.seed, eng.effects, eng.s = None, effects, s
+        return eng
 
     # ------------------------------------------------------------------ helpers
     def find(self, uid: int):
         return self.s.find(uid)
 
     def decider(self) -> int:
-        """Player who must choose the next action (the responder during a window)."""
+        """Player who must choose the next move (the responder during a window)."""
         return self.s.window.responder if self.s.window else self.s.active
+
+    def legal_moves(self) -> list[Move]:
+        return legal_moves(self.s, self.effects)
+
+    def _pub(self, uid: int) -> str:
+        """Public label of a card for the shared log: never names a face-down card."""
+        return card_label(self.s, uid, None)
 
     def _log(self, kind: str, **kw):
         s = self.s
@@ -43,7 +61,245 @@ class Engine:
         if self.s.window is not None:
             raise IllegalMove("a response window is open")
 
-    # ------------------------------------------------------------ public actions
+    # ------------------------------------------------------------------- moves
+    def step(self, move: Move):
+        """Apply a legal move. Raises IllegalMove (and changes nothing) otherwise."""
+        if move not in self.legal_moves():
+            raise IllegalMove(f"not a legal move: {move}")
+        match move.type:
+            case MT.NORMAL_SUMMON | MT.TRIBUTE_SUMMON:
+                self._summon(move)
+            case MT.SET_MONSTER:
+                self._set_monster(move)
+            case MT.SET_ST:
+                self._set_spell_trap(move)
+            case MT.ACTIVATE:
+                self._activate(move)
+            case MT.FLIP_SUMMON:
+                self._flip_summon(move)
+            case MT.CHANGE_POS:
+                self._change_position(move)
+            case MT.ATTACK | MT.DIRECT_ATTACK:
+                self._declare_attack(move)
+            case MT.RESPOND:
+                self._respond(move)
+            case MT.PASS:
+                self._close_window()
+            case MT.NEXT_PHASE:
+                self.next_phase()
+            case MT.END_TURN:
+                self.end_turn()
+
+    def step_index(self, index: int):
+        moves = self.legal_moves()
+        if not isinstance(index, int) or not 0 <= index < len(moves):
+            raise IllegalMove(f"no move with index {index!r}")
+        self.step(moves[index])
+
+    def _take_from_hand(self, uid: int):
+        hand = self.s.me.hand
+        c = next(c for c in hand if c.uid == uid)
+        hand.remove(c)
+        return c
+
+    def _place_monster(self, uid: int, pos: Pos, tributes=()):
+        s = self.s
+        for t in tributes:                                             # R-SUM-02
+            self.send_to_graveyard(s.find(t), reason="tribute")
+        c = self._take_from_hand(uid)
+        s.me.monsters[s.me.free_monster_zone()] = c
+        c.pos, c.turn_placed, c.controller = pos, s.turn, s.active
+        s.me.normal_summon_used = True                                 # R-SUM-01/03
+        return c
+
+    def _summon(self, m: Move):
+        tribute_names = [self._pub(t) for t in m.tributes]
+        c = self._place_monster(m.card, Pos.ATK, m.tributes)
+        how = "Tribute Summoned" if m.tributes else "Normal Summoned"
+        text = f"Player {c.controller} {how} {c.data.name} (ATK {c.atk})"
+        if tribute_names:
+            text += " by tributing " + " and ".join(tribute_names)
+        self._log(m.type.value, card=c.data.name, uid=c.uid, text=text)
+        self._open_window("summon", c.uid)                             # R-TRP-02
+
+    def _set_monster(self, m: Move):
+        tribute_names = [self._pub(t) for t in m.tributes]
+        c = self._place_monster(m.card, Pos.SET, m.tributes)
+        text = f"Player {c.controller} Set a monster face-down"        # name hidden (R-INF-02)
+        if tribute_names:
+            text += " by tributing " + " and ".join(tribute_names)
+        self._log("set_monster", uid=c.uid, text=text)                 # no window: not a summon
+
+    def _set_spell_trap(self, m: Move):
+        s = self.s
+        c = self._take_from_hand(m.card)
+        s.me.spells[s.me.free_spell_zone()] = c
+        c.pos, c.turn_placed, c.controller = Pos.SET, s.turn, s.active
+        self._log("set_spell_trap", uid=c.uid,
+                  text=f"Player {s.active} Set a Spell/Trap card face-down")
+
+    def _activate(self, m: Move):
+        """R-SPL-02: place face-up in a zone, resolve, then send to the graveyard."""
+        s = self.s
+        c = s.find(m.card)
+        if any(h is c for h in s.me.hand):
+            self._take_from_hand(c.uid)
+            s.me.spells[s.me.free_spell_zone()] = c
+            c.controller = s.active
+        c.pos = None                       # face-up while resolving
+        text = f"Player {s.active} activated {c.data.name}"
+        if m.targets:
+            text += " targeting " + " and ".join(self._pub(t) for t in m.targets)
+        self._log("activate", card=c.data.name, uid=c.uid, targets=list(m.targets), text=text)
+        self.effects[c.data.effect].resolve(self, c, m.targets)
+        if s.find_on_field(c.uid):
+            self.send_to_graveyard(c, reason="resolved")
+
+    def _flip_summon(self, m: Move):
+        c = self.s.find(m.card)
+        c.pos_changed = True                                           # R-SUM-04
+        self._log("flip_summon", card=c.data.name, uid=c.uid,
+                  text=f"Player {c.controller} Flip Summoned {c.data.name} (ATK {c.atk})")
+        self.flip_face_up(c, Pos.ATK)
+        if self.s.winner is None and self.s.find_on_field(c.uid):
+            self._open_window("summon", c.uid)
+
+    def _change_position(self, m: Move):
+        c = self.s.find(m.card)
+        c.pos = Pos.DEF if c.pos == Pos.ATK else Pos.ATK               # R-POS-01
+        c.pos_changed = True
+        word = "attack" if c.pos == Pos.ATK else "defense"
+        self._log("change_position", card=c.data.name, uid=c.uid,
+                  text=f"Player {c.controller} changed {c.data.name} to {word} position")
+
+    def _declare_attack(self, m: Move):
+        a = self.s.find(m.card)
+        a.attacked = True
+        target = m.targets[0] if m.targets else None
+        if target is None:
+            text = f"Player {a.controller} attacked directly with {a.data.name} (ATK {a.atk})"
+        else:
+            text = f"Player {a.controller} attacked {self._pub(target)} with {a.data.name} (ATK {a.atk})"
+        self._log(m.type.value, card=a.data.name, uid=a.uid, target=target, text=text)
+        if not self._open_window("attack", a.uid, target):             # R-TRP-02
+            battle.resolve_attack(self, a.uid, target)
+
+    # ------------------------------------------------------------------ windows
+    def _open_window(self, event: str, source_uid: int, target_uid: int | None = None) -> bool:
+        """Open a window for the non-turn player if they have an eligible Set trap.
+        Not logged: the turn player must not learn that the opponent could respond."""
+        s = self.s
+        if s.winner is not None:
+            return False
+        s.window = Window(event=event, responder=1 - s.active,
+                          source_uid=source_uid, target_uid=target_uid)
+        if any(m.type == MT.RESPOND for m in self.legal_moves()):
+            return True
+        s.window = None
+        return False
+
+    def _respond(self, m: Move):
+        s = self.s
+        t = s.find(m.card)
+        t.pos = None                       # face-up while resolving
+        text = f"Player {t.controller} activated the trap {t.data.name}"
+        if m.targets:
+            text += " targeting " + " and ".join(self._pub(x) for x in m.targets)
+        self._log("activate_trap", player_responding=t.controller, card=t.data.name,
+                  uid=t.uid, targets=list(m.targets), text=text)
+        self.effects[t.data.effect].resolve(self, t, m.targets)     # window still open here
+        if s.find_on_field(t.uid):
+            self.send_to_graveyard(t, reason="resolved")
+        self._close_window()
+
+    def _close_window(self):
+        """Close the window; a declared attack then resolves (R-TRP-03)."""
+        w, self.s.window = self.s.window, None
+        if w.event == "attack" and self.s.winner is None:
+            battle.resolve_attack(self, w.source_uid, w.target_uid)
+
+    # ------------------------------------------- primitives used by effects (F6)
+    def _remove_from_field(self, card):
+        for p in self.s.players:
+            for zones in (p.monsters, p.spells):
+                for i, z in enumerate(zones):
+                    if z is card:
+                        zones[i] = None
+        card.pos, card.controller = None, card.owner
+        card.atk_mod = card.def_mod = 0
+        card.attacked = card.pos_changed = False
+        card.turn_placed = -1
+
+    def destroy(self, card, by_battle: bool = False) -> bool:
+        """Destroy a card on the field (R-GY-01). Returns False if Waboku protected it."""
+        if by_battle and self.s.players[card.controller].no_battle_destroy:   # R-EFF-13
+            self._log("battle_protected", card=card.data.name, uid=card.uid,
+                      text=f"{card.data.name} is not destroyed by battle (Waboku)")
+            return False
+        name = card.data.name                       # going to the public graveyard
+        self._remove_from_field(card)
+        self.s.players[card.owner].graveyard.append(card)
+        self._log("destroy", card=name, uid=card.uid, by_battle=by_battle,
+                  text=f"{name} was destroyed" + (" by battle" if by_battle else ""))
+        return True
+
+    def send_to_graveyard(self, card, reason: str):
+        """Send a field card to its owner's graveyard without destroying it (tribute, resolved card)."""
+        self._remove_from_field(card)
+        self.s.players[card.owner].graveyard.append(card)
+        if reason == "tribute":
+            self._log("tribute", card=card.data.name, uid=card.uid,
+                      text=f"{card.data.name} was tributed")
+
+    def damage(self, player: int, amount: int, battle: bool):
+        s = self.s
+        if s.winner is not None or amount <= 0:
+            return
+        if battle and s.players[player].no_battle_damage:                    # R-EFF-13
+            self._log("damage_prevented", target=player, amount=amount,
+                      text=f"Player {player} takes no battle damage (Waboku)")
+            return
+        s.players[player].lp -= amount
+        kind = "battle" if battle else "effect"
+        self._log("damage", target=player, amount=amount, battle=battle,
+                  text=f"Player {player} took {amount} {kind} damage "
+                       f"({s.players[player].lp} LP left)")
+        if s.players[player].lp <= 0:                                        # R-GEN-04
+            self._end_game(winner=1 - player, reason="lp")
+
+    def heal(self, player: int, amount: int):
+        self.s.players[player].lp += amount
+        self._log("heal", target=player, amount=amount,
+                  text=f"Player {player} gained {amount} LP ({self.s.players[player].lp} LP)")
+
+    def special_summon(self, uid: int, controller: int):
+        """Special Summon a monster from a graveyard in face-up attack position, no window (R-SUM-05)."""
+        s = self.s
+        c = s.find(uid)
+        s.players[c.owner].graveyard.remove(c)
+        pl = s.players[controller]
+        pl.monsters[pl.free_monster_zone()] = c
+        c.pos, c.turn_placed, c.controller = Pos.ATK, s.turn, controller
+        self._log("special_summon", card=c.data.name, uid=c.uid,
+                  text=f"Player {controller} Special Summoned {c.data.name} (ATK {c.atk})")
+
+    def return_to_hand(self, card):
+        """Return a field card to its owner's hand (R-GY-02)."""
+        label = self._pub(card.uid)                 # face-down cards stay unnamed
+        self._remove_from_field(card)
+        self.s.players[card.owner].hand.append(card)
+        self._log("return_to_hand", uid=card.uid, text=f"{label} was returned to the hand")
+
+    def flip_face_up(self, card, pos: Pos):
+        """Turn a face-down monster face-up; its FLIP effect resolves at once (R-BAT-04)."""
+        card.pos = pos
+        self._log("flip", card=card.data.name, uid=card.uid,
+                  text=f"{card.data.name} (ATK {card.atk} / DEF {card.defense}) was flipped face-up")
+        eff = self.effects.get(card.data.effect) if card.data.effect else None
+        if eff is not None and card.data.kind == Kind.MONSTER:     # only flip monsters are scripted
+            eff.resolve(self, card, ())
+
+    # ------------------------------------------------------- phases (F3)
     def next_phase(self):
         """Move to the next phase: Main 1 -> Battle -> Main 2 -> End (R-TRN-01)."""
         self._check_can_act()
@@ -63,7 +319,6 @@ class Engine:
         self.s.phase = Phase.END
         self._end_phase()
 
-    # ---------------------------------------------------------------- internals
     def _start_turn(self):
         """Draw Phase (R-TRN-02), then Main Phase 1. No Standby Phase (R-TRN-01)."""
         s = self.s
