@@ -51,3 +51,41 @@ rulebook page).
 
 The engine also distinguishes **destroying** a card (battle or a "destroy" effect) from
 **tributing** it (a cost), as the rulebook does, so the move log records each correctly.
+
+## Trying the engine (development only)
+
+> Temporary section for the team, until the LLM agent is connected. It will be replaced by the
+> demo app instructions.
+
+**1. Generate the decks** (they are not in git):
+
+```bash
+python data/export_cards.py                 # downloads data/cards.json (run from the repo root)
+python src/engine/build_decks.py            # original decklists
+python -m src.engine.adapt_decks --seed 42  # playable 40-card decks
+```
+
+**2. Run the tests:**
+
+```bash
+pytest -q                              # all engine tests
+pytest tests/engine/test_step.py -v    # one file, one line per test
+```
+
+**3. Play a duel in the terminal:**
+
+```bash
+python -m src.engine.play                 # you play both sides (hot seat)
+python -m src.engine.play --you 0         # you are Yugi, Kaiba plays random moves
+python -m src.engine.play --you 1         # you are Kaiba
+python -m src.engine.play --you none      # watch two random players
+python -m src.engine.play --seed 7 --first 1
+```
+
+At each prompt, type the number of a move, `l` to print the whole log, or `q` to quit. The board
+is shown from the side of the player who must choose: the opponent's hand and face-down cards
+stay hidden, exactly as the agent will see them. During a response window, a
+`>>> RESPONSE WINDOW` line shows what the opponent just did.
+
+Until the card effects are added (F6), Spell and Trap cards can only be Set; summons, position
+changes, attacks and battles already work.
