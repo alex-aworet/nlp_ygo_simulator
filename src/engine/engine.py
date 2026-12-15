@@ -4,6 +4,7 @@ Rules references (R-...) point to data/rules/RULES.md.
 Players act only through step(move) with a move from legal_moves().
 """
 from . import battle
+from . import view as view_mod
 from .cards import CardData, Kind
 from .effects import EFFECTS
 from .moves import MT, Move, card_label, legal_moves
@@ -45,6 +46,14 @@ class Engine:
 
     def legal_moves(self) -> list[Move]:
         return legal_moves(self.s, self.effects)
+
+    def view(self, player: int, log_size: int = view_mod.LOG_SIZE) -> dict:
+        """What `player` sees, as a JSON-serialisable dict (F7, docs/engine_contract.md)."""
+        return view_mod.view(self, player, log_size)
+
+    def moves_for(self, player: int) -> list[dict]:
+        """Legal moves as dicts with index and description; [] if `player` is not the decider."""
+        return view_mod.move_dicts(self, player)
 
     def _pub(self, uid: int) -> str:
         """Public label of a card for the shared log: never names a face-down card."""
@@ -234,22 +243,24 @@ class Engine:
         """Destroy a card on the field (R-GY-01). Returns False if Waboku protected it."""
         if by_battle and self.s.players[card.controller].no_battle_destroy:   # R-EFF-13
             self._log("battle_protected", card=card.data.name, uid=card.uid,
-                      text=f"{card.data.name} is not destroyed by battle (Waboku)")
+                      text=f"Player {card.controller}'s {card.data.name} is not destroyed by battle (Waboku)")
             return False
         name = card.data.name                       # going to the public graveyard
+        who = card.controller
         self._remove_from_field(card)
         self.s.players[card.owner].graveyard.append(card)
         self._log("destroy", card=name, uid=card.uid, by_battle=by_battle,
-                  text=f"{name} was destroyed" + (" by battle" if by_battle else ""))
+                  text=f"Player {who}'s {name} was destroyed" + (" by battle" if by_battle else ""))
         return True
 
     def send_to_graveyard(self, card, reason: str):
         """Send a field card to its owner's graveyard without destroying it (tribute, resolved card)."""
+        who = card.controller
         self._remove_from_field(card)
         self.s.players[card.owner].graveyard.append(card)
         if reason == "tribute":
             self._log("tribute", card=card.data.name, uid=card.uid,
-                      text=f"{card.data.name} was tributed")
+                      text=f"Player {who}'s {card.data.name} was tributed")
 
     def damage(self, player: int, amount: int, battle: bool):
         s = self.s
@@ -257,7 +268,7 @@ class Engine:
             return
         if battle and s.players[player].no_battle_damage:                    # R-EFF-13
             self._log("damage_prevented", target=player, amount=amount,
-                      text=f"Player {player} takes no battle damage (Waboku)")
+                      text=f"Waboku prevents the battle damage to Player {player}")
             return
         s.players[player].lp -= amount
         kind = "battle" if battle else "effect"
@@ -278,7 +289,7 @@ class Engine:
         card.def_mod += defense
         what = " and ".join(f"{v:+d} {k}" for k, v in (("ATK", atk), ("DEF", defense)) if v)
         self._log("boost", card=card.data.name, uid=card.uid,
-                  text=f"{card.data.name} gains {what} until the end of the turn "
+                  text=f"Player {card.controller}'s {card.data.name} gains {what} until the end of the turn "
                        f"(now ATK {card.atk} / DEF {card.defense})")
 
     def special_summon(self, uid: int, controller: int):
@@ -303,7 +314,8 @@ class Engine:
         """Turn a face-down monster face-up; its FLIP effect resolves at once (R-BAT-04)."""
         card.pos = pos
         self._log("flip", card=card.data.name, uid=card.uid,
-                  text=f"{card.data.name} (ATK {card.atk} / DEF {card.defense}) was flipped face-up")
+                  text=f"Player {card.controller}'s {card.data.name} (ATK {card.atk} / DEF {card.defense}) "
+                       "was flipped face-up")
         eff = self.effects.get(card.data.effect) if card.data.effect else None
         if eff is not None and card.data.kind == Kind.MONSTER:     # only flip monsters are scripted
             eff.resolve(self, card, ())

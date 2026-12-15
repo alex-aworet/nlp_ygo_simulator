@@ -211,8 +211,8 @@ class Waboku(Effect):
     def resolve(self, eng, card, targets):
         p = eng.s.players[card.controller]
         p.no_battle_damage = p.no_battle_destroy = True
-        eng._log("waboku", text=f"Player {card.controller} takes no battle damage and their "
-                                "monsters cannot be destroyed by battle this turn")
+        eng._log("waboku", text=f"Waboku protects Player {card.controller} from battle damage "
+                                "and destruction by battle this turn")
 
 
 @register("Two-Pronged Attack")

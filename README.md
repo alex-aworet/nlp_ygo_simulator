@@ -57,6 +57,14 @@ rulebook page).
 The engine also distinguishes **destroying** a card (battle or a "destroy" effect) from
 **tributing** it (a cost), as the rulebook does, so the move log records each correctly.
 
+## Engine ↔ agent contract
+
+The agent plays through `Engine.view(player)` (what its player sees, as JSON) and
+`Engine.moves_for(player)` (the legal moves, each with an index and an English description), and
+answers with an index. The view hides the opponent's hand and face-down cards, and contains **no
+card effect text**, so the agent must use `check_card` and `check_rules` to learn what a card does.
+Format, examples and the invalid-answer rule: [`docs/engine_contract.md`](docs/engine_contract.md).
+
 ## Trying the engine (development only)
 
 > Temporary section for the team, until the LLM agent is connected. It will be replaced by the
