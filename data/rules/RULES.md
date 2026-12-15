@@ -327,7 +327,9 @@ In a response window, the responding player chooses **one** eligible Set Trap to
 passes. Only one card can be activated per window, and the turn player cannot respond to it. The
 Trap resolves immediately and is sent to the graveyard, then play continues: after a summon window
 the turn player keeps playing their Main Phase; after an attack window the battle continues if the
-attacking monster is still on the field.
+attacking monster is still on the field in Attack Position and the target is still on the field
+(R-BAT-03). If the window is passed, nothing is revealed: the turn player does not learn that a
+window was open.
 **Simplification:** a player can only activate Traps during the opponent's turn, in these windows.
 The official rules allow Traps in almost any phase of either player's turn (*Rulebook p.26,
 p.31–36*).
@@ -361,6 +363,8 @@ opponent controls a monster. After the declaration, the opponent may get an atta
 example, destroyed by a Trap during the attack window), the attack ends with no damage and the
 attacking monster **counts as having attacked** this turn. In the official rules this causes a
 "replay", where the attacker may choose a new target or not attack (*Rulebook p.35*).
+If the **attacking** monster leaves the field during the attack window (for example, destroyed by
+Two-Pronged Attack), the attack stops and no damage is calculated.
 
 ### R-BAT-04 Attacking a face-down monster
 When a face-down Defense Position monster is attacked, it is turned face-up in Defense Position and
@@ -470,6 +474,11 @@ in each deck, all cards in both graveyards, and every face-up card on the field.
 Hidden from the opponent: the cards in a player's hand, the order of the cards in each deck, and
 face-down cards on the field (Set monsters and Set Spell or Trap cards). The agent sees only what
 its player would see: it never sees the opponent's hand or face-down cards.
+In this game, a card's name is revealed only when it is face-up or in a graveyard. These events stay
+anonymous: setting a card ("Set a monster", "Set a Spell/Trap card"), drawing, a face-down card
+targeted by an effect or returned to the hand (it is named "the face-down Spell/Trap in zone 2"),
+and a response window that was passed. De-Spell and Remove Trap give away one fact: when nothing is
+destroyed, the player learns that the target was not a Spell (or not a Trap).
 *Rulebook p.20, p.46.*
 
 ---
@@ -504,28 +513,33 @@ Face-down monsters are ignored.
 **When:** during your Main Phase.
 
 ### R-EFF-05 De-Spell (Spell)
-**Effect:** target 1 face-up Spell, or 1 Set Spell or Trap card, on the field; destroy it if it is
-a Spell. If the target is a Set Trap, it is not destroyed and stays where it is.
+**Effect:** target 1 Set Spell or Trap card on the field, on either side (not De-Spell itself);
+destroy it if it is a Spell. If the target is a Set Trap, it is not destroyed and stays face-down
+where it is, without being revealed.
 **When:** during your Main Phase, only if there is a possible target.
+In this game Spells are never face-up on the field outside their own resolution, so only Set cards
+can be targeted.
 
 ### R-EFF-06 Remove Trap (Spell)
 **Effect:** target 1 Set card in your opponent's Spell & Trap Zones; destroy it if it is a Trap.
-If it is a Spell, it is not destroyed and stays where it is.
+If it is a Spell, it is not destroyed and stays face-down where it is, without being revealed.
 **When:** during your Main Phase, only if the opponent has a Set Spell or Trap card.
 **Simplification:** the real card destroys a face-up Trap. In this game Traps never stay face-up
 on the field (they resolve and go to the graveyard at once), so the card targets Set cards instead.
 
 ### R-EFF-07 Mystical Space Typhoon (Quick-Play Spell)
-**Effect:** target 1 Spell or Trap card on the field, face-up or face-down, on either side; destroy
-it.
+**Effect:** target 1 Set Spell or Trap card on the field, on either side (not Mystical Space Typhoon
+itself); destroy it. Spells and Traps are never face-up on the field outside their own resolution,
+so the targets are always Set cards.
 **When:** during your Main Phase only (see R-SPL-04), only if there is a possible target.
 It is the main way to remove a Set Trap such as Trap Hole before summoning.
 
 ### R-EFF-08 Giant Trunade (Spell)
 **Effect:** return all other Spell and Trap cards on the field, on both sides, to their owners'
 hands. Giant Trunade itself then goes to the graveyard.
-**When:** during your Main Phase.
-Returned Traps must be Set again and wait a turn before they can be activated.
+**When:** during your Main Phase. It can be activated even if there is no other Spell or Trap on
+the field; it then does nothing.
+Returned cards are not revealed to the other player. Returned Traps must be Set again and wait a turn before they can be activated.
 
 ### R-EFF-09 Trap Hole (Trap)
 **Effect:** destroy the monster that was just summoned.

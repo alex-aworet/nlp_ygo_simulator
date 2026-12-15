@@ -272,6 +272,15 @@ class Engine:
         self._log("heal", target=player, amount=amount,
                   text=f"Player {player} gained {amount} LP ({self.s.players[player].lp} LP)")
 
+    def boost(self, card, atk: int = 0, defense: int = 0):
+        """Temporary ATK/DEF change until the end of the turn (R-END-01)."""
+        card.atk_mod += atk
+        card.def_mod += defense
+        what = " and ".join(f"{v:+d} {k}" for k, v in (("ATK", atk), ("DEF", defense)) if v)
+        self._log("boost", card=card.data.name, uid=card.uid,
+                  text=f"{card.data.name} gains {what} until the end of the turn "
+                       f"(now ATK {card.atk} / DEF {card.defense})")
+
     def special_summon(self, uid: int, controller: int):
         """Special Summon a monster from a graveyard in face-up attack position, no window (R-SUM-05)."""
         s = self.s

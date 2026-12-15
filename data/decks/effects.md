@@ -17,8 +17,8 @@ same deck, picked at random with a fixed seed, with at most 3 copies of any card
 at 40 cards.
 
 Engine constraints the simplifications follow: no chains, and traps can only be activated
-in a **response window**, which the engine opens for the opponent after a Normal or Flip
-Summon (`summon`) and after an attack declaration (`attack`). A trap cannot be activated on
+in a **response window**, which the engine opens for the opponent after a Normal, Tribute or
+Flip Summon (`summon`) and after an attack declaration (`attack`). A trap cannot be activated on
 the turn it was Set. Quick-Play spells are played as normal spells, during your own Main Phase.
 
 ## Scripted effects (16)
@@ -29,11 +29,11 @@ the turn it was Set. Quick-Play spells are played as normal spells, during your 
 | 2 | Monster Reborn | Kaiba | Spell | Your Main Phase, a monster in either GY and a free zone | Special Summon 1 monster from either GY in attack position (opens no `summon` window, so Trap Hole cannot respond) |
 | 3 | Fissure | Yugi, Kaiba | Spell | Your Main Phase, the opponent has a face-up monster | Destroy the opponent's face-up monster with the lowest ATK (first one if tied) |
 | 4 | Dian Keto the Cure Master | Yugi | Spell | Your Main Phase | Gain 1000 LP |
-| 5 | De-Spell | Yugi, Kaiba | Spell | Your Main Phase, a target exists | Target 1 face-up Spell or 1 Set Spell/Trap; destroy it if it is a Spell (a Set Trap stays) |
-| 6 | Remove Trap | Yugi, Kaiba | Spell | Your Main Phase, a target exists | **Simplified:** target 1 Set card in the opponent's Spell/Trap zone; destroy it if it is a Trap. The real card targets face-up Traps, which never stay on the field once continuous traps are removed |
-| 7 | Mystical Space Typhoon | Kaiba | Spell (Quick-Play, played as normal) | Your Main Phase, a target exists | Destroy 1 Spell/Trap on the field |
-| 8 | Giant Trunade | Kaiba | Spell | Your Main Phase | Return all other Spells/Traps on the field to their owners' hands |
-| 9 | Trap Hole | Yugi, Kaiba | Trap | `summon` window: the opponent Normal or Flip Summoned a monster with ATK ≥ 1000 | Destroy that monster |
+| 5 | De-Spell | Yugi, Kaiba | Spell | Your Main Phase, a target exists | Target 1 Set Spell/Trap on either side (not itself); destroy it if it is a Spell (a Set Trap stays face-down, unrevealed) |
+| 6 | Remove Trap | Yugi, Kaiba | Spell | Your Main Phase, a target exists | **Simplified:** target 1 Set card in the opponent's Spell/Trap zone; destroy it if it is a Trap (a Spell stays face-down, unrevealed). The real card targets face-up Traps, which never stay on the field once continuous traps are removed |
+| 7 | Mystical Space Typhoon | Kaiba | Spell (Quick-Play, played as normal) | Your Main Phase, a target exists | Destroy 1 Set Spell/Trap on the field (not itself) |
+| 8 | Giant Trunade | Kaiba | Spell | Your Main Phase (even with nothing to return) | Return all other Spells/Traps on the field to their owners' hands, unrevealed |
+| 9 | Trap Hole | Yugi, Kaiba | Trap | `summon` window: the opponent Normal, Tribute or Flip Summoned a monster with ATK ≥ 1000 | Destroy that monster |
 | 10 | Just Desserts | Kaiba | Trap | Any response window | Inflict 500 damage per monster the opponent controls |
 | 11 | Reinforcements | Kaiba | Trap | Any response window, a face-up monster exists | 1 face-up monster gains 500 ATK until the end of the turn |
 | 12 | Castle Walls | Yugi | Trap | Any response window, a face-up monster exists | 1 face-up monster gains 500 DEF until the end of the turn |
@@ -42,10 +42,12 @@ the turn it was Set. Quick-Play spells are played as normal spells, during your 
 | 15 | Man-Eater Bug | Yugi | Flip monster | When flipped face-up (Flip Summon or attacked while Set) | **Simplified:** destroy the opponent's monster with the highest ATK, instead of a chosen target |
 | 16 | Trap Master | Yugi | Flip monster | When flipped face-up | **Simplified:** destroy 1 Set Trap the opponent controls (the first one); nothing if there is none |
 
-Engine needs coming from this list (for F2 to F6):
-- a temporary **DEF** modifier next to `atk_mod` (Castle Walls);
-- a "cannot be destroyed by battle" turn flag next to `no_battle_damage` (Waboku);
-- a hook for Flip effects (`on_flip`) and for the two response windows.
+Implementation: one class per card in `src/engine/effects.py` (F6), registered under the card's
+exact name. Effects only use the engine's primitives (`destroy`, `damage`, `heal`, `boost`,
+`special_summon`, `return_to_hand`): `boost` gives the temporary ATK/DEF bonus (Reinforcements,
+Castle Walls), the turn flags `no_battle_damage` / `no_battle_destroy` implement Waboku, and
+`flip_face_up` triggers the two Flip effects. Monster Reborn offers one target per monster name
+and graveyard (copies are equivalent).
 
 ## Effect monsters played as vanilla (6)
 

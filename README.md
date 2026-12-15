@@ -2,8 +2,10 @@
 
 ## Game engine: decks and effects
 
-The engine plays two early starter decks, Yugi and Kaiba, with simplified rules
-(Normal and Tribute Summon, Set, battle, direct attacks, life points, no chains).
+The engine plays two early starter decks, Yugi and Kaiba, with simplified rules: Normal, Tribute
+and Flip Summons, Set cards, position changes, battle and direct attacks, life points, 16 scripted
+card effects, and one response window instead of chains. Each player only ever sees what their
+side of the table would see: the move list and the game log never name a face-down card.
 
 **Building the decks**
 
@@ -19,6 +21,9 @@ cards, so we sorted them (full list and reasons in [`data/decks/effects.md`](dat
 - **16 scripted effects**: the cards used in the example scenarios (Dark Hole, Monster Reborn,
   Trap Hole) and the effects that reduce to simple engine actions (destroy, damage, heal,
   temporary ATK/DEF change, return to hand).
+  Each one is a small class in `src/engine/effects.py` that only calls the engine's actions, so
+  an effect cannot break a rule; a test checks that the registered effects match the list in
+  `src/engine/cards.py` exactly.
 - **6 effect monsters played as vanilla**: an unscripted monster keeps its stats, so it stays useful.
 - **10 spells and traps removed**: an unscripted spell or trap would do nothing. Equip spells and
   field spells are among them: they need modifiers that last while the card stays on the field,
@@ -86,6 +91,3 @@ At each prompt, type the number of a move, `l` to print the whole log, or `q` to
 is shown from the side of the player who must choose: the opponent's hand and face-down cards
 stay hidden, exactly as the agent will see them. During a response window, a
 `>>> RESPONSE WINDOW` line shows what the opponent just did.
-
-Until the card effects are added (F6), Spell and Trap cards can only be Set; summons, position
-changes, attacks and battles already work.
