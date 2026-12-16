@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments and secrets
+venv/
+.venv/
+.env
+
+# Data: download with export_cards.py, never commit
+data/cards.json
+results/
+
+# OS / tools
+.DS_Store
+.impeccable/
+# Generated decks: rebuilt from the card data (cleaning owned by the data pipeline)
+data/decks/*.json
