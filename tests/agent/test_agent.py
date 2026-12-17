@@ -102,3 +102,20 @@ def test_full_game_against_random_bot(seat, tmp_path):
     assert res["invalid"][seat] == 0 and res["defaults"][seat] == 0
     lines = (tmp_path / "d.jsonl").read_text().splitlines()
     assert len(lines) == res["decisions"][seat]
+
+
+def test_contextual_calibration_removes_a_label_bias():
+    """The model prefers label 0 with or without the board: calibration keeps only what the board adds."""
+    eng = main_phase()
+    moves = eng.moves_for(0)
+
+    def policy(texts, opts):
+        bias = [5.0 if o == "0" else 0.0 for o in opts]
+        if texts[-1].startswith("<|im_start|>user\nN/A"):
+            return bias
+        return [b + (1.0 if o == "1" else 0.0) for b, o in zip(bias, opts)]
+
+    raw = LLMAgent(FakeLLM(policy=policy), AgentConfig(few_shot=False))
+    cal = LLMAgent(FakeLLM(policy=policy), AgentConfig(few_shot=False, calibrate=True))
+    assert raw.choose(eng.view(0), moves) == 0
+    assert cal.choose(eng.view(0), moves) == 1

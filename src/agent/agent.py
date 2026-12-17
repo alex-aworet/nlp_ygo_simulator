@@ -17,7 +17,7 @@ from pathlib import Path
 from . import lookup
 from .llm import END, assistant_start, chat_block
 from .prompts import ASK_MOVE, ASK_RULE_QUESTION, build_prefix, tool_menu_text
-from .render import LOG_LINES, move_labels, render_turn
+from .render import LOG_LINES, move_labels, render_moves, render_turn
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
 NO_LOOKUP = "No lookup: choose a move now"
@@ -33,6 +33,7 @@ class AgentConfig:
     max_card_options: int = 5      # check_card entries in the menu
     log_lines: int = LOG_LINES     # recent events shown
     rule_words: int = 70           # words kept from each returned rule / card text
+    calibrate: bool = False        # contextual calibration of the move labels (see _decide)
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -143,12 +144,24 @@ class LLMAgent:
             raw = sess.generate(max_new_tokens=6)
             out.update(raw=raw, answer=parse_index(raw))
         else:
-            logp = sess.score(move_labels(moves))
+            labels = move_labels(moves)
+            logp = sess.score(labels)
+            if cfg.calibrate:
+                # Contextual calibration (Zhao et al., 2021, "Calibrate Before Use"): ask the same
+                # question with the board replaced by "N/A". What the model still prefers then is a
+                # bias for a label or a wording, not a reading of the position; subtract it.
+                cf = self.llm.session(self.prefix)
+                cf.append(chat_block("user", "N/A\nLegal moves:\n" + render_moves(moves) + "\n"
+                                     + ASK_MOVE) + assistant_start())
+                prior = cf.score(labels)
+                out["calibration_tokens"] = cf.prefill_tokens
+                logp = [a - b for a, b in zip(logp, prior)]
             probs = softmax(logp)
             best = max(range(len(moves)), key=lambda i: probs[i])
             top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
             out.update(answer=moves[best]["index"],
-                       probs={moves[i]["index"]: round(probs[i], 4) for i in top})
+                       probs={moves[i]["index"]: round(probs[i], 4) for i in top},
+                       all_probs=[round(p, 4) for p in probs])
         out["prompt_tokens"] = sess.prefill_tokens
         return out
 
