@@ -78,8 +78,11 @@ class LocalLLM:
     def _forward(self, ids: list[int], cache):
         """Read `ids` after what is already in `cache` (updated in place); return next-token logits."""
         torch = self.torch
+        # logits_to_keep=1: only the last position goes through the output layer. Without it, a
+        # 700-token prompt makes a 700 x 151,936 logits matrix (425 MB) that is thrown away.
         with torch.inference_mode():
-            out = self.model(input_ids=torch.tensor([ids]), cache=cache, use_cache=True)
+            out = self.model(input_ids=torch.tensor([ids]), cache=cache, use_cache=True,
+                             logits_to_keep=1)
         return out.logits[0, -1].float(), cache
 
     def session(self, prefix: str) -> "Session":
