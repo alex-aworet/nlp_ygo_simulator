@@ -1,7 +1,9 @@
 """The LLM duel agent: a Player (docs/engine_contract.md) backed by a local LLM.
 
 One decision:
-1. one legal move only -> play it without calling the model (fast path);
+1. one legal move only -> play it without calling the model (fast path); only "Go to the next
+   phase" and "End your turn" -> go to the next phase (pruning: ending the turn can never be
+   better, since the next phase still allows it, so the model is not asked);
 2. optional lookups (`tools=True`): the model picks from a menu "no lookup / check_card(X) /
    check_rules", at most MAX_TOOL_CALLS times; results are added to the conversation;
 3. the model picks a move: scoring over the legal indices (default) or free generation.
@@ -20,6 +22,7 @@ from .prompts import ASK_MOVE, ASK_RULE_QUESTION, build_prefix, tool_menu_text
 from .render import LOG_LINES, move_labels, render_content_free, render_turn
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
+PRUNABLE = {"next_phase", "end_turn"}
 NO_LOOKUP = "No lookup: choose a move now"
 RULES_OPTION = "check_rules: ask a question about the rules"
 
@@ -34,6 +37,7 @@ class AgentConfig:
     log_lines: int = LOG_LINES     # recent events shown
     rule_words: int = 70           # words kept from each returned rule / card text
     calibrate: bool = False        # contextual calibration of the move labels (see _decide)
+    prune: bool = True             # next_phase without the model when only phase moves are legal
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -118,6 +122,9 @@ class LLMAgent:
                "n_moves": len(moves), "retry": bool(view.get("error")), "tool_calls": []}
         if len(moves) == 1:
             rec.update(mode="fast", answer=moves[0]["index"])
+        elif self.config.prune and {m["type"] for m in moves} <= PRUNABLE:
+            rec.update(mode="pruned",
+                       answer=next(m["index"] for m in moves if m["type"] == "next_phase"))
         else:
             rec.update(mode="llm", **self._decide(view, moves, rec["tool_calls"]))
         ans = rec["answer"]

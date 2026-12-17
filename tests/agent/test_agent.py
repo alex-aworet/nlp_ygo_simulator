@@ -126,3 +126,16 @@ def test_contextual_calibration_removes_a_label_bias():
     # the prior depends on the labels only: computed once, then reused
     cal.choose(eng.view(0), moves)
     assert len(llm.sessions) == 3
+
+
+def test_phase_moves_only_are_pruned():
+    """With only "next phase" and "end turn" legal, the agent goes to the next phase, no model call."""
+    llm = FakeLLM()
+    agent = LLMAgent(llm)
+    moves = [{"index": 0, "type": "next_phase", "description": "Go to Main Phase 2"},
+             {"index": 1, "type": "end_turn", "description": "End your turn"}]
+    view = main_phase().view(0)
+    assert agent.choose(view, moves) == 0
+    assert llm.sessions == [] and agent.records[0]["mode"] == "pruned"
+    asked = LLMAgent(FakeLLM(), AgentConfig(prune=False))      # the flag turns it off
+    assert asked.choose(view, moves) == 1 and asked.records[0]["mode"] == "llm"
