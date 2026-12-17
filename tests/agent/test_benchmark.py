@@ -37,3 +37,13 @@ def test_fixed_baselines():
     rows = bm.run_agent(bm.FixedPolicy("pass"), ps)
     s = bm.summarize(rows)
     assert s["passivity"] == 1.0 and 0 < s["accuracy"] < s["random_expected"]
+
+
+def test_shuffled_moves_keep_the_same_good_moves():
+    ps = bm.load_positions("dev")
+    plain = bm.run_agent(bm.FixedPolicy("pass"), ps)
+    shuf = bm.run_agent(bm.FixedPolicy("pass"), ps, shuffle_seed=1)
+    # a policy that reads move types, not places, gives the same answers in any order
+    assert [r["correct"] for r in plain] == [r["correct"] for r in shuf]
+    first = bm.summarize(bm.run_agent(bm.FixedPolicy("first"), ps, shuffle_seed=1))
+    assert first["accuracy"] < 0.59                       # the first-move baseline loses its edge

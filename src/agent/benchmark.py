@@ -141,11 +141,22 @@ def summarize(rows: list[dict]) -> dict:
     return out
 
 
-def run_agent(agent, positions: list[dict]) -> list[dict]:
+def shuffled(moves: list[dict], seed: int) -> list[dict]:
+    """The same moves in another order, re-indexed 0..n-1; 'engine_index' keeps the original index."""
+    order = list(range(len(moves)))
+    random.Random(seed).shuffle(order)
+    return [{**moves[j], "index": i, "engine_index": moves[j]["index"]} for i, j in enumerate(order)]
+
+
+def run_agent(agent, positions: list[dict], shuffle_seed: int | None = None) -> list[dict]:
+    """Ask the agent each position. With shuffle_seed, the moves are shown in a random order: an
+    agent that reads the position does not care, an agent with a bias for a label or a place does."""
     cards, rows = _cards(), []
-    for spec in positions:
+    for k, spec in enumerate(positions):
         eng = build(spec, cards)
         view, moves = eng.view(spec["seat"]), eng.moves_for(spec["seat"])
+        if shuffle_seed is not None:
+            moves = shuffled(moves, shuffle_seed * 1000 + k)
         good = good_indices(spec, eng, moves)
         agent.game_id = spec["id"]
         t0 = time.perf_counter()
@@ -182,6 +193,27 @@ class FixedPolicy:
         return moves[0]["index"]
 
 
+def report(split: str, reference: str | None = None) -> str:
+    """Markdown table of every saved run on `split`; with `reference`, the paired difference."""
+    runs = sorted(OUT.glob(f"*_{split}.summary.json"))
+    ref_rows = None
+    if reference:
+        ref_rows = [json.loads(l) for l in (OUT / f"{reference}.jsonl").read_text().splitlines()]
+    lines = ["| Run | Accuracy | 95 % CI | Passivity | p(good) | s / decision | vs reference |",
+             "|---|---|---|---|---|---|---|"]
+    for f in runs:
+        s = json.loads(f.read_text(encoding="utf-8"))
+        diff = ""
+        if ref_rows is not None and s["run"] != reference:
+            rows = [json.loads(l) for l in (OUT / f"{s['run']}.jsonl").read_text().splitlines()]
+            d, (lo, hi) = paired_diff_ci([float(r["correct"]) for r in ref_rows],
+                                         [float(r["correct"]) for r in rows])
+            diff = f"{d:+.3f} [{lo:+.3f}, {hi:+.3f}]"
+        lines.append(f"| {s['run']} | {s['accuracy']:.3f} | {s['ci95'][0]:.3f}-{s['ci95'][1]:.3f} | "
+                     f"{s['passivity']:.2f} | {s.get('mean_p_good', '')} | {s.get('mean_latency_s', '')} | {diff} |")
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Decision benchmark of the agent.")
     ap.add_argument("--split", choices=["dev", "test", "all"], default="dev")
@@ -191,15 +223,22 @@ def main():
     ap.add_argument("--choice", choices=["score", "generate"], default="score")
     ap.add_argument("--calibrate", action="store_true", help="contextual calibration of the labels")
     ap.add_argument("--baselines", action="store_true", help="only the no-model baselines")
+    ap.add_argument("--shuffle", type=int, default=None, metavar="SEED",
+                    help="show the moves in a random order (position-bias control)")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--report", metavar="REFERENCE_RUN", nargs="?", const="",
+                    help="print the table of saved runs on --split (paired difference vs a run)")
     a = ap.parse_args()
+    if a.report is not None:
+        print(report(a.split, a.report or None))
+        return
 
     positions = load_positions(a.split)
     check_positions(positions)
     OUT.mkdir(parents=True, exist_ok=True)
     if a.baselines:
         for kind in ("first", "pass"):
-            rows = run_agent(FixedPolicy(kind), positions)
+            rows = run_agent(FixedPolicy(kind), positions, a.shuffle)
             print(kind, json.dumps(summarize(rows)))
         return
 
@@ -209,8 +248,9 @@ def main():
     llm = LocalLLM(model)
     agent = LLMAgent(llm, cfg)
     run = (f"{model.split('/')[-1]}_{'zs' if a.zero_shot else 'fs'}{'_tools' if a.tools else ''}"
-           f"_{a.choice}{'_cal' if a.calibrate else ''}{a.tag}_{a.split}")
-    rows = run_agent(agent, positions)
+           f"_{a.choice}{'_cal' if a.calibrate else ''}"
+           f"{f'_shuf{a.shuffle}' if a.shuffle is not None else ''}{a.tag}_{a.split}")
+    rows = run_agent(agent, positions, a.shuffle)
     summary = {"run": run, "config": agent.describe(), **summarize(rows)}
     with open(OUT / f"{run}.jsonl", "w", encoding="utf-8") as f:
         for r in rows:
