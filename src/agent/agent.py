@@ -1,0 +1,199 @@
+"""The LLM duel agent: a Player (docs/engine_contract.md) backed by a local LLM.
+
+One decision:
+1. one legal move only -> play it without calling the model (fast path);
+2. optional lookups (`tools=True`): the model picks from a menu "no lookup / check_card(X) /
+   check_rules", at most MAX_TOOL_CALLS times; results are added to the conversation;
+3. the model picks a move: scoring over the legal indices (default) or free generation.
+Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
+"""
+import json
+import math
+import re
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from . import lookup
+from .llm import END, assistant_start, chat_block
+from .prompts import ASK_MOVE, ASK_RULE_QUESTION, build_prefix, tool_menu_text
+from .render import LOG_LINES, move_labels, render_turn
+
+PHASE_MOVES = {"next_phase", "end_turn", "pass"}
+NO_LOOKUP = "No lookup: choose a move now"
+RULES_OPTION = "check_rules: ask a question about the rules"
+
+
+@dataclass
+class AgentConfig:
+    few_shot: bool = True          # 3 solved examples in the prefix
+    tools: bool = False            # allow check_card / check_rules before the move
+    choice: str = "score"          # "score" (constrained) or "generate" (free answer, parsed)
+    max_tool_calls: int = 2        # per decision (docs/tools_contract.md)
+    max_card_options: int = 5      # check_card entries in the menu
+    log_lines: int = LOG_LINES     # recent events shown
+    rule_words: int = 70           # words kept from each returned rule / card text
+
+
+def softmax(xs: list[float]) -> list[float]:
+    m = max(xs)
+    e = [math.exp(x - m) for x in xs]
+    z = sum(e)
+    return [v / z for v in e]
+
+
+def parse_index(text: str) -> int:
+    """First integer in a generated answer, -1 if there is none (engine contract)."""
+    m = re.search(r"\d+", text)
+    return int(m.group()) if m else -1
+
+
+def clip_words(text: str, n: int) -> str:
+    words = text.split()
+    return " ".join(words[:n]) + (" ..." if len(words) > n else "")
+
+
+def lookup_candidates(view: dict, moves: list[dict], limit: int) -> list[str]:
+    """Card names worth a check_card: cards in the legal moves, then visible cards in play."""
+    names: list[str] = []
+
+    def add(n):
+        if n and n not in names:
+            names.append(n)
+
+    for m in moves:
+        add(m["card_name"])
+    opp = view["opponent"]
+    if view.get("window"):
+        src = view["window"]["source"]
+        for c in opp["monsters"]:
+            if c and c.get("uid") == src and not c.get("face_down"):
+                add(c["name"])
+    for c in opp["monsters"] + opp["spells_traps"] + view["you"]["spells_traps"]:
+        if c and not c.get("face_down"):
+            add(c["name"])
+    return names[:limit]
+
+
+def card_note(res: dict, n_words: int) -> str:
+    if not res["results"]:
+        return f"check_card({res['query']!r}): no card found."
+    c = res["results"][0]
+    if c["engine"] == "scripted" and c["rules_id"]:
+        sec = next(s for s in lookup.rule_sections() if s["id"] == c["rules_id"])
+        return f"[{c['rules_id']}] {c['name']} ({c['kind']}): {clip_words(sec['text'], n_words)}"
+    if c["engine"] == "vanilla":
+        return f"[R-EFF-20] {c['name']}: its effect is not used in this game, only its stats count."
+    return f"{c['name']} ({c['kind']}): no effect, only its stats count."
+
+
+def rules_note(res: dict, n_words: int) -> str:
+    if not res["results"]:
+        return f"check_rules({res['question']!r}): no rule found."
+    return "\n".join(f"[{r['id']}] {r['title']}: {clip_words(r['text'], n_words)}"
+                     for r in res["results"])
+
+
+@dataclass
+class LLMAgent:
+    llm: object
+    config: AgentConfig = field(default_factory=AgentConfig)
+    log_path: Path | None = None
+    name: str = "llm-agent"
+    game_id: str = ""
+    records: list = field(default_factory=list)
+
+    def __post_init__(self):
+        self.prefix = build_prefix(self.config.few_shot)
+        if self.log_path:
+            Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
+
+    # ------------------------------------------------------------------ Player
+    def choose(self, view: dict, moves: list[dict]) -> int:
+        t0 = time.perf_counter()
+        rec = {"game": self.game_id, "turn": view["turn"], "phase": view["phase"],
+               "seat": view["you_are"], "window": (view.get("window") or {}).get("event"),
+               "n_moves": len(moves), "retry": bool(view.get("error")), "tool_calls": []}
+        if len(moves) == 1:
+            rec.update(mode="fast", answer=moves[0]["index"])
+        else:
+            rec.update(mode="llm", **self._decide(view, moves, rec["tool_calls"]))
+        ans = rec["answer"]
+        if 0 <= ans < len(moves):
+            rec.update(type=moves[ans]["type"], move=moves[ans]["description"])
+        rec["latency_s"] = round(time.perf_counter() - t0, 3)
+        self._log(rec)
+        return ans
+
+    # ------------------------------------------------------------------ steps
+    def _decide(self, view, moves, tool_calls) -> dict:
+        cfg = self.config
+        sess = self.llm.session(self.prefix)
+        board = render_turn(view, moves, cfg.log_lines)
+        key = any(m["type"] not in PHASE_MOVES for m in moves)
+        if cfg.tools and key:
+            pending = self._lookups(sess, view, moves, board, tool_calls)
+            sess.append(chat_block("user", (pending + "\n" if pending else "") + ASK_MOVE)
+                        + assistant_start())
+        else:
+            sess.append(chat_block("user", board + "\n" + ASK_MOVE) + assistant_start())
+
+        out = {"prompt_tokens": None}
+        if cfg.choice == "generate":
+            raw = sess.generate(max_new_tokens=6)
+            out.update(raw=raw, answer=parse_index(raw))
+        else:
+            logp = sess.score(move_labels(moves))
+            probs = softmax(logp)
+            best = max(range(len(moves)), key=lambda i: probs[i])
+            top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
+            out.update(answer=moves[best]["index"],
+                       probs={moves[i]["index"]: round(probs[i], 4) for i in top})
+        out["prompt_tokens"] = sess.prefill_tokens
+        return out
+
+    def _lookups(self, sess, view, moves, board, tool_calls) -> str:
+        """Let the model pick lookups; return the text still to send (last result, if any)."""
+        cfg = self.config
+        cards = lookup_candidates(view, moves, cfg.max_card_options)
+        pending = board
+        for _ in range(cfg.max_tool_calls):
+            options = [NO_LOOKUP] + [f'check_card("{n}")' for n in cards] + [RULES_OPTION]
+            sess.append(chat_block("user", pending + "\n" + tool_menu_text(options))
+                        + assistant_start())
+            scores = sess.score([str(i) for i in range(len(options))], end=len(options) > 10)
+            pick = max(range(len(options)), key=lambda i: scores[i])
+            t0 = time.perf_counter()
+            if pick == 0:
+                sess.append(f"0{END}\n")
+                tool_calls.append({"tool": None})
+                return ""
+            if options[pick] == RULES_OPTION:
+                sess.append(f"{pick}{END}\n" + chat_block("user", ASK_RULE_QUESTION)
+                            + assistant_start())
+                question = sess.generate(max_new_tokens=30) or "rules"
+                res = lookup.check_rules(question)
+                sess.append(f"{question}{END}\n")
+                pending = "Result:\n" + rules_note(res, cfg.rule_words)
+                call = {"tool": "check_rules", "question": question,
+                        "results": [r["id"] for r in res["results"]]}
+            else:
+                name = cards.pop(pick - 1)
+                res = lookup.check_card(name)
+                sess.append(f"{pick}{END}\n")
+                pending = "Result:\n" + card_note(res, cfg.rule_words)
+                call = {"tool": "check_card", "query": name,
+                        "results": [r["name"] for r in res["results"]]}
+            call["latency_s"] = round(time.perf_counter() - t0, 3)
+            tool_calls.append(call)
+        return pending
+
+    def _log(self, rec: dict) -> None:
+        self.records.append(rec)
+        if self.log_path:
+            with open(self.log_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec) + "\n")
+
+    def describe(self) -> dict:
+        return {"name": self.name, "model": getattr(self.llm, "model_id", "fake"),
+                **asdict(self.config)}

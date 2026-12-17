@@ -1,0 +1,35 @@
+"""A fake LLM with the same interface as src.agent.llm.LocalLLM, for fast tests."""
+
+
+class FakeSession:
+    def __init__(self, llm):
+        self.llm, self.prefill_tokens, self.texts = llm, 0, []
+
+    def append(self, text):
+        self.texts.append(text)
+        self.prefill_tokens += len(text.split())
+
+    def score(self, options, end=False):
+        self.llm.score_calls.append(list(options))
+        return self.llm.policy(self.texts, options)
+
+    def generate(self, max_new_tokens=16, stop=("\n",)):
+        return self.llm.reply
+
+
+class FakeLLM:
+    """policy(texts, options) -> list of scores; by default prefers the last option."""
+    model_id = "fake"
+
+    def __init__(self, policy=None, reply="1"):
+        self.policy = policy or (lambda texts, opts: [float(i) for i in range(len(opts))])
+        self.reply = reply
+        self.sessions, self.score_calls = [], []
+
+    def session(self, prefix):
+        s = FakeSession(self)
+        self.sessions.append(s)
+        return s
+
+    def count_tokens(self, text):
+        return len(text.split())
