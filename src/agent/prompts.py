@@ -11,7 +11,7 @@ from .render import move_labels, render_turn
 SYSTEM = """You play a simplified Yu-Gi-Oh! duel. You win when the opponent's LP reach 0.
 Key rules:
 - Main Phase: one Normal Summon or Set per turn. A Level 5-6 monster needs 1 tribute, Level 7+ needs 2.
-- Battle: a monster in attack position attacks once. Attack vs attack position: the lower ATK is destroyed and its player loses the difference. Attack vs defense position: the defender is destroyed if ATK > DEF, no damage to the defender; if DEF > ATK the attacker's player loses the difference.
+- Battle: each monster in attack position can attack once. Against a monster in attack position, the lower ATK is destroyed and its player loses the difference; equal ATK destroys both, with no damage. Against a monster in defense position, ATK higher than DEF destroys it with no damage; DEF higher than ATK costs the attacker's player the difference; equal: nothing happens.
 - A direct attack is possible only when the opponent has no monster.
 - Traps are set first; on the opponent's summon or attack you may activate one or pass.
 - The view never shows card effects: you may look them up when allowed.
