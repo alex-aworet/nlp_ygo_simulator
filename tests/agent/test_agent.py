@@ -86,7 +86,7 @@ def test_no_lookup_option_stops_the_lookups():
 
 def test_few_shot_examples_are_correct_and_varied():
     ex = _examples()
-    assert [a for _, a, _ in ex] == [1, 2, 0]              # not always the same index
+    assert [a for _, a, _ in ex] == ["1", "2", "0"]        # not always the same index
     prefix = build_prefix(few_shot=True)
     assert prefix.count("<|im_start|>user") == 3 and prefix.count("<|im_start|>assistant") == 3
     assert "<|im_start|>user" not in build_prefix(few_shot=False)
