@@ -14,9 +14,22 @@ from functools import lru_cache
 from src.preprocessing.rules_chunking import chunk_by_section
 from src.retrieval.bm25 import BM25Retriever
 
-# Each retriever is built from the rule chunks. New ones (dense, hybrid, rerank) are added here.
+
+def _dense(chunks):
+    from src.retrieval.dense import DenseRetriever  # imported only when used (needs torch)
+    return DenseRetriever(chunks)
+
+
+def _hybrid(chunks):
+    from src.retrieval.hybrid import HybridRetriever
+    return HybridRetriever([get_retriever("bm25"), get_retriever("dense")])
+
+
+# Each retriever is built from the rule chunks. New ones (rerank) are added here.
 RETRIEVERS = {
     "bm25": BM25Retriever,
+    "dense": _dense,
+    "hybrid": _hybrid,
 }
 DEFAULT_RETRIEVER = "bm25"
 
