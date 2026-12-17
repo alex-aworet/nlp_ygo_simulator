@@ -76,6 +76,15 @@ def render_moves(moves: list[dict]) -> str:
     return "\n".join(f"{lab}: {m['description']}" for lab, m in zip(move_labels(moves), moves))
 
 
+def render_content_free(labels: list[str]) -> str:
+    """The same message with no content: board and every move replaced by "N/A" (calibration).
+
+    Only the labels stay, so what the model still prefers here is a preference for a label, not a
+    reading of the game (Zhao et al., 2021).
+    """
+    return "N/A\nLegal moves:\n" + "\n".join(f"{lab}: N/A" for lab in labels)
+
+
 def render_turn(view: dict, moves: list[dict], log_lines: int = LOG_LINES) -> str:
     """Board, then legal moves: the user message of one decision."""
     text = render_board(view, log_lines) + "\nLegal moves:\n" + render_moves(moves)

@@ -1,7 +1,12 @@
 # The LLM duel agent
 
 Code: `src/agent/`. Tests: `tests/agent/` (a fake LLM, no download needed). Contract with the
-engine: `docs/engine_contract.md`; with the lookup tools: `docs/tools_contract.md`.
+engine: `docs/engine_contract.md`; with the lookup tools: `docs/tools_contract.md`. Install and
+commands: the "LLM agent" section of the README.
+
+**Reading guide.** For an overview, §1 (one decision) and §6.5 (what the agent can and cannot do).
+For the reasons and the evidence, §2 (why each choice), §3 (every setting), §5 (benchmark protocol)
+and §6 (results, with the errors). §4 holds the measurements of size and speed.
 
 ## 1. What one decision looks like
 
@@ -9,6 +14,7 @@ engine: `docs/engine_contract.md`; with the lookup tools: `docs/tools_contract.m
 view + legal moves (engine)
    │
    ├─ 1 legal move ─────────────► play it, no model call (fast path)
+   ├─ only next phase / end turn ► next phase, no model call (pruning)
    │
    ▼
 render as compact text (render.py)          ~590 tokens on average, see §4
@@ -33,8 +39,9 @@ model.
 **Qwen2.5-Instruct, 0.5B and 1.5B.** These are the instruction-tuned models used in the course
 labs (TP9 with the 0.5B, TP10 RAG with the 1.5B), small enough for a CPU, and they follow the
 ChatML format. The project brief prefers a small model that is well evaluated over a large one
-that is barely tested. Both sizes are compared on the same positions; the default is the one that
-gives the best accuracy for an affordable latency (§5).
+that is barely tested. Both sizes are compared on the same positions, with a selection rule
+written before the results (§5): the 1.5B is chosen (§6.1). It takes about 10 s per decision on
+this CPU, 3 times as long as the 0.5B.
 
 **Constrained choice by scoring.** A free answer from a small model can be a number that is not a
 legal move, or no number at all. Scoring the legal labels with the model's own probabilities
@@ -48,8 +55,24 @@ splits numbers digit by digit, so `1` is the start of `12`; with equal widths no
 start of another and each label's probability is complete after its last digit.
 
 **Prefix caching.** The system prompt and the few-shot examples are the same at every decision.
-Their key/value cache is computed once per game and reused, so the 3 examples cost about 1,000
-tokens once, not at every decision.
+Their key/value cache is computed once per loaded agent (a whole run of games or positions) and
+reused, so the 3 examples cost about 1,000 tokens once, not at every decision.
+
+**Pinned weights.** The models are loaded at a fixed Hugging Face commit (`REVISIONS` in
+`llm.py`), written in every run's configuration: a model repository can change, a commit cannot.
+
+**Pruning of phase-only decisions.** When the only legal moves are "go to the next phase" and "end
+your turn", ending the turn can never be better: the next phase still allows it. The agent plays
+the next phase without asking the model. This removes model calls that cannot change the game;
+it does not touch any decision with an action in it (`prune` turns it off).
+
+**Contextual calibration (option, measured).** A small model can prefer a label whatever the
+board, for example `0`. Following Zhao et al. (2021, "Calibrate Before Use"), the same question is
+asked with no content, board and moves replaced by "N/A" with only the labels kept, and the
+log-probabilities of this content-free answer are subtracted. The first version kept the move
+texts in the content-free prompt; these texts hold the ATK and DEF the decision depends on, so it
+removed real signal, not only the label bias. The prior depends on the labels only, so it is
+computed once per label list.
 
 **Lookups chosen by the model (agentic RAG).** The view never contains card effects
 (engine contract §3). With tools on, the model decides whether to look something up and what,
@@ -58,9 +81,12 @@ found by its exact name (a list of the 61 card names of the 2 decks, like a gaze
 by BM25 over the `###` sections of `RULES.md`. The result is cited by its section ID
 (`[R-EFF-09]`).
 
-**Few-shot examples built by the engine.** The 3 examples are real engine positions rendered by
-the same renderer as live decisions, so their format cannot drift. Their answers are 1, 2 and 0:
-always answering the same index would teach a position bias.
+**Few-shot examples built by the engine.** The 3 examples are the `train` positions of the
+benchmark: real engine positions with the real deck cards, labelled by the same rule as the
+benchmark, rendered by the same renderer as live decisions, so their format cannot drift. Their
+answers are 1, 2 and 0: always answering the same index would teach a position bias. They cover 3
+of the 12 benchmark categories (attack_best, no_bad_attack, trap_hole); results are reported per
+category so that their effect can be seen (§6.2).
 
 ## 3. Settings
 
@@ -68,12 +94,15 @@ Every setting is in `AgentConfig` (`src/agent/agent.py`) or at the top of its mo
 
 | Setting | Value | Why | How it is checked |
 |---|---|---|---|
-| `model` | `Qwen/Qwen2.5-0.5B-Instruct` | Fastest of the two course models on CPU | Compared with 1.5B on the dev positions (§5) |
+| `model` | `Qwen/Qwen2.5-1.5B-Instruct` in the final configuration; the scripts default to the 0.5B | Best dev accuracy over 3 move orders; the 0.5B is 3 times faster for long runs of games | §6.1 |
 | `dtype` | float32 | bfloat16 is much slower on this CPU: the 1.5B benchmark did not finish in 10 min in bf16, about 3 min in fp32 | Measured, §4 |
 | `threads` | 6 | Number of physical cores of the test laptop (i7-10810U) | — |
-| `few_shot` | True | 3 solved examples in the prefix | Ablation: zero-shot vs few-shot on dev |
-| `tools` | False by default | Lookups cost one more model read each | Ablation: with vs without tools |
-| `choice` | `score` | Always legal, gives probabilities | Ablation: score vs generate |
+| `few_shot` | True | 3 solved examples in the prefix | +21 points (0.5B) and +13 (1.5B) on dev, §6.2 |
+| `tools` | False by default | Each lookup costs one more model read; with the temporary backend they cost the 1.5B 25 points on dev | §6.2 |
+| `choice` | `score` | Always legal, gives probabilities | Same accuracy as free generation on dev, §6.2 |
+| `calibrate` | False | Its effect on dev goes from +25 to −25 points depending on the configuration | §6.2 |
+| `prune` | True | A phase-only decision cannot change the game | `tests/agent/test_agent.py` |
+| Model revisions | `7ae5576` (0.5B), `989aa79` (1.5B) | Same weights for every result | Logged in each run's config |
 | `max_tool_calls` | 2 | Fixed in the tools contract; bounds the latency | — |
 | `max_card_options` | 5 | Keeps the menu under 10 options (one-digit labels) | — |
 | `LOG_LINES` | 8 | Last events of the view (which holds 30) shown to the model | Token count, §4 |
@@ -83,7 +112,7 @@ Every setting is in `AgentConfig` (`src/agent/agent.py`) or at the top of its mo
 | Random bot `keep_playing` | 0.8 | Same policy as the random player of `src/engine/play.py` | — |
 
 Nothing is tuned on the test positions: settings are chosen on the dev positions only, then the
-test positions are run once.
+test positions are run once (§5).
 
 ## 4. Measurements
 
@@ -98,8 +127,8 @@ transformers 5.26.0.
 | Compact rendering (`render.py`) | 588 | 574 | 860 | 2,218 |
 
 The compact rendering sends 58 % fewer tokens for the same facts. A decision has 5 legal moves on
-average (median 4, max 41); 10.8 % have 10 moves or more. The fixed prefix is 184 tokens
-(zero-shot) or 1,012 tokens (few-shot), read once per game.
+average (median 4, max 41); 10.8 % have 10 moves or more. The fixed prefix was 184 tokens
+(zero-shot) or 1,012 tokens (few-shot) when this was measured, read once per run.
 
 **Model speed** (prompt of 1,227 tokens, greedy):
 
@@ -112,7 +141,7 @@ average (median 4, max 41); 10.8 % have 10 moves or more. The fixed prefix is 18
 
 | Step | Time |
 |---|---|
-| Few-shot prefix, 1,012 tokens, read once per game | 7.8 s |
+| Few-shot prefix, 1,012 tokens, read once per run | 7.8 s |
 | Read one decision (282 tokens) | 2.5 s (4.6 s before `logits_to_keep=1`) |
 | Score 12 labels of equal width (`00`..`11`) | 0.32 s |
 | Score the same 12 labels as `0`..`11` + end token | 2.0 s |
@@ -139,9 +168,267 @@ Over the 149 agent decisions:
 `next_phase` or `end_turn`, and it made no Normal Summon at all (9 Sets). Two games are not an
 evaluation. This passivity is the first thing the decision benchmark has to measure and explain
 (model size, few-shot examples, label bias). At about 7 to 12 min per game on this CPU, 30 games
-per condition take about 5 hours.
+per condition take about 5 hours. (These games were played before the pruning of phase-only
+decisions.)
 
-## 5. Evaluation plan
+## 5. Decision benchmark: protocol
+
+Written before the dev results of the current positions were read; the results follow in §6.
+
+**Positions.** `data/agent_bench/positions.json`: 12 categories, 4 positions each (2 dev, 2 test),
+built card by card with the real engine and the real decks (`src/agent/positions.py`). The 3
+few-shot examples are 3 more positions (split `train`); they never appear in dev or test.
+
+| Category | What the agent must see | Dev | Test |
+|---|---|---|---|
+| attack_best | which attacker wins the battle | A1, A3 | A2, A4 |
+| no_bad_attack | an attack that would lose: do not attack | N1, N3 | N2, N4 |
+| direct_attack | no opposing monster: attack directly | D1, D3 | D2, D4 |
+| attack_defense | ATK against DEF: attack only if ATK is higher | F1, F3 | F2, F4 |
+| summon_attacker | Normal Summon the monster that wins its battle | S1, S3 | S2, S4 |
+| tribute_summon | tribute weak monsters for a strong one | T1, T3 | T2, T4 |
+| trap_hole | Trap Hole on a strong monster just summoned | H1, H3 | H2, H4 |
+| attack_response | the right trap, on the right target, against an attack | W1, W3 | W2, W4 |
+| removal_spell | Dark Hole or Fissure first, then attack | R1, R3 | R2, R4 |
+| monster_reborn | revive the strongest monster of either graveyard | M1, M3 | M2, M4 |
+| lethal | the attack that wins the duel | L1, L3 | L2, L4 |
+| many_moves | the summon choice of summon_attacker, among 12 to 14 moves (two-digit labels) | B1, B3 | B2, B4 |
+
+**Labelling rule.** A move is good when it is at least as good as every other legal move, judged
+by the battle arithmetic (R-BAT-06, R-BAT-07) and the card effects of `RULES.md`, without knowing
+the opponent's hidden cards. When two moves are incomparable (one deals more damage, the other
+destroys a stronger monster), both are good. A position is kept only if this rule gives a clear
+answer, and it is built so that no unlabelled move is as good as a labelled one:
+- the hand holds only the cards under test, so that no other card can be played before or after
+  the tested move with the same result;
+- a Spell that should be activated is already Set, because a Set Spell can still be activated the
+  same turn (R-SPL-03): "Set Dark Hole" would otherwise lose nothing against "Activate Dark Hole";
+- removal and Monster Reborn positions have an attack to make afterwards, so activating in Main
+  Phase 1 beats waiting for Main Phase 2;
+- where not attacking is right, the monsters are marked `changed` (already changed position this
+  turn, R-POS-02) and the hand is empty: Main Phase 2 then offers nothing, so "Go to Main Phase 2"
+  and "End your turn" are equivalent and both good.
+
+A first version of these positions broke this rule in 20 of 44 positions. In 14, a move as good
+as the labelled one was labelled bad (for example "Set Trap Hole" before the summon under test,
+or "Set Dark Hole" against "Activate Dark Hole"). In 6, "End your turn" was labelled good although
+Main Phase 2 still allowed a change of position. This was found by listing every legal move of
+every position, and the results of that version are not reported. The good
+move is not always at the same place in the list (hand and zone orders vary).
+
+**Metrics** (`src/agent/benchmark.py`):
+- accuracy: share of positions where the chosen move is good, with a 95 % bootstrap interval
+  (10,000 resamples of the positions, percentile method, seed 0);
+- paired difference between two runs on the same positions, with a 95 % paired bootstrap interval;
+- passivity: among positions where every good move is an action (not a phase move), share of
+  answers that are a phase move;
+- p(good): probability the model gives to the good moves (scoring only), a softer accuracy;
+- invalid answers (free generation only) and seconds per decision.
+
+**Baselines and controls.** First legal move; a "pass" policy (a phase move whenever possible);
+the expected accuracy of a uniform random choice (mean of good moves / legal moves). The engine
+lists attacks and responses before phase moves, so "first move" is a strong baseline; to check
+that a model reads the moves and does not just prefer a place in the list, the same positions are
+also run with the moves in a random order (shuffle seeds 1 and 2).
+
+**Choice of the final configuration, fixed before the dev results.**
+1. Candidates: {0.5B, 1.5B} x {zero-shot, few-shot}, constrained choice by scoring.
+2. Each is run on dev in the engine order and in the 2 shuffled orders (72 decisions). The final
+   configuration is the one with the highest mean accuracy over these 3 runs, so a lucky move
+   order cannot decide; an exact tie goes to the faster one.
+3. Calibration, free generation and lookups are ablations: run on dev, compared with the same
+   configuration without them by the paired difference.
+4. The test positions are then run once: the 4 candidates, the baselines, and the final
+   configuration in the 2 shuffled orders and with calibration and free generation. Lookups are
+   not run on test: the tools are still the temporary backend (`lookup.py`), not the teammates'
+   final retrieval.
+5. Nothing is changed after the test run; a later change needs new positions.
+
+With 24 positions per split, one position is 4.2 points and the 95 % intervals are about ±20
+points wide: the benchmark can show large effects and position-level errors, not small ones.
+
+## 6. Decision benchmark: results
+
+Every run is saved in `results/agent_bench/` (one line per position, plus a summary). The tables
+come from `python -m src.agent.benchmark --split dev --orders` (choice of the configuration) and
+`--report <reference run>` (paired differences).
+
+### 6.1 Choice of the final configuration (dev)
+
+| Configuration | Engine order | Shuffle 1 | Shuffle 2 | 3 orders [95 % CI] | vs first move [95 % CI] | s / decision |
+|---|---|---|---|---|---|---|
+| Uniform random choice (expected) | 0.319 | 0.319 | 0.319 | 0.319 | | — |
+| First legal move | 0.625 | 0.292 | 0.292 | 0.403 [0.292, 0.514] | | 0 |
+| Pass whenever possible | 0.083 | 0.083 | 0.083 | 0.083 [0.000, 0.208] | −0.319 [−0.486, −0.139] | 0 |
+| 0.5B zero-shot | 0.375 | 0.458 | 0.583 | 0.472 [0.306, 0.639] | +0.069 [−0.125, +0.250] | 2.6 |
+| 0.5B few-shot | 0.583 | 0.417 | 0.417 | 0.472 [0.333, 0.611] | +0.069 [−0.028, +0.167] | 3.5 |
+| 1.5B zero-shot | 0.500 | 0.542 | 0.542 | 0.528 [0.361, 0.694] | +0.125 [−0.056, +0.292] | 8.5 |
+| **1.5B few-shot** | 0.625 | 0.583 | 0.583 | **0.597 [0.431, 0.764]** | **+0.194 [+0.083, +0.319]** | 10.0 |
+
+The 3 answers to one position are not independent, so the "3 orders" interval resamples the
+positions with their 3 answers together (cluster bootstrap), and the difference with the
+first-move baseline is paired by position.
+
+**Decision.** By the rule of §5, the final configuration is **Qwen2.5-1.5B-Instruct (revision
+`989aa79`), few-shot, constrained choice by scoring, no calibration, no lookups, pruning on**:
+43 good moves out of 72 dev decisions. It is also the only candidate whose difference with the
+first-move baseline stays above 0 over the whole interval. Being the best of 4 estimates, its dev
+accuracy is probably a little optimistic; the test positions give a value that played no part in
+the choice (§6.4).
+
+**Why 3 orders.** In the engine order, the first legal move is a good move in 15 of the 24 dev
+positions: the engine lists attacks before phase moves, and the hand holds only the cards under
+test. "First move" then scores 0.625, as much as the best model; once the moves are shuffled it
+falls to 0.292. The 1.5B few-shot keeps 14 of 24 in both shuffled orders, so it follows the moves,
+not their place in the list. The 0.5B few-shot falls from 14 to 10: part of its engine-order score
+came from where the good move was. On the engine order alone, the two few-shot models would have
+looked close (0.583 and 0.625).
+
+### 6.2 Ablations (dev, engine order)
+
+Each line runs one configuration with and without one change on the same 24 positions.
+"Outcomes changed" counts the positions where one of the two runs is right and the other wrong.
+
+| Change | Configuration | Accuracy | Difference [95 % CI] | Outcomes changed | Passivity | s / decision |
+|---|---|---|---|---|---|---|
+| Few-shot examples | 0.5B | 0.375 → 0.583 | +0.208 [+0.042, +0.375] | 5 | 0.32 → 0.27 | 2.4 → 3.5 |
+| | 1.5B | 0.500 → 0.625 | +0.125 [−0.042, +0.292] | 5 | 0.14 → 0.09 | 8.6 → 10.0 |
+| Calibration | 0.5B zero-shot | 0.375 → 0.625 | +0.250 [+0.083, +0.417] | 6 | 0.32 → 0.04 | 2.4 → 3.1 |
+| | 0.5B few-shot | 0.583 → 0.333 | −0.250 [−0.542, +0.042] | 14 | 0.27 → 0.55 | 3.5 → 3.8 |
+| | 1.5B zero-shot | 0.500 → 0.542 | +0.042 [0.000, +0.125] | 1 | 0.14 → 0.09 | 8.6 → 9.3 |
+| | 1.5B few-shot | 0.625 → 0.625 | 0.000 [−0.167, +0.167] | 4 | 0.09 → 0.04 | 10.0 → 10.9 |
+| Free generation | each of the 4 | unchanged | 0.000 | 0 | | +0.0 to +0.5 |
+| Lookups | 0.5B few-shot | 0.583 → 0.625 | +0.042 [0.000, +0.125] | 1 | 0.27 → 0.00 | 3.5 → 7.5 |
+| | 1.5B few-shot | 0.625 → 0.375 | −0.250 [−0.458, −0.042] | 8 | 0.09 → 0.41 | 10.0 → 22.6 |
+
+- **Few-shot.** It helps both sizes. Over the 3 orders, the 1.5B gains 5 good moves out of 72, and
+  more than all of them come from two categories: trap_hole goes from 1 to 6 out of 6 (example E3
+  is a Trap Hole) and attack_response from 4 to 6; the other categories lose 2 in total.
+  no_bad_attack stays at 0 out of 6 although example E2 shows this very case. The examples teach the
+  case they show more than a general skill.
+- **Calibration.** Its effect is not stable. It removes most of the passivity of the 0.5B
+  zero-shot (0.32 → 0.04, +25 points), makes the 0.5B few-shot more passive (0.27 → 0.55, −25
+  points), and changes almost nothing for the 1.5B. The correction is measured on a content-free
+  prompt and subtracted as it is, and whether it helps depends on the prompt around the labels. It
+  stays off.
+- **Free generation.** It gives the same accuracy as scoring in all 4 configurations: the same
+  move in 22 to 24 positions out of 24, and 0 invalid answers. With this prompt, greedy decoding
+  almost always starts with the label that scoring ranks first. Scoring stays the default: it also
+  gives the probability of every move (p(good), the confidence shown in the demo, the decision
+  log) and cannot produce an illegal answer.
+- **Lookups** (temporary backend, `lookup.py`). The 0.5B looks something up in 6 decisions out of
+  24 and its result barely moves. The 1.5B looks something up in 20 out of 24 (35 lookups); this
+  doubles its time and costs it 25 points, mostly by making it pass (passivity 0.09 → 0.41). In the
+  decision log, 25 of the 35 lookups fetch a card, usually a monster whose ATK and DEF are already
+  in the move text (`check_card("Curse of Dragon")` in F1); others fetch a rule unrelated to the
+  decision (Tribute Summon rules in A3, an attack decision). With 75 to 645 more tokens of
+  retrieved text (median 236), the model picks a phase move more often, even where an attack wins
+  the duel (L1). Lookups stay off in the final configuration and must be measured again once the
+  teammates' retrieval replaces `lookup.py`.
+
+### 6.3 Where the final configuration is wrong (dev, 3 orders)
+
+| Category | 1.5B few-shot | 1.5B zero-shot | First move |
+|---|---|---|---|
+| direct_attack, attack_defense, trap_hole, attack_response, lethal | 30 / 30 | 23 / 30 | 17 / 30 |
+| monster_reborn | 4 / 6 | 4 / 6 | 2 / 6 |
+| attack_best | 3 / 6 | 2 / 6 | 2 / 6 |
+| tribute_summon | 3 / 6 | 4 / 6 | 2 / 6 |
+| removal_spell | 2 / 6 | 2 / 6 | 3 / 6 |
+| summon_attacker | 1 / 6 | 2 / 6 | 1 / 6 |
+| no_bad_attack | 0 / 6 | 0 / 6 | 1 / 6 |
+| many_moves | 0 / 6 | 1 / 6 | 1 / 6 |
+
+The errors, read in the logged answers:
+1. **It attacks whenever it can.** In the 21 dev decisions where a monster attack is legal, the
+   1.5B few-shot attacks 21 times, including the 6 where no attack is good. In N1 and N3 it sends
+   a 1400 ATK monster into an 1800 ATK one (Witty Phantom into La Jinn, Celtic Guardian into Rude
+   Kaiser) in every order, and gives the good moves less than 2 % probability. In A3 it attacks
+   Rogue Doll (1600) with Feral Imp (1300). Both ATK values are written in the move text. The 6 out
+   of 6 in attack_defense does not show that it compares ATK and DEF: in both dev positions of
+   that category, attacking is the good move.
+2. **Set instead of an attacking summon.** In S1 and S3 it Sets the monster face-down when a Normal
+   Summon in attack position wins a battle. With 12 to 14 moves (B1, B3) it goes to the Battle
+   Phase without summoning. The summon choice already fails with 6 to 8 moves, so many_moves cannot
+   show whether a long list adds errors of its own.
+3. **Order of actions.** In R1 it Normal Summons Celtic Guardian before activating Dark Hole, which
+   would then destroy its own monster too.
+
+So the model is right where the good move is the obvious action (attack an empty field, activate
+the trap that the window offers), and wrong where it must compare two numbers, choose how to
+summon, or plan two steps. This is the limit of a 1.5B model reading the board once, and it is
+where a later version would need help, for example the battle result written in each attack's
+text by the engine.
+
+### 6.4 Test positions (run once)
+
+Run once, after §6.1 to §6.3 were committed, with the runs listed in §5. Nothing was changed
+after it.
+
+| Configuration | Engine order | Shuffle 1 | Shuffle 2 | 3 orders [95 % CI] | vs first move [95 % CI] |
+|---|---|---|---|---|---|
+| Uniform random choice (expected) | 0.344 | 0.344 | 0.344 | 0.344 | |
+| First legal move | 0.375 | 0.500 | 0.417 | 0.431 [0.306, 0.556] | |
+| Pass whenever possible | 0.167 | 0.167 | 0.167 | 0.167 [0.042, 0.333] | −0.264 [−0.458, −0.069] |
+| 0.5B zero-shot | 0.167 | | | | |
+| 0.5B few-shot | 0.333 | | | | |
+| 1.5B zero-shot | 0.250 | | | | |
+| **1.5B few-shot (final)** | 0.458 | 0.417 | 0.333 | **0.403 [0.264, 0.556]** | **−0.028 [−0.153, +0.097]** |
+
+Ablations of the final configuration on test (engine order): calibration 0.458 → 0.542, +0.083
+[−0.125, +0.292], passivity 0.20 → 0.05; free generation 0.458 → 0.458, the same move in 23
+positions out of 24, 0 invalid answers.
+
+**The ranking holds, the level does not.** In the engine order, the 4 candidates come in the same
+order as on dev (1.5B few-shot 0.458, 0.5B few-shot 0.333, 1.5B zero-shot 0.250, 0.5B zero-shot
+0.167), and few-shot beats zero-shot again (1.5B: +0.208 [+0.083, +0.375]). But every
+configuration loses 17 to 25 points from dev to test, and over the 3 orders the final
+configuration does no better than playing the first legal move: −0.028 [−0.153, +0.097], against
++0.194 [+0.083, +0.319] on dev. The dev advantage does not replicate. On these 24 positions, the
+agent cannot be told apart from the first-move baseline.
+
+**Why.** The model behaves the same way on both splits; the positions differ.
+- The final configuration attacks in all 24 test decisions where a monster attack is legal,
+  including the 12 where no attack is good (on dev: 21 of 21, and 6 of 6). Attacking was right in
+  5 of the 7 dev positions with a legal attack, but in 4 of the 8 test ones.
+- attack_defense shows it best. Both dev positions are ones where the attack wins (F1, F3), and
+  both test positions are ones where the DEF is higher than the ATK (F2, F4). With the same
+  behaviour, the model goes from 6 out of 6 to 0 out of 6.
+- attack_response: both test positions need the trap's target to be chosen (Reinforcements on
+  one's own Battle Ox, Castle Walls on one's own Giant Soldier of Stone), and the model targets
+  the opponent's attacker in 4 decisions out of 6. On dev, one of the two traps (Waboku) has no
+  target.
+- The other test errors are those of §6.3: a Set instead of a summon (T2, Blue-Eyes White Dragon
+  Set face-down), a summon before Dark Hole (R4), a weak Monster Reborn target (M4, Ryu-Kishin
+  rather than Blue-Eyes), and no good move among 12 to 14 (0 out of 6).
+
+**A flaw of the benchmark.** Dev and test were split by position number (1 and 3 for dev, 2 and 4
+for test), without balancing, inside a category, the kind of good move. With 2 positions per
+category and split, one category can reward on dev a behaviour that test punishes. This happened
+with attack_defense, which accounts for 6 of the 14 good decisions lost between dev and test. The
+test results stay as they are (§5, rule 5). The next set of positions must balance dev and test on
+"an attack is good / no attack is good / a target must be chosen".
+
+**Times.** The last two test runs (calibration, generation) took about 4 s per decision instead
+of 8 s (medians), with the same model and the same prompts: the load of the laptop changes the
+time by up to 2 times. Times compare configurations run in the same conditions, and only roughly.
+
+### 6.5 What the benchmark says about the agent
+
+- It always plays a legal move: 0 invalid answers in every run, free generation included.
+- It is reliable when the good move is the obvious action. On test, direct attacks, Trap Hole and
+  the lethal attack are right in 17 decisions out of 18.
+- It does not compare an ATK with another ATK or a DEF, does not choose a target, and does not plan
+  two steps. On unseen positions, its accuracy is that of "play the first legal move" (0.403
+  against 0.431).
+- The test supports the choice of setting as a ranking (1.5B over 0.5B, few-shot over zero-shot).
+  Scoring is kept over free generation for the probabilities it gives, not for accuracy, where the
+  two tie.
+- The main error could be addressed by giving the model the result of each attack, computed by
+  the engine and written in the move text (a calculator rather than a lookup). That is a change of
+  the agent, so it has to be measured on new positions, not on these.
+
+## 7. Evaluation plan
 
 | Question | Metric | Data |
 |---|---|---|
@@ -150,3 +437,10 @@ per condition take about 5 hours.
 | Which setting helps? | Same metrics for zero-shot / few-shot / tools / free generation | Same positions and seeds for every setting |
 | Is it usable? | Seconds and tokens per decision; invalid answers and default moves | Decision log |
 | Are the lookups useful? | Share of decisions with a lookup; share of lookups that return the right card or rule | Decision log |
+
+Status. The decision benchmark is done (§5, §6) and its test positions are used: a new version of
+the agent needs new positions, ideally generated by a script from the engine (hundreds rather than
+24, for narrower intervals) and balanced between dev and test as said in §6.4. Still to run: full
+games of the final configuration against the random bot (the 1.5B is about 3 times slower per
+decision than the 0.5B, whose games took 7 to 12 min), and the lookups again once the teammates'
+tools replace `lookup.py`.

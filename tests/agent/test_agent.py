@@ -86,7 +86,7 @@ def test_no_lookup_option_stops_the_lookups():
 
 def test_few_shot_examples_are_correct_and_varied():
     ex = _examples()
-    assert [a for _, a, _ in ex] == [1, 2, 0]              # not always the same index
+    assert [a for _, a, _ in ex] == ["1", "2", "0"]        # not always the same index
     prefix = build_prefix(few_shot=True)
     assert prefix.count("<|im_start|>user") == 3 and prefix.count("<|im_start|>assistant") == 3
     assert "<|im_start|>user" not in build_prefix(few_shot=False)
@@ -102,3 +102,40 @@ def test_full_game_against_random_bot(seat, tmp_path):
     assert res["invalid"][seat] == 0 and res["defaults"][seat] == 0
     lines = (tmp_path / "d.jsonl").read_text().splitlines()
     assert len(lines) == res["decisions"][seat]
+
+
+def test_contextual_calibration_removes_a_label_bias():
+    """The model prefers label 0 with or without the board: calibration keeps only what the board adds."""
+    eng = main_phase()
+    moves = eng.moves_for(0)
+
+    def policy(texts, opts):
+        bias = [5.0 if o == "0" else 0.0 for o in opts]
+        if texts[-1].startswith("<|im_start|>user\nN/A"):
+            return bias
+        return [b + (1.0 if o == "1" else 0.0) for b, o in zip(bias, opts)]
+
+    raw = LLMAgent(FakeLLM(policy=policy), AgentConfig(few_shot=False))
+    llm = FakeLLM(policy=policy)
+    cal = LLMAgent(llm, AgentConfig(few_shot=False, calibrate=True))
+    assert raw.choose(eng.view(0), moves) == 0
+    assert cal.choose(eng.view(0), moves) == 1
+    # the content-free message keeps the labels only: no card name, no ATK, no move text
+    free = llm.sessions[1].texts[-1]
+    assert "Battle Ox" not in free and "ATK" not in free and "0: N/A" in free
+    # the prior depends on the labels only: computed once, then reused
+    cal.choose(eng.view(0), moves)
+    assert len(llm.sessions) == 3
+
+
+def test_phase_moves_only_are_pruned():
+    """With only "next phase" and "end turn" legal, the agent goes to the next phase, no model call."""
+    llm = FakeLLM()
+    agent = LLMAgent(llm)
+    moves = [{"index": 0, "type": "next_phase", "description": "Go to Main Phase 2"},
+             {"index": 1, "type": "end_turn", "description": "End your turn"}]
+    view = main_phase().view(0)
+    assert agent.choose(view, moves) == 0
+    assert llm.sessions == [] and agent.records[0]["mode"] == "pruned"
+    asked = LLMAgent(FakeLLM(), AgentConfig(prune=False))      # the flag turns it off
+    assert asked.choose(view, moves) == 1 and asked.records[0]["mode"] == "llm"

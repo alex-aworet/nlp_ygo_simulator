@@ -1,7 +1,9 @@
 """The LLM duel agent: a Player (docs/engine_contract.md) backed by a local LLM.
 
 One decision:
-1. one legal move only -> play it without calling the model (fast path);
+1. one legal move only -> play it without calling the model (fast path); only "Go to the next
+   phase" and "End your turn" -> go to the next phase (pruning: ending the turn can never be
+   better, since the next phase still allows it, so the model is not asked);
 2. optional lookups (`tools=True`): the model picks from a menu "no lookup / check_card(X) /
    check_rules", at most MAX_TOOL_CALLS times; results are added to the conversation;
 3. the model picks a move: scoring over the legal indices (default) or free generation.
@@ -17,9 +19,10 @@ from pathlib import Path
 from . import lookup
 from .llm import END, assistant_start, chat_block
 from .prompts import ASK_MOVE, ASK_RULE_QUESTION, build_prefix, tool_menu_text
-from .render import LOG_LINES, move_labels, render_turn
+from .render import LOG_LINES, move_labels, render_content_free, render_turn
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
+PRUNABLE = {"next_phase", "end_turn"}
 NO_LOOKUP = "No lookup: choose a move now"
 RULES_OPTION = "check_rules: ask a question about the rules"
 
@@ -33,6 +36,8 @@ class AgentConfig:
     max_card_options: int = 5      # check_card entries in the menu
     log_lines: int = LOG_LINES     # recent events shown
     rule_words: int = 70           # words kept from each returned rule / card text
+    calibrate: bool = False        # contextual calibration of the move labels (see _decide)
+    prune: bool = True             # next_phase without the model when only phase moves are legal
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -102,6 +107,7 @@ class LLMAgent:
     name: str = "llm-agent"
     game_id: str = ""
     records: list = field(default_factory=list)
+    _priors: dict = field(default_factory=dict, repr=False)   # calibration, per label list
 
     def __post_init__(self):
         self.prefix = build_prefix(self.config.few_shot)
@@ -116,6 +122,9 @@ class LLMAgent:
                "n_moves": len(moves), "retry": bool(view.get("error")), "tool_calls": []}
         if len(moves) == 1:
             rec.update(mode="fast", answer=moves[0]["index"])
+        elif self.config.prune and {m["type"] for m in moves} <= PRUNABLE:
+            rec.update(mode="pruned",
+                       answer=next(m["index"] for m in moves if m["type"] == "next_phase"))
         else:
             rec.update(mode="llm", **self._decide(view, moves, rec["tool_calls"]))
         ans = rec["answer"]
@@ -143,14 +152,36 @@ class LLMAgent:
             raw = sess.generate(max_new_tokens=6)
             out.update(raw=raw, answer=parse_index(raw))
         else:
-            logp = sess.score(move_labels(moves))
+            labels = move_labels(moves)
+            logp = sess.score(labels)
+            if cfg.calibrate:
+                logp = [a - b for a, b in zip(logp, self._label_prior(labels))]
             probs = softmax(logp)
             best = max(range(len(moves)), key=lambda i: probs[i])
             top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
             out.update(answer=moves[best]["index"],
-                       probs={moves[i]["index"]: round(probs[i], 4) for i in top})
+                       probs={moves[i]["index"]: round(probs[i], 4) for i in top},
+                       all_probs=[round(p, 4) for p in probs])
         out["prompt_tokens"] = sess.prefill_tokens
         return out
+
+    def _label_prior(self, labels: list[str]) -> list[float]:
+        """log P(label) for a message with no content (contextual calibration).
+
+        Zhao et al. (2021, "Calibrate Before Use") ask the same question with the input replaced by
+        "N/A": what the model still prefers then is a bias for a label, not a reading of the input,
+        and it is subtracted. Here the board AND the move texts are replaced, because the move texts
+        carry the ATK and DEF the decision depends on: only the labels stay. The prior depends on
+        the labels only, so it is computed once per label list and reused.
+        Call it after scoring: it opens a new session, which ends the current one.
+        """
+        key = tuple(labels)
+        if key not in self._priors:
+            cf = self.llm.session(self.prefix)
+            cf.append(chat_block("user", render_content_free(labels) + "\n" + ASK_MOVE)
+                      + assistant_start())
+            self._priors[key] = cf.score(labels)
+        return self._priors[key]
 
     def _lookups(self, sess, view, moves, board, tool_calls) -> str:
         """Let the model pick lookups; return the text still to send (last result, if any)."""
@@ -196,4 +227,4 @@ class LLMAgent:
 
     def describe(self) -> dict:
         return {"name": self.name, "model": getattr(self.llm, "model_id", "fake"),
-                **asdict(self.config)}
+                "revision": getattr(self.llm, "revision", None), **asdict(self.config)}
