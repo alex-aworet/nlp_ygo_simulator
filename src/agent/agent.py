@@ -17,7 +17,7 @@ from pathlib import Path
 from . import lookup
 from .llm import END, assistant_start, chat_block
 from .prompts import ASK_MOVE, ASK_RULE_QUESTION, build_prefix, tool_menu_text
-from .render import LOG_LINES, move_labels, render_moves, render_turn
+from .render import LOG_LINES, move_labels, render_content_free, render_turn
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
 NO_LOOKUP = "No lookup: choose a move now"
@@ -103,6 +103,7 @@ class LLMAgent:
     name: str = "llm-agent"
     game_id: str = ""
     records: list = field(default_factory=list)
+    _priors: dict = field(default_factory=dict, repr=False)   # calibration, per label list
 
     def __post_init__(self):
         self.prefix = build_prefix(self.config.few_shot)
@@ -147,15 +148,7 @@ class LLMAgent:
             labels = move_labels(moves)
             logp = sess.score(labels)
             if cfg.calibrate:
-                # Contextual calibration (Zhao et al., 2021, "Calibrate Before Use"): ask the same
-                # question with the board replaced by "N/A". What the model still prefers then is a
-                # bias for a label or a wording, not a reading of the position; subtract it.
-                cf = self.llm.session(self.prefix)
-                cf.append(chat_block("user", "N/A\nLegal moves:\n" + render_moves(moves) + "\n"
-                                     + ASK_MOVE) + assistant_start())
-                prior = cf.score(labels)
-                out["calibration_tokens"] = cf.prefill_tokens
-                logp = [a - b for a, b in zip(logp, prior)]
+                logp = [a - b for a, b in zip(logp, self._label_prior(labels))]
             probs = softmax(logp)
             best = max(range(len(moves)), key=lambda i: probs[i])
             top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
@@ -164,6 +157,24 @@ class LLMAgent:
                        all_probs=[round(p, 4) for p in probs])
         out["prompt_tokens"] = sess.prefill_tokens
         return out
+
+    def _label_prior(self, labels: list[str]) -> list[float]:
+        """log P(label) for a message with no content (contextual calibration).
+
+        Zhao et al. (2021, "Calibrate Before Use") ask the same question with the input replaced by
+        "N/A": what the model still prefers then is a bias for a label, not a reading of the input,
+        and it is subtracted. Here the board AND the move texts are replaced, because the move texts
+        carry the ATK and DEF the decision depends on: only the labels stay. The prior depends on
+        the labels only, so it is computed once per label list and reused.
+        Call it after scoring: it opens a new session, which ends the current one.
+        """
+        key = tuple(labels)
+        if key not in self._priors:
+            cf = self.llm.session(self.prefix)
+            cf.append(chat_block("user", render_content_free(labels) + "\n" + ASK_MOVE)
+                      + assistant_start())
+            self._priors[key] = cf.score(labels)
+        return self._priors[key]
 
     def _lookups(self, sess, view, moves, board, tool_calls) -> str:
         """Let the model pick lookups; return the text still to send (last result, if any)."""

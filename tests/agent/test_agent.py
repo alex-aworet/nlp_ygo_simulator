@@ -116,6 +116,13 @@ def test_contextual_calibration_removes_a_label_bias():
         return [b + (1.0 if o == "1" else 0.0) for b, o in zip(bias, opts)]
 
     raw = LLMAgent(FakeLLM(policy=policy), AgentConfig(few_shot=False))
-    cal = LLMAgent(FakeLLM(policy=policy), AgentConfig(few_shot=False, calibrate=True))
+    llm = FakeLLM(policy=policy)
+    cal = LLMAgent(llm, AgentConfig(few_shot=False, calibrate=True))
     assert raw.choose(eng.view(0), moves) == 0
     assert cal.choose(eng.view(0), moves) == 1
+    # the content-free message keeps the labels only: no card name, no ATK, no move text
+    free = llm.sessions[1].texts[-1]
+    assert "Battle Ox" not in free and "ATK" not in free and "0: N/A" in free
+    # the prior depends on the labels only: computed once, then reused
+    cal.choose(eng.view(0), moves)
+    assert len(llm.sessions) == 3
