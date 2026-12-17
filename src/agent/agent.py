@@ -209,4 +209,4 @@ class LLMAgent:
 
     def describe(self) -> dict:
         return {"name": self.name, "model": getattr(self.llm, "model_id", "fake"),
-                **asdict(self.config)}
+                "revision": getattr(self.llm, "revision", None), **asdict(self.config)}

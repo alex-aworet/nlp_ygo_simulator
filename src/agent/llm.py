@@ -27,6 +27,12 @@ from dataclasses import dataclass, field
 
 DEFAULT_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 END = "<|im_end|>"
+# Hugging Face commits of the weights used for every number in docs/agent.md: a model repository can
+# change after a run, a commit hash cannot.
+REVISIONS = {
+    "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "Qwen/Qwen2.5-1.5B-Instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+}
 
 
 def crop_to(cache, n: int) -> None:
@@ -53,14 +59,19 @@ class LocalLLM:
         torch.set_num_threads(threads)
         self.torch = torch
         self.model_id = model_id
+        self.revision = REVISIONS.get(model_id)
         offline = os.environ.get("HF_HUB_OFFLINE") == "1"
         t0 = time.perf_counter()
-        self.tok = AutoTokenizer.from_pretrained(model_id, local_files_only=offline)
+        self.tok = AutoTokenizer.from_pretrained(model_id, revision=self.revision,
+                                                 local_files_only=offline)
         self.model = AutoModelForCausalLM.from_pretrained(
-            model_id, dtype=getattr(torch, dtype), local_files_only=offline)
+            model_id, revision=self.revision, dtype=getattr(torch, dtype), local_files_only=offline)
         self.model.eval()
         self.load_s = time.perf_counter() - t0
         self.end_id = self.tok.convert_tokens_to_ids(END)
+        # Generation stops on any end token of the model (<|im_end|> and <|endoftext|> for Qwen2.5).
+        eos = self.model.generation_config.eos_token_id
+        self.stop_ids = {self.end_id, *(eos if isinstance(eos, list) else [eos])} - {None}
         self._prefixes: dict[str, tuple] = {}
 
     # ---------------------------------------------------------------- tokens
@@ -158,16 +169,16 @@ class Session:
         logits, ids = self.logits, []
         for _ in range(max_new_tokens):
             t = int(torch.argmax(logits))
-            if t == llm.end_id:
+            if t in llm.stop_ids:
                 break
             ids.append(t)
-            text = llm.tok.decode(ids)
+            text = llm.tok.decode(ids, skip_special_tokens=True)
             if any(s in text for s in stop):
                 break
             crop_to(self.cache, self.length + len(ids) - 1)
             logits, self.cache = llm._forward([t], self.cache)
         crop_to(self.cache, self.length)
-        text = llm.tok.decode(ids)
+        text = llm.tok.decode(ids, skip_special_tokens=True)
         for s in stop:
             text = text.split(s)[0]
         return text.strip()
