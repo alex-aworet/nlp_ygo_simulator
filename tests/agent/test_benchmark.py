@@ -1,24 +1,36 @@
 """Decision benchmark: positions are valid, labels match moves, statistics are right."""
 from src.agent import benchmark as bm
+from src.agent.positions import build, good_indices, load_positions
 
 
 def test_positions_build_and_are_not_trivial():
-    ps = bm.load_positions("all")
+    ps = load_positions("dev", "test")
     rows = bm.check_positions(ps)
-    assert len(rows) == 44
-    assert {p["split"] for p in ps} == {"dev", "test"}
-    assert sum(p["split"] == "dev" for p in ps) == 22
+    assert len(rows) == 48 and sum(p["split"] == "dev" for p in ps) == 24
     for cat in {p["category"] for p in ps}:          # 2 dev + 2 test per category
         assert sorted(p["split"] for p in ps if p["category"] == cat) == ["dev", "dev", "test", "test"]
+    assert len({p["id"] for p in load_positions()}) == len(load_positions())
+    assert [p["id"] for p in load_positions("train")] == ["E1", "E2", "E3"]
+    assert max(r["n_moves"] for r in rows) >= 12      # two-digit labels are tested too
+
+
+def test_changed_monsters_offer_no_position_change():
+    """A monster marked "changed" already changed position this turn (R-POS-02)."""
+    spec = next(p for p in load_positions() if p["id"] == "T1")
+    moves = build(spec).moves_for(spec["seat"])
+    assert not [m for m in moves if m["type"] == "change_position"]
+    spec = {**spec, "me": {**spec["me"], "monsters": [[n, pos] for n, pos, _ in spec["me"]["monsters"]]}}
+    moves = build(spec).moves_for(spec["seat"])
+    assert len([m for m in moves if m["type"] == "change_position"]) == 2
 
 
 def test_response_positions_open_a_window_for_the_agent():
-    spec = next(p for p in bm.load_positions("all") if p["id"] == "W2")
-    eng = bm.build(spec)
+    spec = next(p for p in load_positions() if p["id"] == "W2")
+    eng = build(spec)
     view = eng.view(spec["seat"])
     assert view["window"]["event"] == "attack" and not view["your_turn"]
     moves = eng.moves_for(spec["seat"])
-    good = bm.good_indices(spec, eng, moves)
+    good = good_indices(spec, eng, moves)
     # Reinforcements on Battle Ox is good, on the attacker it is not
     assert len(good) == 1 and "Battle Ox" in moves[good.pop()]["description"]
 
@@ -33,14 +45,14 @@ def test_bootstrap_interval():
 
 
 def test_fixed_baselines():
-    ps = bm.load_positions("dev")
+    ps = load_positions("dev")
     rows = bm.run_agent(bm.FixedPolicy("pass"), ps)
     s = bm.summarize(rows)
     assert s["passivity"] == 1.0 and 0 < s["accuracy"] < s["random_expected"]
 
 
 def test_shuffled_moves_keep_the_same_good_moves():
-    ps = bm.load_positions("dev")
+    ps = load_positions("dev")
     plain = bm.run_agent(bm.FixedPolicy("pass"), ps)
     shuf = bm.run_agent(bm.FixedPolicy("pass"), ps, shuffle_seed=1)
     # a policy that reads move types, not places, gives the same answers in any order

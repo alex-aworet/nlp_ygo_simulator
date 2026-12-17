@@ -3,10 +3,13 @@
     python -m src.agent.benchmark --split dev                       # 0.5B, few-shot, scoring
     python -m src.agent.benchmark --split dev --zero-shot
     python -m src.agent.benchmark --split dev --model Qwen/Qwen2.5-1.5B-Instruct
-    python -m src.agent.benchmark --baselines                       # random / first / pass, no model
+    python -m src.agent.benchmark --split dev --baselines           # first / pass, no model
+    python -m src.agent.benchmark --split dev --report <reference run>
 
-Positions: data/agent_bench/positions.json (11 categories x 4, dev / test). Each one is built card by
-card with the real engine, so the moves the agent sees are exactly the engine's moves.
+Positions: data/agent_bench/positions.json, 12 categories x 4 (2 dev, 2 test each), plus the 3
+few-shot examples (split "train", never scored). Each one is built card by card with the real engine
+(src/agent/positions.py), so the moves the agent sees are exactly the engine's moves. Settings are
+chosen on dev; test is run once, with the settings fixed before (docs/agent.md).
 
 Metrics, per run:
 - accuracy: share of positions where the chosen move is labelled good, with a 95 % bootstrap
@@ -14,6 +17,7 @@ Metrics, per run:
 - passivity: among positions where only non-phase moves are good, share of answers that are a
   phase move (next_phase / end_turn / pass), the failure seen in full games;
 - p(good): probability the model puts on the good moves (scoring mode), a softer view of accuracy;
+- invalid: answers that are not a legal move (generation mode only; scoring cannot produce one);
 - seconds and tokens per decision.
 Two runs on the same positions are compared with a paired bootstrap of the accuracy difference.
 """
@@ -23,82 +27,18 @@ import random
 import time
 from pathlib import Path
 
-from src.engine.cards import load_deck
-from src.engine.state import Phase, Pos
-
 from .agent import PHASE_MOVES, AgentConfig, LLMAgent
-from .positions import Position
+from .positions import build, good_indices, load_positions
 
-BENCH = Path("data/agent_bench/positions.json")
 OUT = Path("results/agent_bench")
-DECKS = {0: "data/decks/yugi_playable.json", 1: "data/decks/kaiba_playable.json"}
-FILLER = {0: "Feral Imp", 1: "Ryu-Kishin"}       # face-down deck cards, never seen
-POS = {"atk": Pos.ATK, "def": Pos.DEF, "set": Pos.SET}
 BOOT, SEED = 10_000, 0
-
-
-def load_positions(split: str | None = None) -> list[dict]:
-    ps = json.loads(BENCH.read_text(encoding="utf-8"))["positions"]
-    return [p for p in ps if split in (None, "all", p["split"])]
-
-
-def _cards():
-    out = {}
-    for seat, path in DECKS.items():
-        out[seat] = {c.name: c for c in load_deck(path)}
-    return out
-
-
-def matches(move: dict, matcher: dict, eng) -> bool:
-    if "type" in matcher and move["type"] != matcher["type"]:
-        return False
-    if "card" in matcher and move["card_name"] != matcher["card"]:
-        return False
-    if "target" in matcher:
-        if not move["targets"]:
-            return False
-        t = eng.find(move["targets"][0])
-        if t is None or t.data.name != matcher["target"]:
-            return False
-    return True
-
-
-def build(spec: dict, cards=None):
-    """Engine at the position, ready for the agent (seat spec['seat']) to decide."""
-    cards = cards or _cards()
-    me, opp = spec["seat"], 1 - spec["seat"]
-    window = spec.get("before")
-    b = Position(turn=spec["turn"], phase=Phase(spec["phase"]), active=opp if window else me)
-    for p, side in ((me, spec.get("me", {})), (opp, spec.get("opp", {}))):
-        deck = cards[p]
-        b.lp(p, side.get("lp", 8000))
-        for name in side.get("hand", []):
-            b.hand(deck[name], p)
-        for name, pos in side.get("monsters", []):
-            b.monster(deck[name], p, POS[pos], placed=1)
-        for name in side.get("st", []):
-            b.spell_trap(deck[name], p, placed=1)
-        for name in side.get("gy", []):
-            b.graveyard(deck[name], p)
-        b.deck(deck[FILLER[p]], p, n=15)
-    eng = b.engine()
-    if window:
-        m = [m for m in eng.moves_for(opp) if matches(m, window, eng)]
-        assert len(m) == 1, f"{spec['id']}: 'before' matches {len(m)} moves"
-        eng.step_index(m[0]["index"])
-    assert eng.decider() == me, f"{spec['id']}: the agent is not the one to decide"
-    return eng
-
-
-def good_indices(spec: dict, eng, moves: list[dict]) -> set[int]:
-    return {m["index"] for m in moves if any(matches(m, g, eng) for g in spec["good"])}
 
 
 def check_positions(positions: list[dict]) -> list[dict]:
     """Every position builds, has a good move, and is not trivial (some move is not good)."""
-    cards, rows = _cards(), []
+    rows = []
     for spec in positions:
-        eng = build(spec, cards)
+        eng = build(spec)
         moves = eng.moves_for(spec["seat"])
         good = good_indices(spec, eng, moves)
         assert good, f"{spec['id']}: no legal move is labelled good"
@@ -127,6 +67,7 @@ def summarize(rows: list[dict]) -> dict:
     lo, hi = bootstrap_ci(acc)
     out = {"n": len(rows), "accuracy": round(sum(acc) / len(acc), 3), "ci95": [round(lo, 3), round(hi, 3)],
            "passivity": round(sum(passive) / max(len(passive), 1), 3),
+           "invalid": sum(r["chosen_type"] == "invalid" for r in rows),
            "random_expected": round(sum(r["n_good"] / r["n_moves"] for r in rows) / len(rows), 3)}
     pg = [r["p_good"] for r in rows if r.get("p_good") is not None]
     if pg:
@@ -151,9 +92,9 @@ def shuffled(moves: list[dict], seed: int) -> list[dict]:
 def run_agent(agent, positions: list[dict], shuffle_seed: int | None = None) -> list[dict]:
     """Ask the agent each position. With shuffle_seed, the moves are shown in a random order: an
     agent that reads the position does not care, an agent with a bias for a label or a place does."""
-    cards, rows = _cards(), []
+    rows = []
     for k, spec in enumerate(positions):
-        eng = build(spec, cards)
+        eng = build(spec)
         view, moves = eng.view(spec["seat"]), eng.moves_for(spec["seat"])
         if shuffle_seed is not None:
             moves = shuffled(moves, shuffle_seed * 1000 + k)
@@ -199,8 +140,8 @@ def report(split: str, reference: str | None = None) -> str:
     ref_rows = None
     if reference:
         ref_rows = [json.loads(l) for l in (OUT / f"{reference}.jsonl").read_text().splitlines()]
-    lines = ["| Run | Accuracy | 95 % CI | Passivity | p(good) | s / decision | vs reference |",
-             "|---|---|---|---|---|---|---|"]
+    lines = ["| Run | Accuracy | 95 % CI | Passivity | Invalid | p(good) | s / decision | vs reference |",
+             "|---|---|---|---|---|---|---|---|"]
     for f in runs:
         s = json.loads(f.read_text(encoding="utf-8"))
         diff = ""
@@ -210,13 +151,13 @@ def report(split: str, reference: str | None = None) -> str:
                                          [float(r["correct"]) for r in rows])
             diff = f"{d:+.3f} [{lo:+.3f}, {hi:+.3f}]"
         lines.append(f"| {s['run']} | {s['accuracy']:.3f} | {s['ci95'][0]:.3f}-{s['ci95'][1]:.3f} | "
-                     f"{s['passivity']:.2f} | {s.get('mean_p_good', '')} | {s.get('mean_latency_s', '')} | {diff} |")
+                     f"{s['passivity']:.2f} | {s.get('invalid', '')} | {s.get('mean_p_good', '')} | {s.get('mean_latency_s', '')} | {diff} |")
     return "\n".join(lines)
 
 
 def main():
     ap = argparse.ArgumentParser(description="Decision benchmark of the agent.")
-    ap.add_argument("--split", choices=["dev", "test", "all"], default="dev")
+    ap.add_argument("--split", choices=["dev", "test"], default="dev")
     ap.add_argument("--model", default=None)
     ap.add_argument("--zero-shot", action="store_true")
     ap.add_argument("--tools", action="store_true")
@@ -236,10 +177,11 @@ def main():
     positions = load_positions(a.split)
     check_positions(positions)
     OUT.mkdir(parents=True, exist_ok=True)
+    shuf = f"_shuf{a.shuffle}" if a.shuffle is not None else ""
     if a.baselines:
         for kind in ("first", "pass"):
             rows = run_agent(FixedPolicy(kind), positions, a.shuffle)
-            print(kind, json.dumps(summarize(rows)))
+            save(f"baseline-{kind}{shuf}{a.tag}_{a.split}", {"policy": kind}, rows)
         return
 
     from .llm import DEFAULT_MODEL, LocalLLM
@@ -248,10 +190,13 @@ def main():
     llm = LocalLLM(model)
     agent = LLMAgent(llm, cfg)
     run = (f"{model.split('/')[-1]}_{'zs' if a.zero_shot else 'fs'}{'_tools' if a.tools else ''}"
-           f"_{a.choice}{'_cal' if a.calibrate else ''}"
-           f"{f'_shuf{a.shuffle}' if a.shuffle is not None else ''}{a.tag}_{a.split}")
-    rows = run_agent(agent, positions, a.shuffle)
-    summary = {"run": run, "config": agent.describe(), **summarize(rows)}
+           f"_{a.choice}{'_cal' if a.calibrate else ''}{shuf}{a.tag}_{a.split}")
+    save(run, agent.describe(), run_agent(agent, positions, a.shuffle))
+
+
+def save(run: str, config: dict, rows: list[dict]) -> None:
+    """One line per position in <run>.jsonl, the summary in <run>.summary.json."""
+    summary = {"run": run, "config": config, **summarize(rows)}
     with open(OUT / f"{run}.jsonl", "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
