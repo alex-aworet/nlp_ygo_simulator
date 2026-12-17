@@ -355,6 +355,74 @@ summon, or plan two steps. This is the limit of a 1.5B model reading the board o
 where a later version would need help, for example the battle result written in each attack's
 text by the engine.
 
+### 6.4 Test positions (run once)
+
+Run once, after §6.1 to §6.3 were committed, with the runs listed in §5. Nothing was changed
+after it.
+
+| Configuration | Engine order | Shuffle 1 | Shuffle 2 | 3 orders [95 % CI] | vs first move [95 % CI] |
+|---|---|---|---|---|---|
+| Uniform random choice (expected) | 0.344 | 0.344 | 0.344 | 0.344 | |
+| First legal move | 0.375 | 0.500 | 0.417 | 0.431 [0.306, 0.556] | |
+| Pass whenever possible | 0.167 | 0.167 | 0.167 | 0.167 [0.042, 0.333] | −0.264 [−0.458, −0.069] |
+| 0.5B zero-shot | 0.167 | | | | |
+| 0.5B few-shot | 0.333 | | | | |
+| 1.5B zero-shot | 0.250 | | | | |
+| **1.5B few-shot (final)** | 0.458 | 0.417 | 0.333 | **0.403 [0.264, 0.556]** | **−0.028 [−0.153, +0.097]** |
+
+Ablations of the final configuration on test (engine order): calibration 0.458 → 0.542, +0.083
+[−0.125, +0.292], passivity 0.20 → 0.05; free generation 0.458 → 0.458, the same move in 23
+positions out of 24, 0 invalid answers.
+
+**The ranking holds, the level does not.** In the engine order, the 4 candidates come in the same
+order as on dev (1.5B few-shot 0.458, 0.5B few-shot 0.333, 1.5B zero-shot 0.250, 0.5B zero-shot
+0.167), and few-shot beats zero-shot again (1.5B: +0.208 [+0.083, +0.375]). But every
+configuration loses 17 to 25 points from dev to test, and over the 3 orders the final
+configuration does no better than playing the first legal move: −0.028 [−0.153, +0.097], against
++0.194 [+0.083, +0.319] on dev. The dev advantage does not replicate. On these 24 positions, the
+agent cannot be told apart from the first-move baseline.
+
+**Why.** The model behaves the same way on both splits; the positions differ.
+- The final configuration attacks in all 24 test decisions where a monster attack is legal,
+  including the 12 where no attack is good (on dev: 21 of 21, and 6 of 6). Attacking was right in
+  5 of the 7 dev positions with a legal attack, but in 4 of the 8 test ones.
+- attack_defense shows it best. Both dev positions are ones where the attack wins (F1, F3), and
+  both test positions are ones where the DEF is higher than the ATK (F2, F4). With the same
+  behaviour, the model goes from 6 out of 6 to 0 out of 6.
+- attack_response: both test positions need the trap's target to be chosen (Reinforcements on
+  one's own Battle Ox, Castle Walls on one's own Giant Soldier of Stone), and the model targets
+  the opponent's attacker in 4 decisions out of 6. On dev, one of the two traps (Waboku) has no
+  target.
+- The other test errors are those of §6.3: a Set instead of a summon (T2, Blue-Eyes White Dragon
+  Set face-down), a summon before Dark Hole (R4), a weak Monster Reborn target (M4, Ryu-Kishin
+  rather than Blue-Eyes), and no good move among 12 to 14 (0 out of 6).
+
+**A flaw of the benchmark.** Dev and test were split by position number (1 and 3 for dev, 2 and 4
+for test), without balancing, inside a category, the kind of good move. With 2 positions per
+category and split, one category can reward on dev a behaviour that test punishes. This happened
+with attack_defense, which accounts for 6 of the 14 good decisions lost between dev and test. The
+test results stay as they are (§5, rule 5). The next set of positions must balance dev and test on
+"an attack is good / no attack is good / a target must be chosen".
+
+**Times.** The last two test runs (calibration, generation) took about 4 s per decision instead
+of 8 s (medians), with the same model and the same prompts: the load of the laptop changes the
+time by up to 2 times. Times compare configurations run in the same conditions, and only roughly.
+
+### 6.5 What the benchmark says about the agent
+
+- It always plays a legal move: 0 invalid answers in every run, free generation included.
+- It is reliable when the good move is the obvious action. On test, direct attacks, Trap Hole and
+  the lethal attack are right in 17 decisions out of 18.
+- It does not compare an ATK with another ATK or a DEF, does not choose a target, and does not plan
+  two steps. On unseen positions, its accuracy is that of "play the first legal move" (0.403
+  against 0.431).
+- The test supports the choice of setting as a ranking (1.5B over 0.5B, few-shot over zero-shot).
+  Scoring is kept over free generation for the probabilities it gives, not for accuracy, where the
+  two tie.
+- The main error could be addressed by giving the model the result of each attack, computed by
+  the engine and written in the move text (a calculator rather than a lookup). That is a change of
+  the agent, so it has to be measured on new positions, not on these.
+
 ## 7. Evaluation plan
 
 | Question | Metric | Data |
@@ -364,3 +432,10 @@ text by the engine.
 | Which setting helps? | Same metrics for zero-shot / few-shot / tools / free generation | Same positions and seeds for every setting |
 | Is it usable? | Seconds and tokens per decision; invalid answers and default moves | Decision log |
 | Are the lookups useful? | Share of decisions with a lookup; share of lookups that return the right card or rule | Decision log |
+
+Status. The decision benchmark is done (§5, §6) and its test positions are used: a new version of
+the agent needs new positions, ideally generated by a script from the engine (hundreds rather than
+24, for narrower intervals) and balanced between dev and test as said in §6.4. Still to run: full
+games of the final configuration against the random bot (the 1.5B is about 3 times slower per
+decision than the 0.5B, whose games took 7 to 12 min), and the lookups again once the teammates'
+tools replace `lookup.py`.
