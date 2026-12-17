@@ -1,7 +1,12 @@
 # The LLM duel agent
 
 Code: `src/agent/`. Tests: `tests/agent/` (a fake LLM, no download needed). Contract with the
-engine: `docs/engine_contract.md`; with the lookup tools: `docs/tools_contract.md`.
+engine: `docs/engine_contract.md`; with the lookup tools: `docs/tools_contract.md`. Install and
+commands: the "LLM agent" section of the README.
+
+**Reading guide.** For an overview, §1 (one decision) and §6.5 (what the agent can and cannot do).
+For the reasons and the evidence, §2 (why each choice), §3 (every setting), §5 (benchmark protocol)
+and §6 (results, with the errors). §4 holds the measurements of size and speed.
 
 ## 1. What one decision looks like
 
