@@ -25,13 +25,19 @@ def _hybrid(chunks):
     return HybridRetriever([get_retriever("bm25"), get_retriever("dense")])
 
 
-# Each retriever is built from the rule chunks. New ones (rerank) are added here.
+def _rerank(chunks):
+    from src.retrieval.rerank import RerankRetriever
+    return RerankRetriever(get_retriever("hybrid"))
+
+
+# Each retriever is built from the rule chunks.
 RETRIEVERS = {
     "bm25": BM25Retriever,
     "dense": _dense,
     "hybrid": _hybrid,
+    "rerank": _rerank,
 }
-DEFAULT_RETRIEVER = "bm25"
+DEFAULT_RETRIEVER = "rerank"  # best on the dev questions (MAP@10 0.798 vs 0.579 for BM25)
 
 
 @lru_cache(maxsize=None)

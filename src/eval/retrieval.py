@@ -2,6 +2,7 @@
 
 Run from the repository root:
     python -m src.eval.retrieval --retriever bm25 --split dev --seed 42
+    python -m src.eval.retrieval --retriever rerank --depth 20 --split dev
 
 Prints MAP@10, nDCG@10, MRR and Recall@1/3/5 (with 95% bootstrap intervals
 for MAP and MRR), lists the questions where the first result is wrong, and
@@ -26,8 +27,11 @@ def load_queries(split, path=QUERIES_PATH):
     return [q for q in queries if split == "all" or q["split"] == split]
 
 
-def evaluate(retriever_name, split, seed):
+def evaluate(retriever_name, split, seed, depth=None):
     retriever = get_retriever(retriever_name)  # built before timing
+    if depth is not None:                      # re-ranker only: candidates read per question
+        retriever.depth = depth
+    retriever.search("warm-up question", TOP_N)  # first call is slower (model start-up): not timed
     rows = []
     for q in load_queries(split):
         start = time.perf_counter()
@@ -52,6 +56,7 @@ def evaluate(retriever_name, split, seed):
 
     summary = {
         "retriever": retriever_name, "split": split, "n_queries": len(rows), "seed": seed,
+        "depth": getattr(retriever, "depth", None),
         "MAP@10": mean("ap"), "MAP@10_ci95": bootstrap_ci([r["ap"] for r in rows], seed=seed),
         "nDCG@10": mean("ndcg"),
         "MRR": mean("rr"), "MRR_ci95": bootstrap_ci([r["rr"] for r in rows], seed=seed),
@@ -66,11 +71,16 @@ def main():
     parser.add_argument("--retriever", default="bm25", choices=sorted(RETRIEVERS))
     parser.add_argument("--split", default="dev", choices=["dev", "test", "all"])
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--depth", type=int, default=None,
+                        help="rerank only: number of hybrid candidates the cross-encoder reads")
     args = parser.parse_args()
+    if args.depth is not None and args.retriever != "rerank":
+        parser.error("--depth only applies to --retriever rerank")
 
-    summary, rows = evaluate(args.retriever, args.split, args.seed)
+    summary, rows = evaluate(args.retriever, args.split, args.seed, args.depth)
 
-    print(f"check_rules · retriever={args.retriever} · split={args.split} · {summary['n_queries']} questions\n")
+    name = args.retriever + (f"{summary['depth']}" if args.retriever == "rerank" else "")
+    print(f"check_rules · retriever={name} · split={args.split} · {summary['n_queries']} questions\n")
     lo, hi = summary["MAP@10_ci95"]
     print(f"  MAP@10    {summary['MAP@10']:.3f}   (95% CI {lo:.3f}-{hi:.3f})")
     print(f"  nDCG@10   {summary['nDCG@10']:.3f}")
@@ -88,7 +98,7 @@ def main():
         print(f"  {r['qid']} [{r['query_type']}] {r['question']}")
         print(f"      expected {', '.join(r['relevant'])} ({rank}); got {', '.join(r['ranked'][:3])}")
 
-    out = Path("results") / f"rules_{args.retriever}_{args.split}.json"
+    out = Path("results") / f"rules_{name}_{args.split}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({"summary": summary, "per_query": rows}, indent=2), encoding="utf-8")
     print(f"\nSaved to {out}")
