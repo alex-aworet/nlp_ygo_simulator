@@ -5,6 +5,7 @@
     python -m src.agent.benchmark --split dev --model Qwen/Qwen2.5-1.5B-Instruct
     python -m src.agent.benchmark --split dev --baselines           # first / pass, no model
     python -m src.agent.benchmark --split dev --report <reference run>
+    python -m src.agent.benchmark --split dev --orders              # selection metric, 3 move orders
 
 Positions: data/agent_bench/positions.json, 12 categories x 4 (2 dev, 2 test each), plus the 3
 few-shot examples (split "train", never scored). Each one is built card by card with the real engine
@@ -20,6 +21,7 @@ Metrics, per run:
 - invalid: answers that are not a legal move (generation mode only; scoring cannot produce one);
 - seconds and tokens per decision.
 Two runs on the same positions are compared with a paired bootstrap of the accuracy difference.
+The final configuration is chosen on the accuracy pooled over 3 move orders (--orders).
 """
 import argparse
 import json
@@ -32,6 +34,7 @@ from .positions import build, good_indices, load_positions
 
 OUT = Path("results/agent_bench")
 BOOT, SEED = 10_000, 0
+ORDERS = ("", "_shuf1", "_shuf2")      # engine order, then the 2 shuffled orders of the protocol
 
 
 def check_positions(positions: list[dict]) -> list[dict]:
@@ -155,6 +158,47 @@ def report(split: str, reference: str | None = None) -> str:
     return "\n".join(lines)
 
 
+def load_rows(run: str) -> list[dict]:
+    return [json.loads(l) for l in (OUT / f"{run}.jsonl").read_text(encoding="utf-8").splitlines()]
+
+
+def order_means(stem: str, split: str) -> dict[str, float]:
+    """Per position, the mean result of one configuration over the 3 move orders of ORDERS."""
+    res: dict[str, list[float]] = {}
+    for o in ORDERS:
+        for r in load_rows(f"{stem}{o}_{split}"):
+            res.setdefault(r["id"], []).append(float(r["correct"]))
+    assert all(len(v) == len(ORDERS) for v in res.values()), f"{stem}: an order is missing"
+    return {pid: sum(v) / len(v) for pid, v in res.items()}
+
+
+def order_table(split: str, reference: str = "baseline-first") -> str:
+    """Selection metric (docs/agent.md, section 5): accuracy pooled over the engine order and the 2
+    shuffles, for every configuration saved in the 3 orders. The 3 answers to one position are not
+    independent, so the interval resamples positions with their 3 orders together (cluster
+    bootstrap), and the difference with `reference` is paired by position."""
+    stems = sorted(f.name[:-len(f"_shuf1_{split}.jsonl")] for f in OUT.glob(f"*_shuf1_{split}.jsonl"))
+    stems = [s for s in stems if all((OUT / f"{s}{o}_{split}.jsonl").exists() for o in ORDERS)]
+    ref = order_means(reference, split)
+    ids = sorted(ref)
+    lines = [f"| Configuration | Accuracy, 3 orders | 95 % CI | vs {reference} | s / decision |",
+             "|---|---|---|---|---|"]
+    for stem in stems:
+        m = order_means(stem, split)
+        assert sorted(m) == ids, f"{stem}: not the same positions as {reference}"
+        xs = [m[i] for i in ids]
+        lo, hi = bootstrap_ci(xs)
+        diff = ""
+        if stem != reference:
+            d, (dlo, dhi) = paired_diff_ci([ref[i] for i in ids], xs)
+            diff = f"{d:+.3f} [{dlo:+.3f}, {dhi:+.3f}]"
+        lat = [json.loads((OUT / f"{stem}{o}_{split}.summary.json").read_text(encoding="utf-8"))
+               .get("mean_latency_s", 0.0) for o in ORDERS]
+        lines.append(f"| {stem} | {sum(xs) / len(xs):.3f} | {lo:.3f}-{hi:.3f} | {diff} | "
+                     f"{sum(lat) / len(lat):.2f} |")
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Decision benchmark of the agent.")
     ap.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -169,9 +213,14 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--report", metavar="REFERENCE_RUN", nargs="?", const="",
                     help="print the table of saved runs on --split (paired difference vs a run)")
+    ap.add_argument("--orders", action="store_true",
+                    help="print the accuracy pooled over the 3 move orders (selection metric)")
     a = ap.parse_args()
     if a.report is not None:
         print(report(a.split, a.report or None))
+        return
+    if a.orders:
+        print(order_table(a.split))
         return
 
     positions = load_positions(a.split)

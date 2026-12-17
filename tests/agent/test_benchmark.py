@@ -59,3 +59,21 @@ def test_shuffled_moves_keep_the_same_good_moves():
     assert [r["correct"] for r in plain] == [r["correct"] for r in shuf]
     first = bm.summarize(bm.run_agent(bm.FixedPolicy("first"), ps, shuffle_seed=1))
     assert first["accuracy"] < 0.59                       # the first-move baseline loses its edge
+
+
+def _row(pid: str, ok: bool) -> dict:
+    return {"id": pid, "category": "c", "n_moves": 2, "n_good": 1, "correct": ok,
+            "chosen_type": "attack", "good_is_active": True, "p_good": None, "latency_s": 1.0}
+
+
+def test_order_table_pools_the_three_orders(tmp_path, monkeypatch):
+    monkeypatch.setattr(bm, "OUT", tmp_path)
+    results = {"baseline-first": ([1, 0], [0, 0], [0, 0]),   # P1, P2 in each of the 3 orders
+               "m": ([1, 1], [1, 0], [0, 1])}
+    for stem, orders in results.items():
+        for o, res in zip(bm.ORDERS, orders):
+            bm.save(f"{stem}{o}_dev", {}, [_row(p, bool(c)) for p, c in zip(("P1", "P2"), res)])
+    assert bm.order_means("m", "dev") == {"P1": 2 / 3, "P2": 2 / 3}
+    table = bm.order_table("dev")
+    # baseline 1/6, model 4/6: +0.5, paired by position
+    assert "| baseline-first | 0.167 |" in table and "| m | 0.667 |" in table and "+0.500" in table
