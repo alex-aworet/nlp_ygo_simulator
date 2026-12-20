@@ -146,8 +146,9 @@ python -m src.engine.adapt_decks --seed 42  # playable 40-card decks
 **2. Run the tests:**
 
 ```bash
-pytest -q                              # all engine tests
+pytest -q                              # everyday suite (about 30 s), includes 50 random games
 pytest tests/engine/test_step.py -v    # one file, one line per test
+pytest -m fuzz -q                      # full fuzz run: 950 more random games (about 4 min)
 ```
 
 **3. Play a duel in the terminal:**
