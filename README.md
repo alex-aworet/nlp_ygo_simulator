@@ -65,6 +65,71 @@ answers with an index. The view hides the opponent's hand and face-down cards, a
 card effect text**, so the agent must use `check_card` and `check_rules` to learn what a card does.
 Format, examples and the invalid-answer rule: [`docs/engine_contract.md`](docs/engine_contract.md).
 
+## Test sets and annotation
+
+Our headline results are retrieval metrics, so we built two labelled test sets ourselves. How to
+write and label them: [`data/annotation/guidelines.md`](data/annotation/guidelines.md).
+
+| | Card queries (`check_card`) | Rules questions (`check_rules`) |
+|---|---|---|
+| A query is | What the agent would search mid-duel: "trap that kills a monster as soon as it is summoned" | A rules question a player could ask: "Does Waboku protect me from Just Desserts?" |
+| Searched in | The **opponent's whole deck** (`pool`: `kaiba` or `yugi`, the playable 40-card decks) | The sections of [`data/rules/RULES.md`](data/rules/RULES.md), one section = one chunk |
+| Label | `relevant_ids`: every card of the pool that answers (binary) | `relevant_chunk_ids`: section id → grade 2 (answers alone) or 1 (helps), plus a reference `answer` |
+| Query types | `name`, `descriptive`, `attribute`, `functional` | `summoning`, `battle`, `spell_trap`, `phases`, `damage_lp`, `other` |
+| Metrics | MRR, Recall@1/5/10 | MAP, nDCG@10, Recall@k |
+| Target size | about 150 (dev about 50 / test about 100) | about 100 (dev about 30 / test about 70) |
+
+**Design choices.**
+
+- **Complete labels.** A deck has 31 (Yugi) or 37 (Kaiba) different cards, and RULES.md has
+  73 sections, so the annotator judges every candidate for every query. No relevant item is
+  missing because a retriever did not find it, and the labels do not depend on our retrievers.
+- **Labels that survive re-chunking.** Rules labels use the RULES.md section ids (`R-SUM-02`), not
+  the ids of one chunking, so the same test set compares every chunking strategy.
+- **Judged on the printed card.** A card is relevant if the card document that `check_card`
+  returns (stats and card text) answers the query, even where the engine simplifies the effect.
+- **BM25 bias control.** Queries must not reuse the wording of their answer. `check` flags
+  descriptive card queries that share more than half their words with a relevant card's text, and
+  rules questions that copy a 5-word phrase from a relevant section. LLM-drafted queries are
+  marked `llm_drafted: true` and counted in the report.
+
+**Files.** The queries are in `data/annotation/queries/cards.jsonl` (ids `c-001` to `c-150`) and
+`data/annotation/queries/rules.jsonl` (`r-001` to `r-100`). The frozen test sets with their
+`split` field go to `data/testsets/cards.jsonl` and `data/testsets/rules.jsonl` (git tag
+`testsets-v1`).
+
+**Commands** (`src/eval/annotation.py`; the card commands need the playable decks, see below):
+
+```bash
+python -m src.eval.annotation pool kaiba     # every card of a deck, with id, stats and text
+python -m src.eval.annotation check          # validate all query files, print counts per type
+python -m src.eval.annotation blind --kind cards --n 30 --out shared/cards_blind.jsonl
+python -m src.eval.annotation kappa --kind cards --a data/annotation/queries/cards.jsonl --b shared/cards_second.jsonl
+python -m src.eval.annotation split --seed 42  # stratified dev/test split, write data/testsets/
+```
+
+**Agreement.** About 30 card queries and 20 rules questions are labelled again, blind, by a member
+who did not review them (`blind` exports them without labels). `kappa` compares both labelings on every (query, card) and
+(question, section) pair: Cohen's kappa for cards, quadratic-weighted kappa for rules grades, and
+kappa on the query type. Because most pairs are obvious zeros, it also reports the agreement on
+the pairs that at least one annotator marked relevant.
+
+**How they were made, and status (20 Dec).** All entries were drafted with an LLM following the
+guidelines and are marked `llm_drafted: true`; we report this as a limit, since the same model
+wrote the queries and their labels. Quality checks already applied: every attribute query and
+every stat-based functional query (for example "which monsters could survive an attack from
+Battle Ox") is verified against the card stats by script, and `check` passes with no copied
+wording.
+
+| | Card queries | Rules questions |
+|---|---|---|
+| Entries | 150: 79 on Kaiba's deck, 71 on Yugi's | 100 |
+| Types | name 15, descriptive 37, attribute 52, functional 46 | summoning 18, battle 18, spell_trap 22, phases 14, damage_lp 12, other 16 |
+| Relevant items per query | 2.3 cards on average | 1 to 5 sections |
+| Next | Review by the team (a quarter each), then blind re-annotation for kappa | Same |
+
+The dev/test split and the `testsets-v1` tag come after the review and the kappa.
+
 ## Trying the engine (development only)
 
 > Temporary section for the team, until the LLM agent is connected. It will be replaced by the
@@ -91,9 +156,13 @@ pytest tests/engine/test_step.py -v    # one file, one line per test
 python -m src.engine.play                 # you play both sides (hot seat)
 python -m src.engine.play --you 0         # you are Yugi, Kaiba plays random moves
 python -m src.engine.play --you 1         # you are Kaiba
-python -m src.engine.play --you none      # watch two random players
+python -m src.engine.play --you 0 --bot scripted   # you are Yugi, against the scripted bot
+python -m src.engine.play --you none --bot scripted  # watch two scripted bots, turn by turn
 python -m src.engine.play --seed 7 --first 1
 ```
+
+Every game is saved as a replay in `results/replays/` (not in git); watch one again with
+`python -m src.engine.play --replay results/replays/<file>.json`.
 
 At each prompt, type the number of a move, `l` to print the whole log, or `q` to quit. The board
 is shown from the side of the player who must choose: the opponent's hand and face-down cards
