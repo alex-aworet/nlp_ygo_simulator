@@ -156,6 +156,34 @@ python -m src.eval.games --agent llm --tools off --opponent scripted --n 30
 
 Sanity check: the scripted bot beats the random bot in 30 games out of 30.
 
+## Win rates and the tools ablation
+
+`src/eval/winrate.py` turns the runner's files into the numbers and the figure of the report:
+
+```bash
+python -m src.eval.winrate report        # reads results/games/*.jsonl
+python -m src.eval.winrate report --pair scripted_vs_scripted random_vs_scripted   # any extra pair
+python -m src.eval.winrate cost --in-tokens 4000 --out-tokens 300 --in-price 3 --out-price 15 --calls-per-decision 1.5
+```
+
+- **Win rate with a 95% Wilson interval** per condition, in `reports/winrate_table.csv`, with
+  secondary numbers: win rate by deck and by who goes first, turns, LP left, decisions, invalid
+  answers and default moves per game, seconds per decision, and, from the agent's `trace`, tool
+  calls and tokens per decision. With 30 games the interval is wide (about +-17 points), so win
+  rate supports the retrieval metrics rather than replacing them.
+- **Tools on vs tools off: exact McNemar test** on the paired games, in `reports/ablation.csv`.
+  Only the games whose result changed between the two conditions count: if tools made no
+  difference, each of those games would go either way with probability 1/2. Fisher's exact test
+  on the totals is given as a complement (it ignores the pairing). The pairs
+  `llm_tools-on_vs_X` / `llm_tools-off_vs_X` are compared automatically.
+- **Figure** `reports/figures/winrate.png`: one row per condition, dot = win rate, line = interval.
+- **Cost estimate before launching** the LLM runs: games x decisions per game (measured on the
+  scripted bot until the agent has played) x API calls per decision x tokens x price.
+- Every game has a winner (by LP or deck-out), so there are no draws to handle.
+
+Bot baselines (30 games each, seed 42): scripted vs random 100% [89%, 100%], scripted vs scripted
+37% [22%, 54%], random vs scripted 0% [0%, 11%], random vs random 60% [42%, 75%].
+
 ## Trying the engine (development only)
 
 > Temporary section for the team, until the LLM agent is connected. It will be replaced by the
