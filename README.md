@@ -130,6 +130,32 @@ wording.
 
 The dev/test split and the `testsets-v1` tag come after the review and the kappa.
 
+## Game runner (evaluation)
+
+`src/eval/games.py` plays N seeded games for one **condition** (an agent against an opponent) and
+writes one JSON line per game to `results/games/<condition>.jsonl` (not in git):
+
+```bash
+python -m src.eval.games --agent scripted --opponent random --n 30 --seed 42
+python -m src.eval.games --agent llm --tools on  --opponent scripted --n 30   # once the agent exists
+python -m src.eval.games --agent llm --tools off --opponent scripted --n 30
+```
+
+- **Paired games.** Game *i* uses seed `42 + i` in every condition: same deck shuffles, same
+  opponent, same deck and first player for the agent. Two conditions therefore differ only by the
+  agent, and can be compared game by game (McNemar test).
+- **Balanced.** Over every 4 games the agent plays Yugi then Kaiba, going first then second (the
+  Kaiba deck is stronger: it wins about 65% of scripted-vs-scripted games).
+- **Agent's point of view.** Each line gives `agent_won`, `agent_deck`, `agent_first`, the reason
+  and number of turns, LP, decisions, invalid answers, default moves and thinking time for both
+  sides. A player can also expose `config` (model, temperature, tools) and a `trace` per decision
+  (tool calls, tokens), which are stored in the line.
+- **Restartable.** If a run stops (crash, Ctrl+C, rate limit), the same command plays only the
+  missing games. A game that raised an error is recorded with an `error` field and retried on the
+  next run.
+
+Sanity check: the scripted bot beats the random bot in 30 games out of 30.
+
 ## Trying the engine (development only)
 
 > Temporary section for the team, until the LLM agent is connected. It will be replaced by the
