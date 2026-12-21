@@ -20,4 +20,6 @@ requests==2.34.2
 scikit-learn==1.10.0
 scipy==1.18.1
 threadpoolctl==3.8.0
+torch==2.15.0
+transformers==5.26.0
 tzdata==2026.6
