@@ -7,9 +7,9 @@
     python -m src.eval.winrate report                                           # win rates, McNemar
 
 Players: see src/agent/players.py (llm, llm:tools, llm:no-rules, llm:tools,no-rules, scripted,
-random). The runner plays game i with seed 42 + i in every condition and changes the agent's deck
-and turn order every game (Yugi then Kaiba, first then second, over each block of 4 games), so
-every condition plays the same games and two conditions can be compared game by game.
+random). The runner plays game i with seed 42 + i in every condition and rotates the agent's deck
+and turn order over each block of 4 games (Yugi first, Yugi second, Kaiba first, Kaiba second),
+so every condition plays the same games and two conditions can be compared game by game.
 
 Results: results/games/<condition>.jsonl, one line per game, from the point of view of the first
 player (--agent); the condition name is built by players.condition_part, e.g.

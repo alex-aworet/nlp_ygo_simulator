@@ -116,7 +116,7 @@ python -m pytest tests/agent -q              # agent tests with a fake model: no
 | Model | On disk | RAM for the weights (float32) | Loading | Time per decision |
 |---|---|---|---|---|
 | `Qwen/Qwen2.5-0.5B-Instruct` (default of the scripts) | 1.0 GB | about 2 GB | about 13 s | about 3 s |
-| `Qwen/Qwen2.5-1.5B-Instruct` (final configuration) | 2.9 GB | about 6 GB | about 28 s | 4 to 10 s |
+| `Qwen/Qwen2.5-1.5B-Instruct` (final configuration) | 2.9 GB | about 6 GB | about 28 s | 4 to 10 s on the benchmark, about 12 s in full games |
 
 Times were measured on the laptop above and change with its load (up to 2 times). Once the models
 are downloaded, everything runs without network with `HF_HUB_OFFLINE=1` (PowerShell:
@@ -136,10 +136,62 @@ are downloaded, everything runs without network with `HF_HUB_OFFLINE=1` (PowerSh
 | Table of all saved runs | `python -m src.agent.benchmark --split dev --report baseline-first_dev` | printed |
 | Mean over the 3 move orders | `python -m src.agent.benchmark --split dev --orders` | printed |
 
-- A game lasts 7 to 12 min with the 0.5B on this CPU. The agent's seat and the first player
-  alternate from one game to the next, so both decks and both turn orders are played.
+- `run_games` was used for the first games (0.5B, 7 to 12 min each against the random bot); the
+  series of the evaluation go through `src.agent.matches` (next section). With the 1.5B, a game
+  against the scripted bot takes about 3 min.
 - The benchmark's test positions were run once, with the settings fixed on dev beforehand
   (`docs/agent.md` §5). Any new experiment goes on `--split dev`.
+
+### Matches: the agent against the bots, another agent or you
+
+The agent comes in four versions, named by a short spec. They differ only in what they are told
+(the key rules in the system prompt) and what they may do (look up cards and rules); the rest is
+the final configuration (1.5B, few-shot, scoring).
+
+| Player | Told the rules | Lookups | What comparing it shows |
+|---|---|---|---|
+| `llm` | yes | no | the final configuration of the benchmark |
+| `llm:tools` | yes | yes | what the lookups add (against `llm`: the tools ablation of the plan) |
+| `llm:no-rules` | no | no | what the rules in the prompt add (against `llm`) |
+| `llm:tools,no-rules` | no | yes | whether looking the rules up makes up for not being told them |
+| `scripted`, `random` | | | Alex's bots (`src/engine/bots.py`) |
+| `human` | | | you, in the terminal duel only |
+
+**A series of games, for the evaluation.** `src.agent.matches` hands the players to the team's
+game runner (`src/eval/games.py`, see "Game runner" below): game *i* uses seed 42 + *i* in every
+condition, and the first player's turn order changes every game and its deck every two games. Each
+condition therefore plays the same games, and `src.eval.winrate` compares two of them game by game.
+
+```bash
+python -m src.agent.matches --agent llm --opponent scripted --n 30
+python -m src.agent.matches --agent llm:tools --opponent scripted --n 30
+python -m src.agent.matches --agent llm:tools --opponent llm:no-rules --n 8   # agent against agent
+python -m src.eval.winrate report                                              # win rates, McNemar tests
+```
+
+Results go to `results/games/<condition>.jsonl`, for example `llm_tools-on_vs_scripted.jsonl`,
+one line per game with the agent's settings and, for each decision of the model, its lookups,
+tokens and probability. A stopped run restarts where it stopped with the same command.
+
+**One duel in the terminal, for the demo.** Seat 0 plays Yugi's deck and seat 1 Kaiba's, as in
+Alex's terminal duel, whose board and replays are reused.
+
+```bash
+python -m src.agent.duel --yugi human --kaiba llm:tools           # you play Yugi against the agent with tools
+python -m src.agent.duel --yugi llm:no-rules --kaiba human        # you play Kaiba against the agent not told the rules
+python -m src.agent.duel --yugi llm:tools --kaiba llm:no-rules    # watch two agents
+```
+
+- When you watch, each decision of an agent is followed by one line: its lookups and their
+  results, and its probabilities for its best moves. When you play, the line only says how sure
+  it was and how many lookups it made, since a lookup could name a card it holds; everything is
+  in `results/agent_logs/duels/`, and the replay in `results/replays/`.
+- **The agent's "hat".** An agent knows which deck it plays and which deck it faces: when it
+  looks up a card, it searches the deck of the card's owner (`pool` of `check_card`). In the
+  terminal duel it is told; in a series of games it reads its deck from its own cards, since the
+  runner gives it Yugi's deck in one game and Kaiba's in the next.
+- All the agents of a command share one copy of the model, so an agent-against-agent match
+  needs the memory of one model, not two.
 
 ### Use it from Python
 
@@ -169,10 +221,11 @@ described with its value and its reason in `docs/agent.md` §3.
 ### Plugging in the real lookup tools
 
 `src/agent/lookup.py` is a temporary backend (exact card names, then BM25) with the signatures of
-`docs/tools_contract.md`. The agent only calls `lookup.check_card(name)` and
+`docs/tools_contract.md`. The agent only calls `lookup.check_card(name, pool=deck)` and
 `lookup.check_rules(question)` (in `src/agent/agent.py`), so a real backend replaces it in one
-place: import your function into `lookup.py` under the same name, or change these two calls. The
-tests of the temporary backend (`tests/agent/test_lookup.py`) then need the same change.
+place: import your function into `lookup.py` under the same name, or change these calls. `pool`
+is `"yugi"` or `"kaiba"`, the deck of the card's owner, and `"all"` when a card is not found in it.
+The tests of the temporary backend (`tests/agent/test_lookup.py`) then need the same change.
 
 What the agent reads in the answers:
 - `check_card`: the first result's `name`, `kind`, `engine` (`scripted`, `vanilla` or `normal`)
@@ -207,7 +260,9 @@ averaged over the engine's move order and 2 shuffled orders (`docs/agent.md` §5
 - On the test positions it does not beat "play the first legal move" yet. Its main error is to
   attack whenever an attack is legal, even into a stronger monster; it also misses trap targets and
   two-step plans. The analysis and its causes are in `docs/agent.md` §6.3 to §6.5.
-- In its first 2 full games against the random bot (0.5B, before the benchmark), it lost both.
+- In its first 2 full games against the random bot (0.5B, before the benchmark), it lost both. In
+  its first 4 games against the scripted bot (1.5B, Dec 21), it lost all 4 and the bot kept its
+  8000 LP. The 30-game series are running; their plan is in `docs/agent.md` §8.6.
 
 ### Where things are
 
@@ -218,8 +273,11 @@ src/agent/
   render.py       view and moves as compact text, move labels
   prompts.py      system prompt and few-shot examples (built from the train positions)
   lookup.py       temporary check_card / check_rules, to be replaced by the real tools
+  players.py      the four agents, the bots and a human, named by a short spec
+  matches.py      series of games between two players, through src/eval/games.py
+  duel.py         one duel in the terminal: you against an agent, or two players to watch
   bots.py         random bot
-  run_games.py    full games against the random bot
+  run_games.py    full games against the random bot (first runs; matches.py replaces it)
   positions.py    builds a benchmark position card by card with the engine
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
 data/agent_bench/positions.json   51 hand-labelled positions (3 train, 24 dev, 24 test)
