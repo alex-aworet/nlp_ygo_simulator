@@ -30,6 +30,14 @@ def test_player_specs():
         with pytest.raises(ValueError):
             parse(bad)
     assert label("llm:no-rules") == "agent without tools, not told the rules"
+    v2 = parse("llm:tools,outcomes")
+    assert v2.outcomes and v2.tools and v2.rules and not parse("llm").outcomes
+    assert label("llm:outcomes") == "agent v2 without tools"
+    m = parse("llm:outcomes,verdict,mask")
+    assert m.outcomes and m.verdict and m.mask and not parse("llm:outcomes").mask
+    assert label("llm:outcomes,mask") == "agent v2 without tools, no losing attacks"
+    with pytest.raises(ValueError):
+        parse("llm:verdict")                    # a wording of the results needs the results
 
 
 def test_condition_names_match_the_runner_and_keep_models_apart():
@@ -41,6 +49,11 @@ def test_condition_names_match_the_runner_and_keep_models_apart():
     assert condition_part("llm:no-rules") == "llm_tools-off_rules-off"
     assert condition_name("llm:tools", "llm:tools,no-rules") == "llm_tools-on_vs_llm_tools-on_rules-off"
     assert condition_part("llm", "Qwen/Qwen2.5-0.5B-Instruct") == "llm-0.5b_tools-off"
+    # agent v2 gets files of its own, which winrate.default_pairs never mixes with v1
+    assert condition_name("llm:outcomes", "random") == "llm_tools-off_outcomes-on_vs_random"
+    assert condition_part("llm:tools,no-rules,outcomes") == "llm_tools-on_rules-off_outcomes-on"
+    assert winrate.default_pairs(["llm_tools-off_outcomes-on_vs_random", "llm_tools-off_vs_random"]) == []
+    assert condition_part("llm:outcomes,verdict,mask") == "llm_tools-off_outcomes-on_verdict-on_mask-on"
 
 
 @pytest.mark.parametrize("game", [0, 2])     # the runner gives the agent Yugi in game 0, Kaiba in game 2

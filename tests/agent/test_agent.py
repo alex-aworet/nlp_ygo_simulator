@@ -190,3 +190,71 @@ def test_lookups_search_the_deck_of_the_card_owner():
     assert calls(None) == [("Celtic Guardian", "yugi", True), ("Blue-Eyes White Dragon", "all", True)]
     told = calls({"me": "yugi", "opponent": "kaiba"})                  # a hat given overrides
     assert told == [("Celtic Guardian", "all", True), ("Blue-Eyes White Dragon", "kaiba", True)]
+
+
+def test_the_prompts_of_v1_are_unchanged_by_v2():
+    """Agent v2 is an option: the prompts of every v1 result (benchmark, games) stay byte for byte."""
+    sha = lambda text: hashlib.sha256(text.encode()).hexdigest()[:16]
+    assert sha(build_prefix(True, rules=True)) == "f425062e6066e735"
+    assert sha(build_prefix(True, rules=False)) == "54e77b25363a6c57"
+    assert system_prompt(True, outcomes=False) == SYSTEM
+    assert sha(build_prefix(True, rules=True, outcomes=True)) == "1d1251c491ccb8a4"   # v2, 9.4
+
+
+def test_the_mask_hides_the_attacks_that_can_only_lose():
+    """Celtic Guardian (1400) and Dark Magician (2500) against Rude Kaiser (1800 ATK): the model is
+    offered Dark Magician's attack and the phase moves, numbered from 0, and its answer is turned
+    back into the engine's index."""
+    from src.agent.positions import build
+
+    eng = build({"id": "t", "seat": 0, "turn": 3, "phase": "battle",
+                 "me": {"monsters": [["Celtic Guardian", "atk"], ["Dark Magician", "atk"]]},
+                 "opp": {"monsters": [["Rude Kaiser", "atk"]]}})
+    view, moves = eng.view(0), eng.moves_for(0)
+    assert [m["type"] for m in moves] == ["attack", "attack", "next_phase", "end_turn"]
+    llm = FakeLLM(policy=lambda texts, opts: [5.0 if o == "0" else 0.0 for o in opts])
+    agent = LLMAgent(llm, AgentConfig(outcomes=True, mask=True))
+    assert agent.choose(view, moves) == 1                           # Dark Magician's attack
+    rec = agent.records[-1]
+    assert llm.score_calls == [["0", "1", "2"]] and rec["masked"] == [0]
+    assert "Celtic Guardian is destroyed" not in llm.sessions[-1].texts[-1]
+    assert rec["all_probs"][0] == 0.0 and set(rec["probs"]) <= {1, 2, 3}
+    assert rec["move"] == moves[1]["description"]
+
+
+def test_when_every_attack_can_only_lose_the_model_is_not_asked():
+    from src.agent.positions import build
+
+    eng = build({"id": "t", "seat": 0, "turn": 3, "phase": "battle",
+                 "me": {"monsters": [["Celtic Guardian", "atk"]]},
+                 "opp": {"monsters": [["Rude Kaiser", "atk"]]}})
+    view, moves = eng.view(0), eng.moves_for(0)
+    llm = FakeLLM()
+    agent = LLMAgent(llm, AgentConfig(outcomes=True, mask=True))
+    assert moves[agent.choose(view, moves)]["type"] == "next_phase"
+    assert agent.records[-1]["mode"] == "pruned" and not llm.score_calls
+    assert moves[LLMAgent(FakeLLM(), AgentConfig(outcomes=True)).choose(view, moves)]["type"] \
+        == "end_turn"                                               # unmasked: the model is asked
+
+
+def test_v2_writes_the_attack_results_in_the_examples_and_the_decisions():
+    from src.agent.prompts import RESULTS_LINE
+    from src.agent.positions import build
+
+    v1, v2 = build_prefix(True), build_prefix(True, outcomes=True)
+    assert RESULTS_LINE not in v1 and "Result:" not in v1
+    assert RESULTS_LINE in v2 and v2.count("Result:") >= 2         # examples E1 and E2 attack
+    eng = build({"id": "t", "seat": 0, "turn": 3, "phase": "battle",
+                 "me": {"monsters": [["Celtic Guardian", "atk"]]},
+                 "opp": {"monsters": [["Rude Kaiser", "atk"]]}})
+    view, moves = eng.view(0), eng.moves_for(0)
+    seen = {}
+    for outcomes in (False, True):
+        llm = FakeLLM()
+        agent = LLMAgent(llm, AgentConfig(outcomes=outcomes))
+        agent.choose(view, moves)
+        seen[outcomes] = llm.sessions[-1].texts[0]
+    assert "Result:" not in seen[False]
+    assert "Result: your Celtic Guardian is destroyed and you lose 400 LP." in seen[True]
+    assert seen[True].count("Result:") == 1                         # attacks only, not phase moves
+    assert LLMAgent(FakeLLM(), AgentConfig(outcomes=True)).describe()["outcomes"] is True

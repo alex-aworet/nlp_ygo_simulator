@@ -3,6 +3,7 @@
     python -m src.agent.duel --yugi human --kaiba llm:tools            # you play Yugi
     python -m src.agent.duel --yugi llm:no-rules --kaiba human         # you play Kaiba
     python -m src.agent.duel --yugi llm:tools --kaiba llm:no-rules     # watch two agents
+    python -m src.agent.duel --yugi llm:outcomes --kaiba llm           # agent v2 against v1
     python -m src.agent.duel --yugi llm --kaiba scripted --seed 7 --first 1
 
 Players: see src/agent/players.py. Seat 0 holds Yugi's deck and seat 1 Kaiba's, as in Alex's

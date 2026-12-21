@@ -17,12 +17,17 @@ RULES = """Key rules:
 INTERFACE = """The view never shows card effects: you may look them up when allowed.
 Answer with the number of exactly one legal move."""
 SYSTEM = f"{GOAL}\n{RULES}\n- {INTERFACE}"     # the system prompt of every benchmark result
+ANSWER_LINE = "Answer with the number of exactly one legal move."
+RESULTS_LINE = ("Each attack move ends with its result if the opponent does not answer it with a "
+                "trap, computed by the rules from the ATK and DEF you see.")
 
 
-def system_prompt(rules: bool = True) -> str:
+def system_prompt(rules: bool = True, outcomes: bool = False) -> str:
     """With rules=False the agent is not told the rules: only the goal and the answer format stay.
-    The few-shot examples are kept, so it still sees 3 solved decisions."""
-    return SYSTEM if rules else f"{GOAL}\n{INTERFACE}"
+    The few-shot examples are kept, so it still sees 3 solved decisions.
+    With outcomes=True (agent v2), one line says what the result written after each attack is."""
+    text = SYSTEM if rules else f"{GOAL}\n{INTERFACE}"
+    return text.replace(ANSWER_LINE, f"{RESULTS_LINE}\n{ANSWER_LINE}") if outcomes else text
 
 ASK_MOVE = "Which move do you play? Answer with its number only."
 
@@ -41,7 +46,7 @@ ASK_RULE_QUESTION = "Write your rules question in one short sentence."
 # The examples are the "train" positions of data/agent_bench/positions.json: built with the real
 # engine from the real decks and rendered by the same renderer as live decisions, so they cannot
 # drift from what the model sees in a game, and they never appear in the dev or test positions.
-def _examples() -> list[tuple[str, str, str]]:
+def _examples(outcomes: bool = False, verdict: bool = False) -> list[tuple[str, str, str]]:
     """(user message, answer label, why) for each training position."""
     out = []
     for spec in load_positions("train"):
@@ -50,17 +55,21 @@ def _examples() -> list[tuple[str, str, str]]:
         good = good_indices(spec, eng, moves)
         assert len(good) == 1, f"{spec['id']}: a few-shot example needs exactly one good move"
         answer = move_labels(moves)[good.pop()]
-        out.append((render_turn(eng.view(spec["seat"]), moves), answer, spec["why"]))
+        out.append((render_turn(eng.view(spec["seat"]), moves, outcomes=outcomes, verdict=verdict),
+                    answer, spec["why"]))
     return out
 
 
-def build_prefix(few_shot: bool, rules: bool = True) -> str:
-    """System prompt, then (few-shot) the examples as earlier turns of the conversation."""
+def build_prefix(few_shot: bool, rules: bool = True, outcomes: bool = False,
+                 verdict: bool = False) -> str:
+    """System prompt, then (few-shot) the examples as earlier turns of the conversation.
+    With outcomes (agent v2) the examples show the attack results too, as live decisions do, in
+    the same wording (verdict or not)."""
     from .llm import assistant_start, chat_block, END
 
-    text = chat_block("system", system_prompt(rules))
+    text = chat_block("system", system_prompt(rules, outcomes))
     if few_shot:
-        for user, answer, _why in _examples():
+        for user, answer, _why in _examples(outcomes, verdict):
             text += chat_block("user", user + "\n" + ASK_MOVE)
             text += assistant_start() + f"{answer}{END}\n"
     return text
