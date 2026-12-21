@@ -10,9 +10,8 @@ retrieval tools are written and labelled, and how we check them:
 
 **How the test sets were made.** All 250 entries were drafted with an LLM following these
 guidelines, and are marked `"llm_drafted": true` (section 5). The team's job is to **review** them
-(each member takes a quarter, section 6), fix or replace what is wrong, and re-annotate a shared
-subset blind to measure agreement. The test sets are then split into a dev part (tuning allowed)
-and a test part (never tuned on), and frozen.
+(each member takes a quarter, section 6) and fix or replace what is wrong. The test sets are then
+split into a dev part (tuning allowed) and a test part (never tuned on), and frozen.
 
 Read the whole document once before reviewing or adding a query. When a case is not covered, write
 it down in [Edge cases](#7-edge-cases) and tell the team, so everybody decides it the same way.
@@ -247,7 +246,7 @@ removed) appear in the text of a relevant card. A flagged query must be rewritte
 The report states how many queries were LLM-drafted: today, all of them. A query rewritten from
 scratch by a team member can be set to `false`; a query only reviewed keeps `true`. An LLM writing
 both the queries and their labels is a bias in itself (its wording may suit some retrievers better),
-which is why the blind re-annotation in section 6 is done by people.
+which is why every entry is reviewed by a team member (section 6).
 
 **Mix the pools and the types.** About half the card queries on each pool; every type covered in
 both test sets.
@@ -258,7 +257,7 @@ here? That is exactly what the evaluation should measure.
 
 ---
 
-## 6. Review, agreement (Cohen's kappa) and freezing
+## 6. Review and freezing
 
 1. **Review.** Each member reviews a quarter of the entries:
 
@@ -273,28 +272,11 @@ here? That is exactly what the evaluation should measure.
    right? For cards, list the deck (`pool` command, section 2) and check that **every** relevant
    card is listed and no other. For rules, search RULES.md for the key terms and check the grades
    and the answer. Fix the entry in place, or delete it and add a better one.
-2. **Shared subset.** About 30 card queries and 20 rules questions are labelled again, blind, by a
-   member who did not review them. Export them without their labels:
-   ```bash
-   python -m src.eval.annotation blind --kind cards --n 30 --out shared/cards_blind.jsonl
-   python -m src.eval.annotation blind --kind rules --n 20 --out shared/rules_blind.jsonl
-   ```
-   The second annotator fills `relevant_ids` (or `relevant_chunk_ids`) and `type` for each line,
-   without looking at the original labels.
-3. **Kappa.** Both labelings are compared on every (query, card) pair of the pool, and every
-   (question, section) pair of RULES.md:
-   ```bash
-   python -m src.eval.annotation kappa --kind cards --a data/annotation/queries/cards.jsonl --b shared/cards_second.jsonl
-   ```
-   Binary kappa for cards, quadratic-weighted kappa for rules grades, plain kappa for the type
-   labels. Reading (Landis and Koch): below 0.40 weak, 0.41 to 0.60 moderate, 0.61 to 0.80
-   substantial, above 0.80 almost perfect. Most pairs are obvious zeros, which pushes kappa up, so
-   the report also gives the agreement on relevant items only. Because the original labels were
-   drafted by an LLM and reviewed by one member, report this kappa as "reviewed LLM labels vs a
-   blind human annotator".
-4. **Disagreements** are discussed; the final label goes into the query file, and any new rule
-   goes into section 7 below.
-5. **Freeze.** When the files pass `check` and every share is reviewed, one person runs:
+2. **No inter-annotator agreement.** We decided not to re-annotate a subset blind, so no
+   Cohen's kappa is measured: the labels are LLM-drafted and reviewed once by a team member. The
+   report states this as a limit. (`src/eval/annotation.py` still has the `blind` and `kappa`
+   commands if we change our mind.)
+3. **Freeze.** When the files pass `check` and every share is reviewed, one person runs:
    ```bash
    python -m src.eval.annotation split --seed 42
    ```

@@ -103,20 +103,16 @@ write and label them: [`data/annotation/guidelines.md`](data/annotation/guidelin
 ```bash
 python -m src.eval.annotation pool kaiba     # every card of a deck, with id, stats and text
 python -m src.eval.annotation check          # validate all query files, print counts per type
-python -m src.eval.annotation blind --kind cards --n 30 --out shared/cards_blind.jsonl
-python -m src.eval.annotation kappa --kind cards --a data/annotation/queries/cards.jsonl --b shared/cards_second.jsonl
 python -m src.eval.annotation split --seed 42  # stratified dev/test split, write data/testsets/
 ```
 
-**Agreement.** About 30 card queries and 20 rules questions are labelled again, blind, by a member
-who did not review them (`blind` exports them without labels). `kappa` compares both labelings on every (query, card) and
-(question, section) pair: Cohen's kappa for cards, quadratic-weighted kappa for rules grades, and
-kappa on the query type. Because most pairs are obvious zeros, it also reports the agreement on
-the pairs that at least one annotator marked relevant.
+**Agreement.** No inter-annotator agreement (Cohen's kappa) was measured: every entry was reviewed
+by one team member, but no subset was labelled twice independently. This is a limit of the test
+sets. The `blind` and `kappa` commands of `src/eval/annotation.py` can still measure it.
 
-**How they were made, and status (20 Dec).** All entries were drafted with an LLM following the
-guidelines and are marked `llm_drafted: true`; we report this as a limit, since the same model
-wrote the queries and their labels. Quality checks already applied: every attribute query and
+**How they were made (21 Dec).** All entries were drafted with an LLM following the guidelines
+and are marked `llm_drafted: true`, then reviewed by the team (a quarter each). We report this as a
+limit, since the same model wrote the queries and their labels. Quality checks already applied: every attribute query and
 every stat-based functional query (for example "which monsters could survive an attack from
 Battle Ox") is verified against the card stats by script, and `check` passes with no copied
 wording.
@@ -126,9 +122,7 @@ wording.
 | Entries | 150: 79 on Kaiba's deck, 71 on Yugi's | 100 |
 | Types | name 15, descriptive 37, attribute 52, functional 46 | summoning 18, battle 18, spell_trap 22, phases 14, damage_lp 12, other 16 |
 | Relevant items per query | 2.3 cards on average | 1 to 5 sections |
-| Next | Review by the team (a quarter each), then blind re-annotation for kappa | Same |
-
-The dev/test split and the `testsets-v1` tag come after the review and the kappa.
+| Status | Reviewed by the team, frozen | Same |
 
 ## Game runner (evaluation)
 
