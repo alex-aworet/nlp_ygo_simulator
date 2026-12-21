@@ -118,6 +118,13 @@ def view(eng, player: int, log_size: int = LOG_SIZE) -> dict:
     }
 
 
+def target_view(s, uid: int, viewer: int) -> dict:
+    """A targeted card as `viewer` sees it: an opponent's face-down card stays hidden.
+    Graveyard cards are public, so their name and stats are shown."""
+    c = s.find(uid)
+    return card_view(c, hidden=c.controller != viewer and c.pos == Pos.SET)
+
+
 def move_dicts(eng, player: int) -> list[dict]:
     """The legal moves for `player`, as dicts. Empty if it is not this player's decision."""
     s = eng.s
@@ -128,7 +135,9 @@ def move_dicts(eng, player: int) -> list[dict]:
         c = s.find(m.card) if m.card is not None else None
         d = {"index": i, "type": m.type.value, "description": describe(m, s, viewer=player),
              "card": m.card, "card_name": c.data.name if c is not None else None,
-             "targets": list(m.targets), "tributes": list(m.tributes),
+             "targets": list(m.targets),
+             "target_cards": [target_view(s, t, player) for t in m.targets],
+             "tributes": list(m.tributes),
              "atk": c.atk if c is not None and c.data.kind == Kind.MONSTER else None,
              "target_value": None}
         if m.type == MT.ATTACK:
