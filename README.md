@@ -154,6 +154,7 @@ the final configuration (1.5B, few-shot, scoring).
 | `llm:tools` | yes | yes | what the lookups add (against `llm`: the tools ablation of the plan) |
 | `llm:no-rules` | no | no | what the rules in the prompt add (against `llm`) |
 | `llm:tools,no-rules` | no | yes | whether looking the rules up makes up for not being told them |
+| `llm:outcomes` | yes | no | agent v2: each attack shows its result (next part); against `llm`, what this adds |
 | `scripted`, `random` | | | Alex's bots (`src/engine/bots.py`) |
 | `human` | | | you, in the terminal duel only |
 
@@ -192,6 +193,40 @@ python -m src.agent.duel --yugi llm:tools --kaiba llm:no-rules    # watch two ag
   runner gives it Yugi's deck in one game and Kaiba's in the next.
 - All the agents of a command share one copy of the model, so an agent-against-agent match
   needs the memory of one model, not two.
+
+### Agent v2: the battle calculator
+
+The benchmark showed that the model does not compare two numbers: it attacks whenever an attack
+is legal, also into a stronger monster (`docs/agent.md` §6). Agent v2 is the same agent, but each
+attack move ends with its result, computed from what the agent sees (`src/agent/outcomes.py`),
+like a calculator; one line of the system prompt says what this result is.
+
+```
+Attack the opponent's Rude Kaiser (ATK 1800, attack position) with your Celtic Guardian (ATK 1400, attack position). Result: your Celtic Guardian is destroyed and you lose 400 LP.
+```
+
+v2 is the option `outcomes`: `AgentConfig(outcomes=True)`, or `llm:outcomes` in matches and
+duels (it goes with the other options: `llm:tools,outcomes`). Without it, the prompts are those
+of v1 byte for byte, so every v1 result stays reproducible.
+
+v2 is measured on new positions, since the first benchmark's test positions were read to find
+this error: 180 battle decisions from 600 games between the team's bots, labelled by the engine
+itself (it plays the rest of the battle in every possible way), balanced between "do not attack",
+"attack" and "choose the attacker or the target" (`docs/agent.md` §9).
+
+```bash
+python -m src.agent.battle_bench show 1053-33 --outcomes        # one position, as v2 reads it
+python -m src.agent.battle_bench baselines --split test         # first move, pass, scripted bot
+python -m src.agent.battle_bench run --split test               # v1
+python -m src.agent.battle_bench run --split test --outcomes    # v2
+python -m src.agent.battle_bench compare Qwen2.5-1.5B-Instruct_fs_test Qwen2.5-1.5B-Instruct_fs_outcomes_test
+python -m src.agent.matches --agent llm:outcomes --opponent scripted --n 30
+python -m src.agent.duel --yugi human --kaiba llm:outcomes
+```
+
+`python -m src.agent.battle_bench build` makes the positions again from the games (about 8 min,
+no model); they are already in `data/agent_bench/battle_positions.json`, and a fingerprint of each
+position checks that the engine still gives the same one.
 
 ### Use it from Python
 
@@ -271,19 +306,22 @@ src/agent/
   agent.py        the player: fast paths, lookups, scoring, decision log
   llm.py          local model: pinned revision, prefix cache, scoring of the labels
   render.py       view and moves as compact text, move labels
+  outcomes.py     agent v2: the result of each attack, written in its move text
   prompts.py      system prompt and few-shot examples (built from the train positions)
   lookup.py       temporary check_card / check_rules, to be replaced by the real tools
-  players.py      the four agents, the bots and a human, named by a short spec
+  players.py      the agents (v1 and v2), the bots and a human, named by a short spec
   matches.py      series of games between two players, through src/eval/games.py
   duel.py         one duel in the terminal: you against an agent, or two players to watch
   bots.py         random bot
   run_games.py    full games against the random bot (first runs; matches.py replaces it)
   positions.py    builds a benchmark position card by card with the engine
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
-data/agent_bench/positions.json   51 hand-labelled positions (3 train, 24 dev, 24 test)
-docs/agent.md                     design, settings, measurements, protocol, results
-docs/tools_contract.md            agent <-> tools contract
-tests/agent/                      tests with a fake model (tests/agent/fake_llm.py)
+  battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
+data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
+data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
+docs/agent.md                            design, settings, measurements, protocol, results
+docs/tools_contract.md                   agent <-> tools contract
+tests/agent/                             tests with a fake model (tests/agent/fake_llm.py)
 ```
 
 ### Common problems
