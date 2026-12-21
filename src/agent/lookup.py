@@ -146,6 +146,20 @@ def _pool_names(pool: str, seat: int | None) -> list[str]:
     return [n for n, c in cards.items() if pool in c["decks"]]
 
 
+def deck_of(names) -> str | None:
+    """The deck a player uses, from the names of their own cards they can see (hand, field,
+    graveyard): the deck that holds the cards found in only one decklist. 7 of the 61 card names
+    are in both decks (15 % of the copies), so a 5-card hand almost always decides it. None while
+    no seen card decides it, or if the cards point to both decks (a card not from these decks)."""
+    cards = card_catalogue()
+    found = {cards[n]["decks"][0] for n in names if n in cards and len(cards[n]["decks"]) == 1}
+    return found.pop() if len(found) == 1 else None
+
+
+def other_deck(deck: str) -> str:
+    return next(d for d in DECK_PATHS if d != deck)
+
+
 def check_card(query: str, pool: str = "all", k: int = 3, seat: int | None = None) -> dict:
     cards = card_catalogue()
     names = _pool_names(pool, seat)

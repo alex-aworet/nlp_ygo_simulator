@@ -116,7 +116,7 @@ python -m pytest tests/agent -q              # agent tests with a fake model: no
 | Model | On disk | RAM for the weights (float32) | Loading | Time per decision |
 |---|---|---|---|---|
 | `Qwen/Qwen2.5-0.5B-Instruct` (default of the scripts) | 1.0 GB | about 2 GB | about 13 s | about 3 s |
-| `Qwen/Qwen2.5-1.5B-Instruct` (final configuration) | 2.9 GB | about 6 GB | about 28 s | 4 to 10 s |
+| `Qwen/Qwen2.5-1.5B-Instruct` (final configuration) | 2.9 GB | about 6 GB | about 28 s | 4 to 10 s on the benchmark, about 12 s in full games |
 
 Times were measured on the laptop above and change with its load (up to 2 times). Once the models
 are downloaded, everything runs without network with `HF_HUB_OFFLINE=1` (PowerShell:
@@ -136,10 +136,62 @@ are downloaded, everything runs without network with `HF_HUB_OFFLINE=1` (PowerSh
 | Table of all saved runs | `python -m src.agent.benchmark --split dev --report baseline-first_dev` | printed |
 | Mean over the 3 move orders | `python -m src.agent.benchmark --split dev --orders` | printed |
 
-- A game lasts 7 to 12 min with the 0.5B on this CPU. The agent's seat and the first player
-  alternate from one game to the next, so both decks and both turn orders are played.
+- `run_games` was used for the first games (0.5B, 7 to 12 min each against the random bot); the
+  series of the evaluation go through `src.agent.matches` (next section). With the 1.5B, a game
+  against the scripted bot takes about 3 min.
 - The benchmark's test positions were run once, with the settings fixed on dev beforehand
   (`docs/agent.md` §5). Any new experiment goes on `--split dev`.
+
+### Matches: the agent against the bots, another agent or you
+
+The agent comes in four versions, named by a short spec. They differ only in what they are told
+(the key rules in the system prompt) and what they may do (look up cards and rules); the rest is
+the final configuration (1.5B, few-shot, scoring).
+
+| Player | Told the rules | Lookups | What comparing it shows |
+|---|---|---|---|
+| `llm` | yes | no | the final configuration of the benchmark |
+| `llm:tools` | yes | yes | what the lookups add (against `llm`: the tools ablation of the plan) |
+| `llm:no-rules` | no | no | what the rules in the prompt add (against `llm`) |
+| `llm:tools,no-rules` | no | yes | whether looking the rules up makes up for not being told them |
+| `scripted`, `random` | | | Alex's bots (`src/engine/bots.py`) |
+| `human` | | | you, in the terminal duel only |
+
+**A series of games, for the evaluation.** `src.agent.matches` hands the players to the team's
+game runner (`src/eval/games.py`, see "Game runner" below): game *i* uses seed 42 + *i* in every
+condition, and the first player's turn order changes every game and its deck every two games. Each
+condition therefore plays the same games, and `src.eval.winrate` compares two of them game by game.
+
+```bash
+python -m src.agent.matches --agent llm --opponent scripted --n 30
+python -m src.agent.matches --agent llm:tools --opponent scripted --n 30
+python -m src.agent.matches --agent llm:tools --opponent llm:no-rules --n 8   # agent against agent
+python -m src.eval.winrate report                                              # win rates, McNemar tests
+```
+
+Results go to `results/games/<condition>.jsonl`, for example `llm_tools-on_vs_scripted.jsonl`,
+one line per game with the agent's settings and, for each decision of the model, its lookups,
+tokens and probability. A stopped run restarts where it stopped with the same command.
+
+**One duel in the terminal, for the demo.** Seat 0 plays Yugi's deck and seat 1 Kaiba's, as in
+Alex's terminal duel, whose board and replays are reused.
+
+```bash
+python -m src.agent.duel --yugi human --kaiba llm:tools           # you play Yugi against the agent with tools
+python -m src.agent.duel --yugi llm:no-rules --kaiba human        # you play Kaiba against the agent not told the rules
+python -m src.agent.duel --yugi llm:tools --kaiba llm:no-rules    # watch two agents
+```
+
+- When you watch, each decision of an agent is followed by one line: its lookups and their
+  results, and its probabilities for its best moves. When you play, the line only says how sure
+  it was and how many lookups it made, since a lookup could name a card it holds; everything is
+  in `results/agent_logs/duels/`, and the replay in `results/replays/`.
+- **The agent's "hat".** An agent knows which deck it plays and which deck it faces: when it
+  looks up a card, it searches the deck of the card's owner (`pool` of `check_card`). In the
+  terminal duel it is told; in a series of games it reads its deck from its own cards, since the
+  runner gives it Yugi's deck in one game and Kaiba's in the next.
+- All the agents of a command share one copy of the model, so an agent-against-agent match
+  needs the memory of one model, not two.
 
 ### Use it from Python
 
@@ -169,10 +221,11 @@ described with its value and its reason in `docs/agent.md` §3.
 ### Plugging in the real lookup tools
 
 `src/agent/lookup.py` is a temporary backend (exact card names, then BM25) with the signatures of
-`docs/tools_contract.md`. The agent only calls `lookup.check_card(name)` and
+`docs/tools_contract.md`. The agent only calls `lookup.check_card(name, pool=deck)` and
 `lookup.check_rules(question)` (in `src/agent/agent.py`), so a real backend replaces it in one
-place: import your function into `lookup.py` under the same name, or change these two calls. The
-tests of the temporary backend (`tests/agent/test_lookup.py`) then need the same change.
+place: import your function into `lookup.py` under the same name, or change these calls. `pool`
+is `"yugi"` or `"kaiba"`, the deck of the card's owner, and `"all"` when a card is not found in it.
+The tests of the temporary backend (`tests/agent/test_lookup.py`) then need the same change.
 
 What the agent reads in the answers:
 - `check_card`: the first result's `name`, `kind`, `engine` (`scripted`, `vanilla` or `normal`)
@@ -207,7 +260,9 @@ averaged over the engine's move order and 2 shuffled orders (`docs/agent.md` §5
 - On the test positions it does not beat "play the first legal move" yet. Its main error is to
   attack whenever an attack is legal, even into a stronger monster; it also misses trap targets and
   two-step plans. The analysis and its causes are in `docs/agent.md` §6.3 to §6.5.
-- In its first 2 full games against the random bot (0.5B, before the benchmark), it lost both.
+- In its first 2 full games against the random bot (0.5B, before the benchmark), it lost both. In
+  its first 4 games against the scripted bot (1.5B, Dec 21), it lost all 4 and the bot kept its
+  8000 LP. The 30-game series are running; their plan is in `docs/agent.md` §8.6.
 
 ### Where things are
 
@@ -218,8 +273,11 @@ src/agent/
   render.py       view and moves as compact text, move labels
   prompts.py      system prompt and few-shot examples (built from the train positions)
   lookup.py       temporary check_card / check_rules, to be replaced by the real tools
+  players.py      the four agents, the bots and a human, named by a short spec
+  matches.py      series of games between two players, through src/eval/games.py
+  duel.py         one duel in the terminal: you against an agent, or two players to watch
   bots.py         random bot
-  run_games.py    full games against the random bot
+  run_games.py    full games against the random bot (first runs; matches.py replaces it)
   positions.py    builds a benchmark position card by card with the engine
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
 data/agent_bench/positions.json   51 hand-labelled positions (3 train, 24 dev, 24 test)
@@ -242,6 +300,125 @@ tests/agent/                      tests with a fake model (tests/agent/fake_llm.
   machine; another CPU or another number of threads can change the last decimals of the
   probabilities, and very rarely the chosen move.
 
+## Test sets and annotation
+
+Our headline results are retrieval metrics, so we built two labelled test sets ourselves. How to
+write and label them: [`data/annotation/guidelines.md`](data/annotation/guidelines.md).
+
+| | Card queries (`check_card`) | Rules questions (`check_rules`) |
+|---|---|---|
+| A query is | What the agent would search mid-duel: "trap that kills a monster as soon as it is summoned" | A rules question a player could ask: "Does Waboku protect me from Just Desserts?" |
+| Searched in | The **opponent's whole deck** (`pool`: `kaiba` or `yugi`, the playable 40-card decks) | The sections of [`data/rules/RULES.md`](data/rules/RULES.md), one section = one chunk |
+| Label | `relevant_ids`: every card of the pool that answers (binary) | `relevant_chunk_ids`: section id → grade 2 (answers alone) or 1 (helps), plus a reference `answer` |
+| Query types | `name`, `descriptive`, `attribute`, `functional` | `summoning`, `battle`, `spell_trap`, `phases`, `damage_lp`, `other` |
+| Metrics | MRR, Recall@1/5/10 | MAP, nDCG@10, Recall@k |
+| Target size | about 150 (dev about 50 / test about 100) | about 100 (dev about 30 / test about 70) |
+
+**Design choices.**
+
+- **Complete labels.** A deck has 31 (Yugi) or 37 (Kaiba) different cards, and RULES.md has
+  73 sections, so the annotator judges every candidate for every query. No relevant item is
+  missing because a retriever did not find it, and the labels do not depend on our retrievers.
+- **Labels that survive re-chunking.** Rules labels use the RULES.md section ids (`R-SUM-02`), not
+  the ids of one chunking, so the same test set compares every chunking strategy.
+- **Judged on the printed card.** A card is relevant if the card document that `check_card`
+  returns (stats and card text) answers the query, even where the engine simplifies the effect.
+- **BM25 bias control.** Queries must not reuse the wording of their answer. `check` flags
+  descriptive card queries that share more than half their words with a relevant card's text, and
+  rules questions that copy a 5-word phrase from a relevant section. LLM-drafted queries are
+  marked `llm_drafted: true` and counted in the report.
+
+**Files.** The queries are in `data/annotation/queries/cards.jsonl` (ids `c-001` to `c-150`) and
+`data/annotation/queries/rules.jsonl` (`r-001` to `r-100`). The frozen test sets with their
+`split` field go to `data/testsets/cards.jsonl` and `data/testsets/rules.jsonl` (git tag
+`testsets-v1`).
+
+**Commands** (`src/eval/annotation.py`; the card commands need the playable decks, see below):
+
+```bash
+python -m src.eval.annotation pool kaiba     # every card of a deck, with id, stats and text
+python -m src.eval.annotation check          # validate all query files, print counts per type
+python -m src.eval.annotation blind --kind cards --n 30 --out shared/cards_blind.jsonl
+python -m src.eval.annotation kappa --kind cards --a data/annotation/queries/cards.jsonl --b shared/cards_second.jsonl
+python -m src.eval.annotation split --seed 42  # stratified dev/test split, write data/testsets/
+```
+
+**Agreement.** About 30 card queries and 20 rules questions are labelled again, blind, by a member
+who did not review them (`blind` exports them without labels). `kappa` compares both labelings on every (query, card) and
+(question, section) pair: Cohen's kappa for cards, quadratic-weighted kappa for rules grades, and
+kappa on the query type. Because most pairs are obvious zeros, it also reports the agreement on
+the pairs that at least one annotator marked relevant.
+
+**How they were made, and status (20 Dec).** All entries were drafted with an LLM following the
+guidelines and are marked `llm_drafted: true`; we report this as a limit, since the same model
+wrote the queries and their labels. Quality checks already applied: every attribute query and
+every stat-based functional query (for example "which monsters could survive an attack from
+Battle Ox") is verified against the card stats by script, and `check` passes with no copied
+wording.
+
+| | Card queries | Rules questions |
+|---|---|---|
+| Entries | 150: 79 on Kaiba's deck, 71 on Yugi's | 100 |
+| Types | name 15, descriptive 37, attribute 52, functional 46 | summoning 18, battle 18, spell_trap 22, phases 14, damage_lp 12, other 16 |
+| Relevant items per query | 2.3 cards on average | 1 to 5 sections |
+| Next | Review by the team (a quarter each), then blind re-annotation for kappa | Same |
+
+The dev/test split and the `testsets-v1` tag come after the review and the kappa.
+
+## Game runner (evaluation)
+
+`src/eval/games.py` plays N seeded games for one **condition** (an agent against an opponent) and
+writes one JSON line per game to `results/games/<condition>.jsonl` (not in git):
+
+```bash
+python -m src.eval.games --agent scripted --opponent random --n 30 --seed 42
+python -m src.eval.games --agent llm --tools on  --opponent scripted --n 30   # once the agent exists
+python -m src.eval.games --agent llm --tools off --opponent scripted --n 30
+```
+
+- **Paired games.** Game *i* uses seed `42 + i` in every condition: same deck shuffles, same
+  opponent, same deck and first player for the agent. Two conditions therefore differ only by the
+  agent, and can be compared game by game (McNemar test).
+- **Balanced.** Over every 4 games the agent plays Yugi then Kaiba, going first then second (the
+  Kaiba deck is stronger: it wins about 65% of scripted-vs-scripted games).
+- **Agent's point of view.** Each line gives `agent_won`, `agent_deck`, `agent_first`, the reason
+  and number of turns, LP, decisions, invalid answers, default moves and thinking time for both
+  sides. A player can also expose `config` (model, temperature, tools) and a `trace` per decision
+  (tool calls, tokens), which are stored in the line.
+- **Restartable.** If a run stops (crash, Ctrl+C, rate limit), the same command plays only the
+  missing games. A game that raised an error is recorded with an `error` field and retried on the
+  next run.
+
+Sanity check: the scripted bot beats the random bot in 30 games out of 30.
+
+## Win rates and the tools ablation
+
+`src/eval/winrate.py` turns the runner's files into the numbers and the figure of the report:
+
+```bash
+python -m src.eval.winrate report        # reads results/games/*.jsonl
+python -m src.eval.winrate report --pair scripted_vs_scripted random_vs_scripted   # any extra pair
+python -m src.eval.winrate cost --in-tokens 4000 --out-tokens 300 --in-price 3 --out-price 15 --calls-per-decision 1.5
+```
+
+- **Win rate with a 95% Wilson interval** per condition, in `reports/winrate_table.csv`, with
+  secondary numbers: win rate by deck and by who goes first, turns, LP left, decisions, invalid
+  answers and default moves per game, seconds per decision, and, from the agent's `trace`, tool
+  calls and tokens per decision. With 30 games the interval is wide (about +-17 points), so win
+  rate supports the retrieval metrics rather than replacing them.
+- **Tools on vs tools off: exact McNemar test** on the paired games, in `reports/ablation.csv`.
+  Only the games whose result changed between the two conditions count: if tools made no
+  difference, each of those games would go either way with probability 1/2. Fisher's exact test
+  on the totals is given as a complement (it ignores the pairing). The pairs
+  `llm_tools-on_vs_X` / `llm_tools-off_vs_X` are compared automatically.
+- **Figure** `reports/figures/winrate.png`: one row per condition, dot = win rate, line = interval.
+- **Cost estimate before launching** the LLM runs: games x decisions per game (measured on the
+  scripted bot until the agent has played) x API calls per decision x tokens x price.
+- Every game has a winner (by LP or deck-out), so there are no draws to handle.
+
+Bot baselines (30 games each, seed 42): scripted vs random 100% [89%, 100%], scripted vs scripted
+37% [22%, 54%], random vs scripted 0% [0%, 11%], random vs random 60% [42%, 75%].
+
 ## Trying the engine (development only)
 
 > Temporary section for the team, until the LLM agent is connected. It will be replaced by the
@@ -258,8 +435,9 @@ python -m src.engine.adapt_decks --seed 42  # playable 40-card decks
 **2. Run the tests:**
 
 ```bash
-pytest -q                              # all engine tests
+pytest -q                              # everyday suite (about 30 s), includes 50 random games
 pytest tests/engine/test_step.py -v    # one file, one line per test
+pytest -m fuzz -q                      # full fuzz run: 950 more random games (about 4 min)
 ```
 
 **3. Play a duel in the terminal:**
@@ -268,9 +446,13 @@ pytest tests/engine/test_step.py -v    # one file, one line per test
 python -m src.engine.play                 # you play both sides (hot seat)
 python -m src.engine.play --you 0         # you are Yugi, Kaiba plays random moves
 python -m src.engine.play --you 1         # you are Kaiba
-python -m src.engine.play --you none      # watch two random players
+python -m src.engine.play --you 0 --bot scripted   # you are Yugi, against the scripted bot
+python -m src.engine.play --you none --bot scripted  # watch two scripted bots, turn by turn
 python -m src.engine.play --seed 7 --first 1
 ```
+
+Every game is saved as a replay in `results/replays/` (not in git); watch one again with
+`python -m src.engine.play --replay results/replays/<file>.json`.
 
 At each prompt, type the number of a move, `l` to print the whole log, or `q` to quit. The board
 is shown from the side of the player who must choose: the opponent's hand and face-down cards

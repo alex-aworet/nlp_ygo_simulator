@@ -1,5 +1,7 @@
 """The agent loop with a fake LLM: contract, fast path, lookups, logging, full games."""
+import hashlib
 import json
+import re
 
 import pytest
 
@@ -10,7 +12,7 @@ from src.engine.state import Phase
 from src.agent.agent import AgentConfig, LLMAgent, NO_LOOKUP, parse_index, softmax
 from src.agent.bots import RandomBot
 from src.agent.positions import Position
-from src.agent.prompts import _examples, build_prefix
+from src.agent.prompts import SYSTEM, _examples, build_prefix, system_prompt
 
 from .fake_llm import FakeLLM
 
@@ -139,3 +141,52 @@ def test_phase_moves_only_are_pruned():
     assert llm.sessions == [] and agent.records[0]["mode"] == "pruned"
     asked = LLMAgent(FakeLLM(), AgentConfig(prune=False))      # the flag turns it off
     assert asked.choose(view, moves) == 1 and asked.records[0]["mode"] == "llm"
+
+
+def test_system_prompt_of_the_benchmark_is_unchanged():
+    """Every benchmark number used this exact system prompt (docs/agent.md §6): it must not drift."""
+    assert hashlib.sha256(SYSTEM.encode()).hexdigest().startswith("1dea953217e0b570")
+    assert system_prompt(True) == SYSTEM
+
+
+def test_not_told_the_rules_removes_the_rules_only():
+    told, not_told = build_prefix(True, rules=True), build_prefix(True, rules=False)
+    assert "Key rules" in told and "Key rules" not in not_told and "tribute" not in not_told
+    assert not_told.count("<|im_start|>assistant") == 3          # the examples stay
+    assert "Answer with the number of exactly one legal move" in not_told
+    assert LLMAgent(FakeLLM(), AgentConfig(rules=False)).prefix == not_told
+
+
+def looks_up(*names):
+    """A model that asks for check_card on these cards, in this order, then plays label 0."""
+    def policy(texts, opts):
+        menu = texts[-1]
+        if "Before choosing" in menu:
+            for n in names:
+                m = re.search(rf'(\d+): check_card\("{re.escape(n)}"\)', menu)
+                if m:
+                    return [1.0 if o == m.group(1) else 0.0 for o in opts]
+        return [1.0 if o == opts[0] else 0.0 for o in opts]
+    return policy
+
+
+def test_lookups_search_the_deck_of_the_card_owner():
+    """The agent's hand says it plays Kaiba (Battle Ox), so a Yugi card on the opponent's side is
+    looked up in Yugi's deck; a card missing from its owner's deck is looked up in both decks."""
+    elf = CardData(3, "Celtic Guardian", Kind.MONSTER, level=4, atk=1400, defense=1200)
+    bewd = CardData(4, "Blue-Eyes White Dragon", Kind.MONSTER, level=8, atk=3000, defense=2500)
+    b = Position(turn=5, phase=Phase.MAIN1)
+    b.hand(OX); b.hand(TH)
+    b.monster(elf, p=1); b.monster(bewd, p=1)
+    b.deck(OX, p=0, n=10); b.deck(OX, p=1, n=10)
+    eng = b.engine()
+
+    def calls(decks):
+        agent = LLMAgent(FakeLLM(policy=looks_up("Celtic Guardian", "Blue-Eyes White Dragon")),
+                         AgentConfig(tools=True), decks=decks)
+        agent.choose(eng.view(0), eng.moves_for(0))
+        return [(c["query"], c["pool"], bool(c["results"])) for c in agent.records[0]["tool_calls"]]
+
+    assert calls(None) == [("Celtic Guardian", "yugi", True), ("Blue-Eyes White Dragon", "all", True)]
+    told = calls({"me": "yugi", "opponent": "kaiba"})                  # a hat given overrides
+    assert told == [("Celtic Guardian", "all", True), ("Blue-Eyes White Dragon", "kaiba", True)]

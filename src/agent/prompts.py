@@ -8,14 +8,21 @@ comparison zero-shot / few-shot / tools must measure the model, not hand-written
 from .positions import build, good_indices, load_positions
 from .render import move_labels, render_turn
 
-SYSTEM = """You play a simplified Yu-Gi-Oh! duel. You win when the opponent's LP reach 0.
-Key rules:
+GOAL = "You play a simplified Yu-Gi-Oh! duel. You win when the opponent's LP reach 0."
+RULES = """Key rules:
 - Main Phase: one Normal Summon or Set per turn. A Level 5-6 monster needs 1 tribute, Level 7+ needs 2.
 - Battle: each monster in attack position can attack once. Against a monster in attack position, the lower ATK is destroyed and its player loses the difference; equal ATK destroys both, with no damage. Against a monster in defense position, ATK higher than DEF destroys it with no damage; DEF higher than ATK costs the attacker's player the difference; equal: nothing happens.
 - A direct attack is possible only when the opponent has no monster.
-- Traps are set first; on the opponent's summon or attack you may activate one or pass.
-- The view never shows card effects: you may look them up when allowed.
+- Traps are set first; on the opponent's summon or attack you may activate one or pass."""
+INTERFACE = """The view never shows card effects: you may look them up when allowed.
 Answer with the number of exactly one legal move."""
+SYSTEM = f"{GOAL}\n{RULES}\n- {INTERFACE}"     # the system prompt of every benchmark result
+
+
+def system_prompt(rules: bool = True) -> str:
+    """With rules=False the agent is not told the rules: only the goal and the answer format stay.
+    The few-shot examples are kept, so it still sees 3 solved decisions."""
+    return SYSTEM if rules else f"{GOAL}\n{INTERFACE}"
 
 ASK_MOVE = "Which move do you play? Answer with its number only."
 
@@ -47,11 +54,11 @@ def _examples() -> list[tuple[str, str, str]]:
     return out
 
 
-def build_prefix(few_shot: bool) -> str:
+def build_prefix(few_shot: bool, rules: bool = True) -> str:
     """System prompt, then (few-shot) the examples as earlier turns of the conversation."""
     from .llm import assistant_start, chat_block, END
 
-    text = chat_block("system", SYSTEM)
+    text = chat_block("system", system_prompt(rules))
     if few_shot:
         for user, answer, _why in _examples():
             text += chat_block("user", user + "\n" + ASK_MOVE)
