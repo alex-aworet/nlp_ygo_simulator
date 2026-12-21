@@ -1,4 +1,5 @@
 """The agent loop with a fake LLM: contract, fast path, lookups, logging, full games."""
+import hashlib
 import json
 
 import pytest
@@ -10,7 +11,7 @@ from src.engine.state import Phase
 from src.agent.agent import AgentConfig, LLMAgent, NO_LOOKUP, parse_index, softmax
 from src.agent.bots import RandomBot
 from src.agent.positions import Position
-from src.agent.prompts import _examples, build_prefix
+from src.agent.prompts import SYSTEM, _examples, build_prefix, system_prompt
 
 from .fake_llm import FakeLLM
 
@@ -139,3 +140,17 @@ def test_phase_moves_only_are_pruned():
     assert llm.sessions == [] and agent.records[0]["mode"] == "pruned"
     asked = LLMAgent(FakeLLM(), AgentConfig(prune=False))      # the flag turns it off
     assert asked.choose(view, moves) == 1 and asked.records[0]["mode"] == "llm"
+
+
+def test_system_prompt_of_the_benchmark_is_unchanged():
+    """Every benchmark number used this exact system prompt (docs/agent.md §6): it must not drift."""
+    assert hashlib.sha256(SYSTEM.encode()).hexdigest().startswith("1dea953217e0b570")
+    assert system_prompt(True) == SYSTEM
+
+
+def test_not_told_the_rules_removes_the_rules_only():
+    told, not_told = build_prefix(True, rules=True), build_prefix(True, rules=False)
+    assert "Key rules" in told and "Key rules" not in not_told and "tribute" not in not_told
+    assert not_told.count("<|im_start|>assistant") == 3          # the examples stay
+    assert "Answer with the number of exactly one legal move" in not_told
+    assert LLMAgent(FakeLLM(), AgentConfig(rules=False)).prefix == not_told

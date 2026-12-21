@@ -30,6 +30,7 @@ RULES_OPTION = "check_rules: ask a question about the rules"
 @dataclass
 class AgentConfig:
     few_shot: bool = True          # 3 solved examples in the prefix
+    rules: bool = True             # the key rules in the system prompt (prompts.system_prompt)
     tools: bool = False            # allow check_card / check_rules before the move
     choice: str = "score"          # "score" (constrained) or "generate" (free answer, parsed)
     max_tool_calls: int = 2        # per decision (docs/tools_contract.md)
@@ -110,7 +111,7 @@ class LLMAgent:
     _priors: dict = field(default_factory=dict, repr=False)   # calibration, per label list
 
     def __post_init__(self):
-        self.prefix = build_prefix(self.config.few_shot)
+        self.prefix = build_prefix(self.config.few_shot, self.config.rules)
         if self.log_path:
             Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
 
