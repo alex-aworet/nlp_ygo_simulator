@@ -141,7 +141,10 @@ def main(argv=None):
 
     specs = [a.yugi, a.kaiba]
     for s in specs:
-        parse(s)                                                # fail early on a typo
+        try:
+            parse(s)                                            # fail early on a typo
+        except ValueError as e:
+            ap.error(str(e))
     if any(parse(s).kind == "llm" for s in specs):
         print(f"Loading {a.model.split('/')[-1]} (about 30 s for the 1.5B, 13 s for the 0.5B)...")
     stamp = f"{datetime.now():%Y%m%d-%H%M%S}"

@@ -38,8 +38,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     for spec in (a.agent, a.opponent):
-        if parse(spec).kind == "human":
-            raise SystemExit("a human plays one game at a time: python -m src.agent.duel")
+        try:
+            human = parse(spec).kind == "human"
+        except ValueError as e:
+            ap.error(str(e))
+        if human:
+            ap.error("a human plays one game at a time: python -m src.agent.duel")
     condition = condition_name(a.agent, a.opponent, a.model)
     out = a.out or RESULTS_DIR / f"{condition}.jsonl"
     run(condition, factory(a.agent, model_id=a.model), factory(a.opponent, model_id=a.model),
