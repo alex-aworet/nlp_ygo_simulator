@@ -10,7 +10,7 @@ and §6 (results, with the errors). §4 holds the measurements of size and speed
 games: the four versions of the agent, the matches against the bots, another agent or a human,
 and the plan of the runs. §9 is agent v2: the result of each attack written in the move text, its
 benchmark of 180 battle positions generated from bot games and labelled by the engine, and its
-protocol and results.
+protocol and results; §9.8 sums up what its test showed.
 
 ## 1. What one decision looks like
 
@@ -446,8 +446,10 @@ time by up to 2 times. Times compare configurations run in the same conditions, 
 
 Status. The decision benchmark is done (§5, §6) and its test positions are used: a new version of
 the agent needs new positions. For agent v2 they are generated from the engine (§9.2): 180 battle
-positions from 600 bot games, balanced between dev and test on the kind of good move. The full games
-(30 per condition, against both bots, with and without tools) are planned in §8.6; the first ones
+positions from 600 bot games, balanced between dev and test on the kind of good move. On their test
+part, v2 beats v1 (0.600 against 0.492, exact McNemar p = 0.0002), and the version that also
+removes the attacks that can only lose reaches 0.967 (§9.5). The full games (30 per condition,
+against both bots, with and without tools) are planned in §8.6 and running (§9.7); the first ones
 take about 3 min each with the 1.5B (§8.5).
 
 ## 8. Matches: the agent against the bots, another agent or a human
@@ -773,8 +775,9 @@ sense, so the rule is applied as it was meant:
    model follows the first place in the list or the word "Attack";
 3. a change that §9.3 did not plan either: the attacks that can only lose are removed from the
    moves offered to the model (option `mask`), that is, the attacks whose result destroys no
-   monster of the opponent and deals no damage, but destroys the attacker or costs LP. By the rule of the labels, such an attack is never better than not
-   attacking, and a test checks on the 180 positions that it is never a good move. An answer of
+   monster of the opponent and deals no damage, but destroys the attacker or costs LP. By the
+   rule of the labels, such an attack is never better than not attacking, and a test checks on
+   the 180 positions that it is never a good move. An answer of
    the opponent does not change this: it is the opponent's choice, and the traps of these decks
    make the result worse (Waboku, Castle Walls, Reinforcements, Just Desserts) or cost the
    opponent two monsters of its own (Two-Pronged Attack). It is the same reasoning as the pruning
@@ -829,3 +832,140 @@ with the mask, whose 20 `pass` positions are decided without it).
 the mask (0.967 against 0.583). On the test positions, run once: v1; v2 with the verdict, for the
 main comparison of §9.3; the same with the moves shuffled (seed 1); the same with the mask. The
 games of §9.3, point 6, are played by `llm:outcomes,verdict,mask`.
+
+### 9.5 Test results (run once)
+
+The 4 runs listed above were run on Dec 21, after §9.4 was committed and pushed (`6978ba1`).
+Nothing was changed after them. 120 positions, 40 of each kind.
+
+| Run | Accuracy [95 % CI] | pass | attack | choose | Attacks when passing is right | p(good) | First move shown chosen | Model decisions | s / decision |
+|---|---|---|---|---|---|---|---|---|---|
+| v1 | 0.492 [0.400, 0.583] | 0/40 | 40/40 | 19/40 | 40/40 | 0.471 | 0.98 | 120 | 11.0 |
+| v2, verdict first | 0.600 [0.508, 0.683] | 0/40 | 40/40 | 32/40 | 40/40 | 0.584 | 0.86 | 120 | 12.9 |
+| v2, verdict first, moves shuffled (seed 1) | 0.592 [0.500, 0.683] | 0/40 | 40/40 | 31/40 | 40/40 | 0.583 | 0.38 | 120 | 9.9 |
+| v2, verdict first, losing attacks removed (chosen) | 0.967 [0.933, 0.992] | 40/40 | 40/40 | 36/40 | 0/40 | 0.930 | 0.95 | 80 | 8.1 |
+| First legal move (no model) | 0.483 [0.392, 0.575] | 0/40 | 40/40 | 18/40 | 40/40 | | | | |
+| Scripted bot (no model) | 0.992 [0.975, 1.000] | 40/40 | 40/40 | 39/40 | 0/40 | | | | |
+
+As on dev, p(good), the first move shown and the seconds are over the decisions of the model.
+
+**Main result (§9.3, point 3).** v2 is right on 0.600 of the test positions and v1 on 0.492:
++0.108 [+0.058, +0.167] (paired bootstrap). v2 is right on 13 positions where v1 is wrong, and
+never the other way round: exact McNemar p = 0.0002. With Holm's correction over the two tests
+planned in §9.4 (this one, and the chosen version against v1 below), the adjusted p-value is still
+0.0002. v2 is better than v1 on positions that played no part in its design, by about as much as
+on dev (+0.083).
+
+**Where the gain comes from.** The 13 positions are all `choose` positions (19 → 32 of 40). In 26
+of the 40, every bad attack is one that can only lose: v2 is right on 22 of these, v1 on 9.
+In the 14 others (the real choices of §9.4), an attack that loses nothing is still bad. There v1
+and v2 are both right on 10, and so is the first legal move. On the `choose` positions, the
+probability of the good moves rises on 33 of 40 (median 0.12 → 0.90). The model uses the written
+result to avoid an attack marked "you lose this battle" when another attack wins. It does not use
+it to choose between two attacks that both win something.
+
+**What v2 does not change.** On the 40 `pass` positions, v2 attacks every time, as v1 does. The
+probability of passing stays close to zero (mean 0.012 → 0.018, higher on 22 positions of 40);
+on dev it had risen a little more (0.013 → 0.046). When the only alternative to a losing attack is
+to stop attacking, a result that says "you lose this battle" does not stop the model.
+
+Reweighted to the share of each kind among the candidates (pass 19 %, attack 73 %, choose 8 %),
+the accuracy only goes from 0.767 to 0.794. Most first battle decisions of a game are `attack`
+positions, where v1 and v2 are both right, so v2 alone should change few games.
+
+**Shuffled order.** With the moves shuffled, v2 chooses the first move it is shown in 38 % of the
+positions instead of 86 %, and its accuracy does not change: −0.008 [−0.058, +0.042], 4 positions
+gained and 5 lost (exact McNemar p = 1). In 23 of the 40 `pass` positions a phase move came first
+in the list, and v2 still attacked in all 23. As on dev, the error is a preference for attacking
+in the Battle Phase, not a preference for the first place in the list.
+
+**The chosen version** (verdict first, losing attacks removed) is right on 0.967 of the
+positions: +0.475 [+0.392, +0.567] against v1, 57 positions gained and none lost, exact McNemar
+p = 1.4 × 10⁻¹⁷ (2.8 × 10⁻¹⁷ after Holm's correction). Its 40 `pass` positions are decided without
+the model: every attack there can only lose, so the mask removes them all and the decision is
+pruned. That part of the gain belongs to the rule, not to the model, and it holds by construction
+on positions labelled like these. The model makes the other 80 decisions. On the 26 `choose`
+positions where every bad attack can only lose, the mask leaves only good attacks (and the phase
+moves), and the model attacks in all 26. On the 14 real choices it is right on 10, like v1 and v2.
+
+**Where it is wrong.** The 4 errors of the chosen version are real choices:
+- 2072-80 and 2315-84: the agent destroys a weaker monster when a stronger one could be destroyed
+  instead (Trap Master, ATK 500, rather than Winged Dragon, Guardian of the Fortress #1, ATK 1400;
+  Dark Titan of Terror, ATK 1300, rather than The Wicked Worm Beast, ATK 1400). The result says
+  which monster is destroyed, not what it is worth, and for a monster in defense position the move
+  shows only its DEF: its ATK is in the description of the board.
+- 2256-52: the opponent has 600 LP. If both of its monsters are destroyed, a third attack goes
+  through for the win, and only Dragon Zombie can destroy Koumori Dragon. The agent sends Dragon
+  Zombie at Master & Expert, the attack that deals the most damage now (400), and the duel goes on.
+  Winning here needs a plan of three attacks, not the result of one.
+- 2034-93 is a label error, explained below.
+
+The scripted bot is right on 13 of the 14 real choices. Its one-step rule (the strongest monster it
+can destroy, with its weakest attacker that wins) takes into account the value of the target,
+which the results do not give.
+
+**A label error, found after the test run.** Reading the errors above, position 2034-93 looked
+wrong. Dark Magician attacking Ancient Elf is labelled bad, although by the rules it ends the
+battle like the labelled moves: both monsters of the opponent destroyed, 2,850 damage. The cause is
+in the engine. When a monster is destroyed by battle, `destroy()` gives it back to its owner
+before the damage is dealt to its controller (`src/engine/battle.py`, R-BAT-06), so the damage
+goes to the owner. Here Ancient Elf belongs to the player and was brought back by the opponent's
+Monster Reborn, so the player loses the 1,050 LP that the opponent should lose. v2's calculator
+follows the rule and writes "the opponent loses 1050 LP".
+- 5 of the 180 positions have a monster controlled by a player who does not own it. They were
+  labelled again with the damage sent to the controller (the fix patched into the labelling
+  process only; the engine is not changed). 2 test labels change: 2034-93 and 2304-30 become
+  positions where every attack is good.
+- The engine is frozen and maintained by Alex, so the bug is reported to him rather than fixed
+  here. The stored labels are kept, so that every run is scored on the same labels.
+- With the 2 labels corrected: v1 0.500, v2 0.608, the chosen version 0.975, the first legal move
+  0.492, the scripted bot 0.992. v2 against v1 is still 13 positions to 0. No conclusion changes.
+
+**Time and tokens.** The results make the prompt 8 % longer (538 tokens per decision against 497,
+medians; at most 1,036) and the decision about 2 s slower (median 12.5 s against 10.3 s; both runs
+were made in the morning). Most of the shuffled run and all of the run with the mask were made in
+the evening, when the laptop was faster, so their seconds do not compare with the first two. One
+decision of the shuffled run lasted the 6 hours that the laptop slept, and it is left out of the
+mean.
+
+### 9.6 Regression check: the first benchmark's dev positions
+
+v2 with the verdict on the 24 dev positions of the first benchmark (12 categories, battles or not),
+engine order, against v1 on the same positions (§6.2): 0.667 against 0.625, +0.042 [0.000,
++0.125]. It gives the same answer as v1 in 23 positions. The other one becomes right: in A3
+(attack_best), Rogue Doll (ATK 1600) is attacked by Curse of Dragon (ATK 2000), which destroys it,
+instead of Feral Imp (ATK 1300), which loses. The new line of the system prompt and the results in
+the examples change no decision outside the Battle Phase.
+
+With the losing attacks removed as well, the accuracy is 0.750, +0.125 [0.000, +0.250] against v1.
+The two no_bad_attack positions (N1, N3) are now right, because every attack there can only lose
+and the agent goes to Main Phase 2. Nothing else changes, and no position that v1 got right is
+lost. These positions were used to design v1, so this is a check, not a measure.
+
+### 9.7 Games
+
+The series of §9.3, point 6, are running on the laptop since Dec 21, in this order:
+1. v1 against the scripted bot (run A of §8.6; 26 of 30 games were played before the test runs);
+2. the chosen version (`llm:outcomes,verdict,mask`) against the scripted bot;
+3. v1 against the random bot (run B);
+4. the chosen version against the random bot;
+5. `llm:no-rules` against both bots (run C).
+
+Each series of 30 games takes about 1.5 h. Their win rates and the paired comparison of v2 with v1
+(exact McNemar on the same seeds) are added here when the series end.
+
+### 9.8 What the test says about agent v2
+
+- The calculator helps where the model can use it. Choosing between attacks when one of them loses
+  goes from 9 to 22 positions of 26 on test, and v2 beats v1 overall (p = 0.0002).
+- A written "you lose this battle" does not make the 1.5B model stop attacking. A rule does (the
+  mask), and a test checks that it never hides a good move. In the agent that plays the games,
+  this decision is therefore made by the program, not by the language model.
+- What is left is the value of the target and the order of the attacks. A one-step rule (the
+  scripted bot) covers it; the model does no better there than the first legal move, with or
+  without the results.
+- Limits. Only the first battle decision of a turn is measured. Positions where the opponent has a
+  face-down monster are left out (44 % of the battle decisions with a legal attack), and so are the
+  opponent's answers to an attack. One model, one prompt and one shuffled order were tried, and the
+  test set was run once. The 14 real choices are too few to tell the model from the first legal
+  move.
