@@ -175,7 +175,7 @@ class LLMAgent:
         out = {"prompt_tokens": None}
         if cfg.choice == "generate":
             raw = sess.generate(max_new_tokens=6)
-            out.update(raw=raw, answer=parse_index(raw))
+            out.update(raw=raw, answer=parse_index(raw), generated_tokens=self.llm.count_tokens(raw))
         else:
             labels = move_labels(moves)
             logp = sess.score(labels)
@@ -233,7 +233,8 @@ class LLMAgent:
                 sess.append(f"{question}{END}\n")
                 pending = "Result:\n" + rules_note(res, cfg.rule_words)
                 call = {"tool": "check_rules", "question": question,
-                        "results": [r["id"] for r in res["results"]]}
+                        "results": [r["id"] for r in res["results"]],
+                        "generated_tokens": self.llm.count_tokens(question)}
             else:
                 name, owner = cards.pop(pick - 1)
                 res = lookup.check_card(name, pool=pools[owner])
