@@ -18,7 +18,7 @@ from src.eval.retrieval_metrics import (average_precision, bootstrap_ci, ndcg_at
                                         recall_at_k, reciprocal_rank)
 from src.retrieval.check_rules import RETRIEVERS, get_retriever
 
-QUERIES_PATH = Path("data/rules/queries_rules.jsonl")
+QUERIES_PATH = Path("data/testsets/rules.jsonl")  # frozen, tag testsets-v2
 TOP_N = 10
 
 

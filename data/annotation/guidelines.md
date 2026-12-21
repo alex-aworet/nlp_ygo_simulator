@@ -5,13 +5,14 @@ retrieval tools are written and labelled, and how we check them:
 
 | Test set | Evaluates | Size | Metrics |
 |---|---|---|---|
-| Card queries | `check_card` | 150 | MRR, Recall@1/5/10 |
-| Rules questions | `check_rules` | 100 | MAP, nDCG@10, Recall@k |
+| Card queries | `check_card` | 150 (49 dev / 101 test) | MRR, MAP, Recall@k |
+| Rules questions | `check_rules` | 70 (21 dev / 49 test) | MAP@10, nDCG@10, MRR, Recall@k |
 
-**How the test sets were made.** All 250 entries were drafted with an LLM following these
-guidelines, and are marked `"llm_drafted": true` (section 5). The team's job is to **review** them
-(each member takes a quarter, section 6) and fix or replace what is wrong. The test sets are then
-split into a dev part (tuning allowed) and a test part (never tuned on), and frozen.
+**How the test sets were made.** The 150 card queries were drafted with an LLM following these
+guidelines, marked `"llm_drafted": true` (section 5), and reviewed by the team. The 70 rules
+questions were written and labelled by Gabrielle, who split them into dev and test before building
+any retriever. Both sets are split into a dev part (tuning allowed) and a test part (never tuned
+on), and frozen (tag `testsets-v2`).
 
 Read the whole document once before reviewing or adding a query. When a case is not covered, write
 it down in [Edge cases](#7-edge-cases) and tell the team, so everybody decides it the same way.
@@ -21,12 +22,14 @@ it down in [Edge cases](#7-edge-cases) and tell the team, so everybody decides i
 ## 1. Where files go
 
 ```
-data/annotation/queries/cards.jsonl     # the 150 card queries
-data/annotation/queries/rules.jsonl     # the 100 rules questions
+data/annotation/queries/cards.jsonl     # the 150 card queries (working file)
+data/testsets/cards.jsonl               # the same, frozen, with their dev/test split
+data/testsets/rules.jsonl               # the 70 rules questions, frozen, with their split
 ```
 
-One JSON object per line, UTF-8. A new query gets the next free number (`c-151`, `r-101`); a
-removed query's number is not reused. Check the files before committing:
+One JSON object per line, UTF-8. A new card query gets the next free number (`c-151`); a removed
+query's number is not reused. The frozen files only receive bug fixes (section 6). Check the files
+before committing:
 
 ```bash
 python -m src.eval.annotation check
@@ -180,33 +183,27 @@ as printed in the card database.
 ### 4.1 Format
 
 ```json
-{"qid": "r-001", "question": "How many monsters do I need to tribute to summon a level 7 monster?", "type": "summoning", "relevant_chunk_ids": {"R-SUM-02": 2, "R-GLO-01": 2}, "answer": "Two monsters.", "llm_drafted": true}
+{"qid": "rq-001", "question": "I'm the first player: do I get to pick up a card at the start of my very first turn?", "relevant_chunk_ids": ["R-TRN-02"], "reference_answer": "No. The player who goes first does not draw on the first turn of the duel.", "query_type": "turn", "split": "test", "author": "gabrielle"}
 ```
 
 | Field | Meaning |
 |---|---|
-| `qid` | `r-` and 3 digits, unique |
+| `qid` | `rq-` and 3 digits, unique |
 | `question` | A question a player could ask during a duel, in English |
-| `type` | `summoning`, `battle`, `spell_trap`, `phases`, `damage_lp` or `other` (4.2) |
-| `relevant_chunk_ids` | Section id of RULES.md → grade 1 or 2 (4.3). Sections not listed are 0 |
-| `answer` | The correct answer in one or two sentences, **according to RULES.md** |
-| `llm_drafted`, `notes` | As for cards |
+| `relevant_chunk_ids` | The RULES.md sections that answer the question (relevant or not, no grades) |
+| `reference_answer` | The correct answer in one or two sentences, **according to RULES.md**; used to judge the RAG answers |
+| `query_type` | The topic (4.2) |
+| `split` | `dev` (tuning allowed) or `test` (final numbers only) |
+| `author` | Who wrote the question |
 
 ### 4.2 Question types
 
-| Type | Covers | Example |
-|---|---|---|
-| `summoning` | Normal, Tribute, Flip and Special Summons, Set monsters | "Can I flip summon a monster on the same turn I set it?" |
-| `battle` | Attacks, damage calculation, positions in battle | "What happens if both monsters have the same ATK?" |
-| `spell_trap` | When and how Spells and Traps work, card effects | "Can I activate a trap on the turn I set it?" |
-| `phases` | Turn order, Draw/Main/Battle/End Phase, per-turn limits | "Can the first player attack on turn one?" |
-| `damage_lp` | Life Points, battle vs effect damage | "Can my life points go above 8000?" |
-| `other` | Deck, zones, graveyard, hidden information, winning | "Can I look at my opponent's graveyard?" |
+12 types: `card_effect` (17), `battle` (11), `summon` (9), `turn` (5), `trap` (5), `general` (5),
+`position` (4), `simplification` (4), `spell` (4), `end_phase` (2), `graveyard` (2),
+`information` (2). Several types have fewer than 5 questions, so the error analysis groups them
+into broader topics (for example `trap` + `spell` + `card_effect`).
 
-Pick the type of the **main** point of the question. "Does Trap Hole work against Monster Reborn?"
-is `spell_trap` (it is about what a Trap can respond to), not `summoning`.
-
-Counter-examples, do not write them:
+Counter-examples, not to write:
 
 | Question | Problem |
 |---|---|
@@ -214,20 +211,12 @@ Counter-examples, do not write them:
 | "Is Dark Magician a good card?" | Opinion, not a rule |
 | "What does R-SUM-02 say?" | Uses the section id: no player would ask that |
 
-### 4.3 Graded relevance
+### 4.3 Relevance
 
-Judge **every** section of RULES.md (73 of them; search it with Ctrl+F on the key terms):
-
-| Grade | Meaning |
-|---|---|
-| **2** | The section alone answers the question |
-| **1** | The section helps (it contains part of the answer or a needed definition) but does not answer alone |
-| 0 | Not listed: not useful for this question |
-
-Several sections can have grade 2: the glossary (`R-GLO-01`) often restates a rule; section 14
-(`R-EFF-xx`) often restates a general rule for one card. Give grade 2 to each section that answers
-on its own. At least one section must have grade 2; if none does, the question is not answerable
-from RULES.md and must be dropped.
+A section is relevant if it answers the question, alone or together with the other listed
+sections. Judge **every** section of RULES.md (73 of them; search it with Ctrl+F on the key
+terms). At least one section must be relevant; if none is, the question is not answerable from
+RULES.md and must be dropped.
 
 ---
 
@@ -242,8 +231,8 @@ The `check` command flags descriptive card queries where more than half of the w
 removed) appear in the text of a relevant card. A flagged query must be rewritten, or kept with a
 `notes` field explaining why it cannot be said differently.
 
-**Disclose LLM help.** If an LLM wrote, completed or rephrased a query, set `"llm_drafted": true`.
-The report states how many queries were LLM-drafted: today, all of them. A query rewritten from
+**Disclose LLM help.** If an LLM wrote, completed or rephrased a card query, set `"llm_drafted": true`.
+The report states how many queries were LLM-drafted: today, all 150 card queries. A query rewritten from
 scratch by a team member can be set to `false`; a query only reviewed keeps `true`. An LLM writing
 both the queries and their labels is a bias in itself (its wording may suit some retrievers better),
 which is why every entry is reviewed by a team member (section 6).
@@ -259,31 +248,23 @@ here? That is exactly what the evaluation should measure.
 
 ## 6. Review and freezing
 
-1. **Review.** Each member reviews a quarter of the entries:
-
-   | Share | Card queries | Rules questions |
-   |---|---|---|
-   | 1 | `c-001` to `c-038` | `r-001` to `r-025` |
-   | 2 | `c-039` to `c-076` | `r-026` to `r-050` |
-   | 3 | `c-077` to `c-114` | `r-051` to `r-075` |
-   | 4 | `c-115` to `c-150` | `r-076` to `r-100` |
-
-   For each entry: is it something a player would really ask, in natural words? Is the type
-   right? For cards, list the deck (`pool` command, section 2) and check that **every** relevant
-   card is listed and no other. For rules, search RULES.md for the key terms and check the grades
-   and the answer. Fix the entry in place, or delete it and add a better one.
-2. **No inter-annotator agreement.** We decided not to re-annotate a subset blind, so no
-   Cohen's kappa is measured: the labels are LLM-drafted and reviewed once by a team member. The
-   report states this as a limit. (`src/eval/annotation.py` still has the `blind` and `kappa`
-   commands if we change our mind.)
-3. **Freeze.** When the files pass `check` and every share is reviewed, one person runs:
+1. **Review of the card queries.** Each member reviewed a quarter: `c-001` to `c-038`, `c-039` to
+   `c-076`, `c-077` to `c-114`, `c-115` to `c-150`. For each entry: is it something a player would
+   really ask, in natural words? Is the type right? Is **every** relevant card of the deck listed,
+   and no other (`pool` command, section 2)?
+2. **No inter-annotator agreement.** We decided not to re-annotate a subset blind, so no Cohen's
+   kappa is measured. The report states this as a limit. Informal check: 16 rules questions
+   written by Gabrielle had a near-identical twin in an LLM-drafted draft set; their relevant
+   sections matched in 15 of 16. (`src/eval/annotation.py` still has the `blind` and `kappa`
+   commands for card queries.)
+3. **Freeze.** The card queries are split with
    ```bash
    python -m src.eval.annotation split --seed 42
    ```
-   This writes `data/testsets/cards.jsonl` and `data/testsets/rules.jsonl` with a `split` field
-   (stratified by type: about 1/3 dev for cards, 30% dev for rules). Commit, then tag
-   `testsets-v1`. After the tag, **nobody tunes anything on the test split**, and changes to the
-   test sets are bug fixes only, announced to the team.
+   which writes `data/testsets/cards.jsonl` (stratified by type, about 1/3 dev). The rules
+   questions keep the split Gabrielle chose before building her retrievers. Both files are
+   committed and tagged `testsets-v2`. After the tag, **nobody tunes anything on the test split**,
+   and changes to the test sets are bug fixes only, announced to the team.
 
 ---
 

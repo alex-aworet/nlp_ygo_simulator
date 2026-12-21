@@ -1,13 +1,15 @@
 """Test-set annotation tools (F12). The rules are in data/annotation/guidelines.md.
 
     python -m src.eval.annotation pool kaiba               # list the cards to judge in a deck
-    python -m src.eval.annotation check                    # validate every query file
-    python -m src.eval.annotation blind --kind cards --n 30 --out shared.jsonl
-    python -m src.eval.annotation kappa --kind cards --a original.jsonl --b second.jsonl
-    python -m src.eval.annotation split --seed 42          # write the frozen test sets
+    python -m src.eval.annotation check                    # validate the card queries and the rules set
+    python -m src.eval.annotation blind --n 30 --out shared.jsonl         # card queries without labels
+    python -m src.eval.annotation kappa --a original.jsonl --b second.jsonl
+    python -m src.eval.annotation split --seed 42          # write the frozen card test set
 
-Card queries are judged against one deck (the opponent's), rules questions against the sections
-of data/rules/RULES.md, so every pair can be compared when computing kappa.
+Card queries are drafted in data/annotation/queries/ and judged against one deck (the
+opponent's); `split` freezes them into data/testsets/cards.jsonl. The rules questions were
+written and split by Gabrielle directly in data/testsets/rules.jsonl, labelled with the sections
+of data/rules/RULES.md; `check` validates that file, nothing rewrites it.
 """
 import argparse
 import json
@@ -19,12 +21,12 @@ from pathlib import Path
 QUERY_DIR = Path("data/annotation/queries")
 TESTSET_DIR = Path("data/testsets")
 RULES_PATH = Path("data/rules/RULES.md")
+RULES_TESTSET = TESTSET_DIR / "rules.jsonl"
 DECK_PATHS = {"kaiba": Path("data/decks/kaiba_playable.json"),
               "yugi": Path("data/decks/yugi_playable.json")}
 
 CARD_TYPES = ("name", "descriptive", "attribute", "functional")
-RULE_TYPES = ("summoning", "battle", "spell_trap", "phases", "damage_lp", "other")
-DEV_FRACTION = {"cards": 1 / 3, "rules": 0.3}
+CARD_DEV_FRACTION = 1 / 3
 OVERLAP_MAX = 0.5
 
 STOP = {"the", "a", "an", "of", "to", "that", "this", "is", "it", "and", "or", "your", "you",
@@ -137,32 +139,29 @@ def check_cards(rows, pools) -> tuple[list[str], list[str]]:
 
 
 def check_rules(rows, sections) -> tuple[list[str], list[str]]:
+    """The frozen rules set (Gabrielle's format): binary labels, split already set."""
     errors, warnings = [], []
-    required = {"qid", "question", "type", "relevant_chunk_ids", "answer", "llm_drafted"}
+    required = {"qid", "question", "query_type", "relevant_chunk_ids", "reference_answer", "split"}
     for r in rows:
         qid = r.get("qid", "?")
         if missing := required - r.keys():
             errors.append(f"{qid}: missing fields {sorted(missing)}")
             continue
-        if not re.fullmatch(r"r-\d{3}", qid):
-            errors.append(f"{qid}: qid must look like r-001")
-        if r["type"] not in RULE_TYPES:
-            errors.append(f"{qid}: type {r['type']!r} not in {RULE_TYPES}")
+        if not re.fullmatch(r"rq-\d{3}", qid):
+            errors.append(f"{qid}: qid must look like rq-001")
         rel = r["relevant_chunk_ids"]
-        for sid, grade in rel.items():
+        if not rel:
+            errors.append(f"{qid}: no relevant section")
+        for sid in rel:
             if sid not in sections:
                 errors.append(f"{qid}: section {sid} does not exist in RULES.md")
-            if grade not in (1, 2):
-                errors.append(f"{qid}: grade of {sid} must be 1 or 2, not {grade!r}")
-        if 2 not in rel.values():
-            errors.append(f"{qid}: no section with grade 2")
-        if not r["answer"].strip():
-            errors.append(f"{qid}: empty answer")
-        if not isinstance(r["llm_drafted"], bool):
-            errors.append(f"{qid}: llm_drafted must be true or false")
+        if not r["reference_answer"].strip():
+            errors.append(f"{qid}: empty reference answer")
+        if r["split"] not in ("dev", "test"):
+            errors.append(f"{qid}: split must be dev or test, not {r['split']!r}")
         for sid in rel:
             if sid in sections and (phrase := copied_phrase(r["question"], sections[sid])):
-                warnings.append(f"{qid}: copies \"{phrase}\" from {sid} (rephrase it)")
+                warnings.append(f"{qid}: copies \"{phrase}\" from {sid}")
     return errors, warnings
 
 
@@ -170,12 +169,13 @@ def _norm(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
 
-def check_all(folder=QUERY_DIR) -> tuple[list[str], list[str], dict]:
-    """Check every query file; also duplicates across files. Returns errors, warnings, rows."""
+def check_all(folder=QUERY_DIR, rules_path=RULES_TESTSET) -> tuple[list[str], list[str], dict]:
+    """Check the card query files and the rules set; also duplicates. Returns errors, warnings, rows."""
     pools, sections = load_pools(), load_sections()
     errors, warnings, rows = [], [], {"cards": [], "rules": []}
+    files = {"cards": query_files("cards", folder), "rules": [Path(rules_path)]}
     for kind, checker, ref in (("cards", check_cards, pools), ("rules", check_rules, sections)):
-        for path in query_files(kind, folder):
+        for path in files[kind]:
             try:
                 data = load_jsonl(path)
             except ValueError as e:
@@ -200,14 +200,15 @@ def check_all(folder=QUERY_DIR) -> tuple[list[str], list[str], dict]:
 
 def summary(rows) -> str:
     lines = []
-    for kind, key in (("cards", "type"), ("rules", "type")):
+    for kind, key in (("cards", "type"), ("rules", "query_type")):
         rs = rows[kind]
         if not rs:
             lines.append(f"{kind}: no queries")
             continue
         by_type = Counter(r.get(key) for r in rs)
-        llm = sum(bool(r.get("llm_drafted")) for r in rs)
-        lines.append(f"{kind}: {len(rs)} queries | types {dict(by_type)} | llm_drafted {llm}")
+        extra = (f"llm_drafted {sum(bool(r.get('llm_drafted')) for r in rs)}" if kind == "cards" else
+                 f"split {dict(Counter(r.get('split') for r in rs))}")
+        lines.append(f"{kind}: {len(rs)} queries | types {dict(by_type)} | {extra}")
         if kind == "cards":
             lines.append(f"  pools {dict(Counter(r.get('pool') for r in rs))} | relevant cards per "
                          f"query {sum(len(r.get('relevant_ids', [])) for r in rs) / len(rs):.1f}")
@@ -215,35 +216,25 @@ def summary(rows) -> str:
 
 
 # ----------------------------------------------------------------------- kappa
-def _pairs(kind, a_rows, b_rows, pools, sections):
-    """Labels of both annotators on every (query, candidate) pair. Candidates: the whole pool
-    for cards, every RULES.md section for rules."""
+def _pairs(a_rows, b_rows, pools):
+    """Labels of both annotators on every (query, card of the pool) pair."""
     b = {r["qid"]: r for r in b_rows}
     la, lb = [], []
     for r in a_rows:
         if r["qid"] not in b:
             raise ValueError(f"{r['qid']} is missing from the second annotation")
-        other = b[r["qid"]]
-        if kind == "cards":
-            cands = sorted(pools[r["pool"]])
-            ga = {c: 1 for c in r["relevant_ids"]}
-            gb = {c: 1 for c in other["relevant_ids"]}
-        else:
-            cands = sorted(sections)
-            ga, gb = r["relevant_chunk_ids"], other["relevant_chunk_ids"]
-        for c in cands:
-            la.append(ga.get(c, 0))
-            lb.append(gb.get(c, 0))
+        ga, gb = set(r["relevant_ids"]), set(b[r["qid"]]["relevant_ids"])
+        for c in sorted(pools[r["pool"]]):
+            la.append(int(c in ga))
+            lb.append(int(c in gb))
     return la, lb
 
 
-def kappa_report(kind, a_rows, b_rows, pools=None, sections=None) -> dict:
+def kappa_report(a_rows, b_rows, pools=None) -> dict:
+    """Cohen's kappa between two annotations of the same card queries."""
     from sklearn.metrics import cohen_kappa_score
 
-    pools = pools if pools is not None else (load_pools() if kind == "cards" else None)
-    sections = sections if sections is not None else (load_sections() if kind == "rules" else None)
-    la, lb = _pairs(kind, a_rows, b_rows, pools, sections)
-    weights = "quadratic" if kind == "rules" else None
+    la, lb = _pairs(a_rows, b_rows, pools if pools is not None else load_pools())
     either = [(x, y) for x, y in zip(la, lb) if x or y]
     b = {r["qid"]: r for r in b_rows}
     ta = [r["type"] for r in a_rows]
@@ -251,7 +242,7 @@ def kappa_report(kind, a_rows, b_rows, pools=None, sections=None) -> dict:
     return {
         "queries": len(a_rows),
         "pairs": len(la),
-        "kappa": round(float(cohen_kappa_score(la, lb, weights=weights)), 3),
+        "kappa": round(float(cohen_kappa_score(la, lb)), 3),
         "raw_agreement": round(sum(x == y for x, y in zip(la, lb)) / len(la), 3),
         # agreement on pairs at least one annotator marked relevant (zeros excluded)
         "agreement_on_relevant": round(sum(x == y for x, y in either) / max(1, len(either)), 3),
@@ -260,18 +251,13 @@ def kappa_report(kind, a_rows, b_rows, pools=None, sections=None) -> dict:
 
 
 # ----------------------------------------------------------------- blind, split
-def blind(rows, kind, n, seed=42) -> list[dict]:
-    """A random subset without labels, for the second annotator."""
+def blind(rows, n, seed=42) -> list[dict]:
+    """A random subset of card queries without labels, for a second annotator."""
     rows = sorted(rows, key=lambda r: r["qid"])
     pick = random.Random(seed).sample(rows, min(n, len(rows)))
-    drop = {"relevant_ids", "relevant_chunk_ids", "type", "answer", "notes"}
-    out = []
-    for r in sorted(pick, key=lambda r: r["qid"]):
-        b = {k: v for k, v in r.items() if k not in drop}
-        b["type"] = None
-        b["relevant_ids" if kind == "cards" else "relevant_chunk_ids"] = [] if kind == "cards" else {}
-        out.append(b)
-    return out
+    drop = {"relevant_ids", "type", "notes"}
+    return [{**{k: v for k, v in r.items() if k not in drop}, "type": None, "relevant_ids": []}
+            for r in sorted(pick, key=lambda r: r["qid"])]
 
 
 def make_split(rows, dev_fraction, seed=42) -> list[dict]:
@@ -296,16 +282,14 @@ def main(argv=None):
     pl = sub.add_parser("pool", help="list every card of a deck, to judge relevance")
     pl.add_argument("deck", choices=sorted(DECK_PATHS))
     sub.add_parser("check", help="validate every file in data/annotation/queries")
-    b = sub.add_parser("blind", help="export a labelless subset for a second annotator")
-    b.add_argument("--kind", choices=["cards", "rules"], required=True)
+    b = sub.add_parser("blind", help="export card queries without labels for a second annotator")
     b.add_argument("--n", type=int, default=30)
     b.add_argument("--seed", type=int, default=42)
     b.add_argument("--out", required=True)
-    k = sub.add_parser("kappa", help="Cohen's kappa between two annotations of the same queries")
-    k.add_argument("--kind", choices=["cards", "rules"], required=True)
+    k = sub.add_parser("kappa", help="Cohen's kappa between two annotations of the same card queries")
     k.add_argument("--a", required=True, help="original labels (only the shared qids are used)")
     k.add_argument("--b", required=True, help="second annotator's labels")
-    s = sub.add_parser("split", help="merge all files and write the frozen dev/test sets")
+    s = sub.add_parser("split", help="write the frozen card test set with its dev/test split")
     s.add_argument("--seed", type=int, default=42)
     a = ap.parse_args(argv)
 
@@ -328,27 +312,26 @@ def main(argv=None):
         raise SystemExit(1 if errors else 0)
 
     if a.cmd == "blind":
-        rows = [r for path in query_files(a.kind) for r in load_jsonl(path)]
-        write_jsonl(a.out, blind(rows, a.kind, a.n, a.seed))
-        print(f"{min(a.n, len(rows))} {a.kind} queries without labels written to {a.out}")
+        rows = [r for path in query_files("cards") for r in load_jsonl(path)]
+        write_jsonl(a.out, blind(rows, a.n, a.seed))
+        print(f"{min(a.n, len(rows))} card queries without labels written to {a.out}")
 
     if a.cmd == "kappa":
         second = load_jsonl(a.b)
         shared = {r["qid"] for r in second}
         first = [r for r in load_jsonl(a.a) if r["qid"] in shared]
-        for key, value in kappa_report(a.kind, first, second).items():
+        for key, value in kappa_report(first, second).items():
             print(f"{key:>22}: {value}")
 
     if a.cmd == "split":
         errors, _, rows = check_all()
         if errors:
             raise SystemExit("Fix the errors reported by `check` first.")
-        for kind in ("cards", "rules"):
-            out = make_split(rows[kind], DEV_FRACTION[kind], a.seed)
-            write_jsonl(TESTSET_DIR / f"{kind}.jsonl", out)
-            n_dev = sum(r["split"] == "dev" for r in out)
-            print(f"{kind}: {len(out)} queries, {n_dev} dev / {len(out) - n_dev} test "
-                  f"-> {TESTSET_DIR / (kind + '.jsonl')}")
+        out = make_split(rows["cards"], CARD_DEV_FRACTION, a.seed)
+        write_jsonl(TESTSET_DIR / "cards.jsonl", out)
+        n_dev = sum(r["split"] == "dev" for r in out)
+        print(f"cards: {len(out)} queries, {n_dev} dev / {len(out) - n_dev} test "
+              f"-> {TESTSET_DIR / 'cards.jsonl'} (the rules set is already split)")
 
 
 if __name__ == "__main__":

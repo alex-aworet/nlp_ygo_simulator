@@ -67,62 +67,53 @@ Format, examples and the invalid-answer rule: [`docs/engine_contract.md`](docs/e
 
 ## Test sets and annotation
 
-Our headline results are retrieval metrics, so we built two labelled test sets ourselves. How to
-write and label them: [`data/annotation/guidelines.md`](data/annotation/guidelines.md).
+Our headline results are retrieval metrics, so we built two labelled test sets ourselves. Both are
+frozen in `data/testsets/` (git tag `testsets-v2`); how they are written and labelled is in
+[`data/annotation/guidelines.md`](data/annotation/guidelines.md).
 
 | | Card queries (`check_card`) | Rules questions (`check_rules`) |
 |---|---|---|
+| File | `data/testsets/cards.jsonl` | `data/testsets/rules.jsonl` |
 | A query is | What the agent would search mid-duel: "trap that kills a monster as soon as it is summoned" | A rules question a player could ask: "Does Waboku protect me from Just Desserts?" |
 | Searched in | The **opponent's whole deck** (`pool`: `kaiba` or `yugi`, the playable 40-card decks) | The sections of [`data/rules/RULES.md`](data/rules/RULES.md), one section = one chunk |
-| Label | `relevant_ids`: every card of the pool that answers (binary) | `relevant_chunk_ids`: section id → grade 2 (answers alone) or 1 (helps), plus a reference `answer` |
-| Query types | `name`, `descriptive`, `attribute`, `functional` | `summoning`, `battle`, `spell_trap`, `phases`, `damage_lp`, `other` |
-| Metrics | MRR, Recall@1/5/10 | MAP, nDCG@10, Recall@k |
-| Target size | about 150 (dev about 50 / test about 100) | about 100 (dev about 30 / test about 70) |
+| Label | `relevant_ids`: every card of the pool that answers | `relevant_chunk_ids`: every section that answers, plus a `reference_answer` |
+| Written by | Drafted with an LLM (`llm_drafted: true`), reviewed by the team | Gabrielle (`author` field) |
+| Size | 150: 49 dev / 101 test; 79 on Kaiba's deck, 71 on Yugi's | 70: 21 dev / 49 test |
+| Types | name 15, descriptive 37, attribute 52, functional 46 | 12 topics, from `card_effect` (17) to `graveyard` (2) |
+| Relevant items per query | 2.3 cards on average | 1 to 3 sections |
 
 **Design choices.**
 
 - **Complete labels.** A deck has 31 (Yugi) or 37 (Kaiba) different cards, and RULES.md has
-  73 sections, so the annotator judges every candidate for every query. No relevant item is
-  missing because a retriever did not find it, and the labels do not depend on our retrievers.
+  73 sections, so every candidate is judged for every query. No relevant item is missing because
+  a retriever did not find it, and the labels do not depend on our retrievers.
 - **Labels that survive re-chunking.** Rules labels use the RULES.md section ids (`R-SUM-02`), not
   the ids of one chunking, so the same test set compares every chunking strategy.
 - **Judged on the printed card.** A card is relevant if the card document that `check_card`
   returns (stats and card text) answers the query, even where the engine simplifies the effect.
 - **BM25 bias control.** Queries must not reuse the wording of their answer. `check` flags
   descriptive card queries that share more than half their words with a relevant card's text, and
-  rules questions that copy a 5-word phrase from a relevant section. LLM-drafted queries are
-  marked `llm_drafted: true` and counted in the report.
-
-**Files.** The queries are in `data/annotation/queries/cards.jsonl` (ids `c-001` to `c-150`) and
-`data/annotation/queries/rules.jsonl` (`r-001` to `r-100`). The frozen test sets with their
-`split` field go to `data/testsets/cards.jsonl` and `data/testsets/rules.jsonl` (git tag
-`testsets-v1`).
+  rules questions that copy a 5-word phrase from a relevant section (2 rules questions are
+  flagged as warnings and kept as written).
+- **Dev and test.** Settings (k, fusion weights, re-ranker depth, chunk size, prompts) are chosen
+  on the dev part only; the test part is run once per final setup. The rules split was set before
+  any retriever was built; the card split is stratified by query type (`split --seed 42`).
 
 **Commands** (`src/eval/annotation.py`; the card commands need the playable decks, see below):
 
 ```bash
 python -m src.eval.annotation pool kaiba     # every card of a deck, with id, stats and text
-python -m src.eval.annotation check          # validate all query files, print counts per type
-python -m src.eval.annotation split --seed 42  # stratified dev/test split, write data/testsets/
+python -m src.eval.annotation check          # validate the card queries and the rules set
+python -m src.eval.annotation split --seed 42  # freeze the card queries into data/testsets/cards.jsonl
 ```
 
-**Agreement.** No inter-annotator agreement (Cohen's kappa) was measured: every entry was reviewed
-by one team member, but no subset was labelled twice independently. This is a limit of the test
-sets. The `blind` and `kappa` commands of `src/eval/annotation.py` can still measure it.
-
-**How they were made (21 Dec).** All entries were drafted with an LLM following the guidelines
-and are marked `llm_drafted: true`, then reviewed by the team (a quarter each). We report this as a
-limit, since the same model wrote the queries and their labels. Quality checks already applied: every attribute query and
-every stat-based functional query (for example "which monsters could survive an attack from
-Battle Ox") is verified against the card stats by script, and `check` passes with no copied
-wording.
-
-| | Card queries | Rules questions |
-|---|---|---|
-| Entries | 150: 79 on Kaiba's deck, 71 on Yugi's | 100 |
-| Types | name 15, descriptive 37, attribute 52, functional 46 | summoning 18, battle 18, spell_trap 22, phases 14, damage_lp 12, other 16 |
-| Relevant items per query | 2.3 cards on average | 1 to 5 sections |
-| Status | Reviewed by the team, frozen | Same |
+**Limits.** The card queries and their labels were drafted by an LLM: the team reviewed every
+entry, attribute and stat-based queries were checked against the card stats by script, and `check`
+rejects copied wording, but the same model wrote queries and labels. No inter-annotator agreement
+(Cohen's kappa) was measured: no subset was labelled twice independently. Informal check: 16 of
+Gabrielle's rules questions had a near-identical twin in an earlier LLM-drafted rules set, and the
+relevant sections matched in 15 of 16. (`testsets-v1` held that LLM-drafted rules set of 100
+questions; `testsets-v2` replaced it with Gabrielle's.)
 
 ## Game runner (evaluation)
 
