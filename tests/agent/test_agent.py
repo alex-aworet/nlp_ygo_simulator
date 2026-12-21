@@ -222,6 +222,19 @@ def test_the_mask_hides_the_attacks_that_can_only_lose():
     assert rec["move"] == moves[1]["description"]
 
 
+@pytest.mark.parametrize("seed", [3, 4, 5])
+def test_full_games_of_agent_v2_with_every_option(seed):
+    """Whole games with the results, the verdict and the mask: every answer is legal, and a masked
+    move is never played."""
+    decks = [load_deck("data/decks/yugi_playable.json"), load_deck("data/decks/kaiba_playable.json")]
+    llm = FakeLLM(policy=lambda texts, opts: [float(len(opts) - i) for i in range(len(opts))])
+    agent = LLMAgent(llm, AgentConfig(outcomes=True, verdict=True, mask=True))
+    res = play_game(Engine(*decks, seed=seed, first=seed % 2), [agent, RandomBot(seed=seed)])
+    assert res["winner"] in (0, 1) and res["invalid"][0] == 0 and res["defaults"][0] == 0
+    masked = [r for r in agent.records if r.get("masked")]
+    assert all(r["answer"] not in r["masked"] for r in masked)
+
+
 def test_when_every_attack_can_only_lose_the_model_is_not_asked():
     from src.agent.positions import build
 

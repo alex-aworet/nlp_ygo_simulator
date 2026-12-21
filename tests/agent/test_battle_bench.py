@@ -137,6 +137,21 @@ def test_the_mask_never_hides_a_good_move(stored):
             assert not hidden, pos["id"]
 
 
+def test_position_bias_is_measured_on_the_moves_shown():
+    def row(answer, masked=(), mode="llm", kind="choose"):
+        return {"id": str(answer), "category": kind, "n_moves": 4, "n_good": 1, "answer": answer,
+                "correct": answer == 1, "chosen_type": "attack", "good_is_active": True,
+                "p_good": None, "latency_s": 1.0, "mode": mode, "masked": list(masked)}
+
+    rows = [row(0), row(1, masked=[0]), row(2, masked=[0]), row(2, masked=[0, 1], mode="pruned",
+                                                                 kind="pass")]
+    out = bb.summary_of(rows)
+    assert bb.first_shown(rows[1]) == 1 and bb.first_shown(rows[3]) == 2
+    assert out["decided_by_the_model"] == 3 and out["positions_with_masked_moves"] == 3
+    assert out["first_shown_move_chosen"] == round(2 / 3, 3)    # 0 and 1 were first; 2 was not
+    assert "first_shown_move_chosen" not in bb.summary_of([row(0, mode="policy")])   # a bot
+
+
 def test_compare_counts_changed_positions(tmp_path, monkeypatch):
     monkeypatch.setattr(bb, "OUT", tmp_path)
     rows_a = [{"id": str(i), "correct": i < 2, "category": "pass"} for i in range(6)]

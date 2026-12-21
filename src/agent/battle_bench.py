@@ -305,7 +305,7 @@ def run_policy(agent, positions: list[dict], shuffle_seed: int | None = None) ->
             "chosen": moves[ans]["description"] if ok else None,
             "good_is_active": all(moves[i]["type"] not in PHASE_MOVES for i in good),
             "p_good": round(sum(probs[i] for i in good), 4) if probs else None,
-            "mode": rec.get("mode", "policy"), "masked": len(rec.get("masked", [])),
+            "mode": rec.get("mode", "policy"), "masked": rec.get("masked", []),
             "prompt_tokens": rec.get("prompt_tokens"),
             "latency_s": round(time.perf_counter() - t0, 3)})
         print(f"{pos['id']:>9} {pos['kind']:<6} {'OK ' if rows[-1]['correct'] else 'BAD'} "
@@ -314,16 +314,26 @@ def run_policy(agent, positions: list[dict], shuffle_seed: int | None = None) ->
     return rows
 
 
+def first_shown(r: dict) -> int:
+    """Index of the first move shown to the model (the moves removed by the mask are not shown)."""
+    return min(set(range(r["n_moves"])) - set(r.get("masked") or []))
+
+
 def summary_of(rows: list[dict]) -> dict:
-    """The metrics of benchmark.summarize, plus the error v2 is made for: attacking on a
-    position where no attack is good."""
+    """The metrics of benchmark.summarize, plus the error v2 is made for (attacking on a position
+    where no attack is good) and a measure of position bias: the share of the model's answers
+    that are the first move it was shown. Rows without a mode come from runs of the agent made
+    before the mode was recorded, where the model made every decision."""
     out = summarize(rows)
     passes = [r for r in rows if r["category"] == "pass"]
     out["attacks_when_pass_is_right"] = round(
         sum(r["chosen_type"] in ("attack", "direct_attack") for r in passes) / max(len(passes), 1), 3)
-    if any(r.get("mode") in ("llm", "fast", "pruned") for r in rows):     # an agent, not a bot
-        out["decided_by_the_model"] = sum(r.get("mode") == "llm" for r in rows)
-        out["positions_with_masked_moves"] = sum(r.get("masked", 0) > 0 for r in rows)
+    if all(r.get("mode", "llm") in ("llm", "fast", "pruned") for r in rows):   # an agent
+        model = [r for r in rows if r.get("mode", "llm") == "llm"]
+        out["decided_by_the_model"] = len(model)
+        out["positions_with_masked_moves"] = sum(bool(r.get("masked")) for r in rows)
+        out["first_shown_move_chosen"] = round(
+            sum(r["answer"] == first_shown(r) for r in model) / max(len(model), 1), 3)
     return out
 
 

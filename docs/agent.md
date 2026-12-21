@@ -761,8 +761,8 @@ v2 is right on 1 more position than v1 (exact McNemar p = 1): no effect. In all 
 positions it still attacks, and gives the phase moves 0.3 % to 5 % of probability, although the
 line of the attack ends with "Result: your Feral Imp is destroyed and you lose 250 LP". It answers
 the first label in 56 of the 60 positions (v1: 58), and the first label is an attack in every
-position (the engine lists attacks first). The model does not use the result written next to the
-move; the error of §6.3 is not only a failure to compare two numbers.
+position (the engine lists attacks first). The result written next to the move does not stop the
+model from attacking: the error of §6.3 is not only a failure to compare two numbers.
 
 **What is run next** (written after the runs above, before the runs below). §9.3 allowed one
 other wording if v2 was "not better" than v1. One position out of 60 is not better in any useful
@@ -790,3 +790,42 @@ since it never hides a good move). Since this choice is made after reading dev, 
 measure that played no part in the choice. The main result stays v2 − v1 (§9.3, point 3); the
 chosen version is compared with v1 in the same way, and Holm's correction is applied to these two
 p-values. The games of §9.3, point 6, are played by the chosen version.
+
+**The runs decided above** (60 dev positions; the first two rows are the runs above):
+
+| Run | Accuracy [95 % CI] | pass | attack | choose | Attacks when passing is right | p(good) | First move shown chosen | Model decisions | s / decision |
+|---|---|---|---|---|---|---|---|---|---|
+| v1 | 0.500 [0.383, 0.633] | 0/20 | 20/20 | 10/20 | 20/20 | 0.481 | 0.97 | 60 | 15.1 |
+| v2, result after each attack | 0.517 [0.383, 0.650] | 0/20 | 20/20 | 11/20 | 20/20 | 0.514 | 0.93 | 60 | 16.6 |
+| v2, moves shuffled (seed 1) | 0.533 [0.400, 0.650] | 0/20 | 20/20 | 12/20 | 20/20 | 0.515 | 0.43 | 60 | 16.9 |
+| v2, verdict first | 0.583 [0.450, 0.700] | 1/20 | 20/20 | 14/20 | 19/20 | 0.575 | 0.88 | 60 | 16.1 |
+| v2, verdict first, losing attacks removed | 0.967 [0.917, 1.000] | 20/20 | 20/20 | 18/20 | 0/20 | 0.939 | 0.98 | 40 | 13.1 |
+
+p(good), the first move shown and the seconds are over the decisions of the model (all 60, or 40
+with the mask, whose 20 `pass` positions are decided without it).
+
+- **The results are read, but only to rank attacks.** On the 20 `choose` positions, the
+  probability of the good moves is higher with v2 than with v1 on 15 (median 0.39 → 0.85); on the
+  20 `pass` positions, the probability of passing is higher on 9 only (mean 0.013 → 0.011).
+- **It is not a bias for the first place.** With the moves shuffled, v2 chooses the first move it
+  is shown in 43 % of the positions instead of 93 %, and its accuracy does not drop. In 10 of the
+  20 `pass` positions a phase move came first in the list, and v2 still chose an attack in all 10.
+  The error is a preference for attacking in the Battle Phase, which a written result does not
+  overcome, even when it says that the attack loses.
+- **The verdict helps a little.** Starting each result with "you win this battle" or "you lose
+  this battle" makes v2 right on 4 more positions than the first wording and on none less (exact
+  McNemar p = 0.125): 1 `pass` and 3 `choose` positions. On `pass` positions the probability of
+  passing rises on 17 of 20 (mean 0.011 → 0.046) but stays far below that of attacking: the
+  preference is weakened, not overcome.
+- **The mask removes the error, by construction.** On the 20 `pass` positions every attack can
+  only lose, so the decision is pruned without the model: right by the rule, not by the model. On
+  `attack` positions the mask removes nothing. On the 20 `choose` positions it removes the losing
+  attacks; in 10 of them every attack left is good, so attacking is enough, and in the 10 others an
+  attack that loses nothing is still bad (a smaller gain than another attack, or an order that gives
+  up damage). On these 10 real choices the agent is right on 8 with the mask, 8 with v2 and its
+  verdict, 8 with v2, and 7 with v1: what the model adds over the rule is measured there.
+
+**Chosen for test**, by the rule written above: the verdict wording (0.583 against 0.517), with
+the mask (0.967 against 0.583). On the test positions, run once: v1; v2 with the verdict, for the
+main comparison of §9.3; the same with the moves shuffled (seed 1); the same with the mask. The
+games of §9.3, point 6, are played by `llm:outcomes,verdict,mask`.
