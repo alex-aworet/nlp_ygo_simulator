@@ -45,3 +45,13 @@ def test_check_card_search_and_pools():
 def test_check_rules_top2(question, expected):
     ids = [r["id"] for r in lookup.check_rules(question)["results"]]
     assert expected in ids
+
+
+def test_deck_is_read_from_own_cards():
+    cards = lookup.card_catalogue()
+    yugi_only = next(n for n, c in cards.items() if c["decks"] == ["yugi"])
+    kaiba_only = next(n for n, c in cards.items() if c["decks"] == ["kaiba"])
+    assert lookup.deck_of(["Dark Hole", yugi_only]) == "yugi"
+    assert lookup.deck_of(["Dark Hole", "Trap Hole"]) is None          # cards of both decks
+    assert lookup.deck_of([yugi_only, kaiba_only]) is None             # contradiction: unknown
+    assert lookup.other_deck("yugi") == "kaiba"

@@ -5,7 +5,9 @@ One decision:
    phase" and "End your turn" -> go to the next phase (pruning: ending the turn can never be
    better, since the next phase still allows it, so the model is not asked);
 2. optional lookups (`tools=True`): the model picks from a menu "no lookup / check_card(X) /
-   check_rules", at most MAX_TOOL_CALLS times; results are added to the conversation;
+   check_rules", at most MAX_TOOL_CALLS times; results are added to the conversation.
+   check_card searches the deck of the card's owner: the agent knows which deck it plays and
+   which deck it faces (its "hat", LLMAgent.decks);
 3. the model picks a move: scoring over the legal indices (default) or free generation.
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
@@ -59,26 +61,37 @@ def clip_words(text: str, n: int) -> str:
     return " ".join(words[:n]) + (" ..." if len(words) > n else "")
 
 
-def lookup_candidates(view: dict, moves: list[dict], limit: int) -> list[str]:
-    """Card names worth a check_card: cards in the legal moves, then visible cards in play."""
-    names: list[str] = []
+def lookup_candidates(view: dict, moves: list[dict], limit: int) -> list[tuple[str, str]]:
+    """Cards worth a check_card, as (name, owner): cards in the legal moves (always the agent's
+    own), then visible cards in play. owner is "me" or "opponent"."""
+    names: list[tuple[str, str]] = []
 
-    def add(n):
-        if n and n not in names:
-            names.append(n)
+    def add(n, owner):
+        if n and n not in [x for x, _ in names]:
+            names.append((n, owner))
 
     for m in moves:
-        add(m["card_name"])
+        add(m["card_name"], "me")
     opp = view["opponent"]
     if view.get("window"):
         src = view["window"]["source"]
         for c in opp["monsters"]:
             if c and c.get("uid") == src and not c.get("face_down"):
-                add(c["name"])
-    for c in opp["monsters"] + opp["spells_traps"] + view["you"]["spells_traps"]:
+                add(c["name"], "opponent")
+    for c in opp["monsters"] + opp["spells_traps"]:
         if c and not c.get("face_down"):
-            add(c["name"])
+            add(c["name"], "opponent")
+    for c in view["you"]["spells_traps"]:
+        if c and not c.get("face_down"):
+            add(c["name"], "me")
     return names[:limit]
+
+
+def own_card_names(view: dict) -> list[str]:
+    """Names of the agent's own cards it can see: hand, field and graveyard."""
+    you = view["you"]
+    return ([c["name"] for c in you["hand"] + you["monsters"] + you["spells_traps"] if c]
+            + list(you["graveyard"]))
 
 
 def card_note(res: dict, n_words: int) -> str:
@@ -107,6 +120,10 @@ class LLMAgent:
     log_path: Path | None = None
     name: str = "llm-agent"
     game_id: str = ""
+    # The agent's "hat": {"me": "kaiba", "opponent": "yugi"}. check_card searches the deck of the
+    # card's owner. None: read from the agent's own cards at each decision (lookup.deck_of), so
+    # one agent can change decks between games.
+    decks: dict | None = None
     records: list = field(default_factory=list)
     _priors: dict = field(default_factory=dict, repr=False)   # calibration, per label list
 
@@ -114,6 +131,13 @@ class LLMAgent:
         self.prefix = build_prefix(self.config.few_shot, self.config.rules)
         if self.log_path:
             Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
+
+    def pools(self, view: dict) -> dict:
+        """check_card pool for each owner: the two decks, or "all" while the deck is unknown."""
+        me = (self.decks or {}).get("me") or lookup.deck_of(own_card_names(view))
+        if me is None:
+            return {"me": "all", "opponent": "all"}
+        return {"me": me, "opponent": lookup.other_deck(me)}
 
     # ------------------------------------------------------------------ Player
     def choose(self, view: dict, moves: list[dict]) -> int:
@@ -188,9 +212,10 @@ class LLMAgent:
         """Let the model pick lookups; return the text still to send (last result, if any)."""
         cfg = self.config
         cards = lookup_candidates(view, moves, cfg.max_card_options)
+        pools = self.pools(view)
         pending = board
         for _ in range(cfg.max_tool_calls):
-            options = [NO_LOOKUP] + [f'check_card("{n}")' for n in cards] + [RULES_OPTION]
+            options = [NO_LOOKUP] + [f'check_card("{n}")' for n, _ in cards] + [RULES_OPTION]
             sess.append(chat_block("user", pending + "\n" + tool_menu_text(options))
                         + assistant_start())
             scores = sess.score([str(i) for i in range(len(options))], end=len(options) > 10)
@@ -210,11 +235,13 @@ class LLMAgent:
                 call = {"tool": "check_rules", "question": question,
                         "results": [r["id"] for r in res["results"]]}
             else:
-                name = cards.pop(pick - 1)
-                res = lookup.check_card(name)
+                name, owner = cards.pop(pick - 1)
+                res = lookup.check_card(name, pool=pools[owner])
+                if res["match"] != "exact":   # a card outside its owner's decklist (a test
+                    res = lookup.check_card(name)  # position can mix decks): its name is public
                 sess.append(f"{pick}{END}\n")
                 pending = "Result:\n" + card_note(res, cfg.rule_words)
-                call = {"tool": "check_card", "query": name,
+                call = {"tool": "check_card", "query": name, "pool": res["pool"],
                         "results": [r["name"] for r in res["results"]]}
             call["latency_s"] = round(time.perf_counter() - t0, 3)
             tool_calls.append(call)
@@ -228,4 +255,5 @@ class LLMAgent:
 
     def describe(self) -> dict:
         return {"name": self.name, "model": getattr(self.llm, "model_id", "fake"),
-                "revision": getattr(self.llm, "revision", None), **asdict(self.config)}
+                "revision": getattr(self.llm, "revision", None), **asdict(self.config),
+                "decks": self.decks}

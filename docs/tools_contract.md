@@ -22,6 +22,11 @@ def check_card(query: str, pool: str = "all", k: int = 3, seat: int | None = Non
 | `k` | Maximum number of cards returned |
 | `seat` | Seat of the player asking (0 Yugi, 1 Kaiba); only used for `my_decklist` / `opp_decklist` |
 
+The agent passes the deck by its name: `pool="yugi"` or `"kaiba"`, the deck of the card's owner.
+`my_decklist` / `opp_decklist` assume that seat 0 plays Yugi, which is true in the terminal duel
+but not in the game runner (`src/eval/games.py`), where the agent always sits in seat 0 and plays
+either deck. So a backend may support them, but the agent does not use them.
+
 Returns:
 
 ```json
