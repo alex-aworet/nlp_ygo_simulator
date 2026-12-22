@@ -10,7 +10,8 @@ and §6 (results, with the errors). §4 holds the measurements of size and speed
 games: the four versions of the agent, the matches against the bots, another agent or a human,
 and the plan of the runs. §9 is agent v2: the result of each attack written in the move text, its
 benchmark of 180 battle positions generated from bot games and labelled by the engine, and its
-protocol and results; §9.8 sums up what its test showed.
+protocol and results; §9.7 holds the games of v1 and v2 and where they are lost, and §9.8 sums up
+what the test showed.
 
 ## 1. What one decision looks like
 
@@ -586,6 +587,14 @@ Written on Dec 21, before the series below are read.
 - The same seeds (42 to 71) and the same model (Qwen2.5-1.5B-Instruct @ `989aa79`) for every run.
   The agent does not change between runs; a new version of the agent gets runs of its own.
 
+### 8.7 Results of runs A to C
+
+Runs A, B and C were played on Dec 21 and 22, together with the games of agent v2, which uses the
+same seeds. Their win rates and the comparisons planned above (told against not told the rules)
+are in §9.7: v1 wins 1 game of 30 against the scripted bot and 24 against the random bot, and
+telling it the rules changes no result that 30 games can show. Runs D to F wait for the team's
+tools.
+
 ## 9. Agent v2: the result of each attack in the move text
 
 ### 9.1 The change
@@ -944,15 +953,120 @@ lost. These positions were used to design v1, so this is a check, not a measure.
 
 ### 9.7 Games
 
-The series of §9.3, point 6, are running on the laptop since Dec 21, in this order:
-1. v1 against the scripted bot (run A of §8.6; 26 of 30 games were played before the test runs);
-2. the chosen version (`llm:outcomes,verdict,mask`) against the scripted bot;
-3. v1 against the random bot (run B);
-4. the chosen version against the random bot;
-5. `llm:no-rules` against both bots (run C).
+The series of §9.3, point 6, and runs A to C of §8.6 were played on the laptop on Dec 21 and 22,
+in this order: v1 against the scripted bot (run A; 26 of its 30 games were played before the test
+runs of §9.5, the last 4 after), the chosen version (`llm:outcomes,verdict,mask`) against the
+scripted bot, v1 against the random bot (run B), the chosen version against the random bot, then
+`llm:no-rules` against both bots (run C). Same model and revision, same seeds (42 to 71), and no
+change to the agent between the series. The agent gave 0 invalid answers in the 180 games.
 
-Each series of 30 games takes about 1.5 h. Their win rates and the paired comparison of v2 with v1
-(exact McNemar on the same seeds) are added here when the series end.
+| First player | Opponent | Won | Win rate [95 % Wilson CI] | Turns (mean) | Damage dealt per game | LP lost per game |
+|---|---|---|---|---|---|---|
+| v1 (`llm`) | scripted | 1/30 | 3 % [1 %, 17 %] | 9.4 | 622 | 8,759 |
+| v2 (`llm:outcomes,verdict,mask`) | scripted | 1/30 | 3 % [1 %, 17 %] | 12.0 | 707 | 8,932 |
+| v1 not told the rules (`llm:no-rules`) | scripted | 1/30 | 3 % [1 %, 17 %] | 9.5 | 675 | 8,737 |
+| v1 | random | 24/30 | 80 % [63 %, 90 %] | 17.5 | 7,533 | 2,508 |
+| v2 | random | 27/30 | 90 % [74 %, 97 %] | 23.4 | 8,168 | 2,497 |
+| v1 not told the rules | random | 23/30 | 77 % [59 %, 88 %] | 20.7 | 7,477 | 3,418 |
+
+Damage counts every hit in full, the last one included, and a player may gain LP (Dian Keto the
+Cure Master), so the damage dealt can exceed 8000. Win rates, intervals and paired tests come from
+`python -m src.eval.winrate report` with the pairs below given as `--pair`; damage, from
+`python -m src.agent.game_analysis replay <condition>` (below).
+
+**Paired comparisons** (exact McNemar test on the 30 games, which every condition plays with the
+same seeds, decks and turn order):
+- **v2 against v1** (§9.3, point 6). Against the scripted bot, both win the same game and lose the
+  29 others: p = 1. Against the random bot, v2 wins 4 games that v1 loses and loses 1 that v1
+  wins: p = 0.375. The gain of the benchmark does not show in the games.
+- **Told against not told the rules** (§8.6, A against C and B against C). Against the scripted
+  bot no game changes result (p = 1); against the random bot, 3 games go to the told agent and 2 to
+  the other (p = 1). Holm's correction over the four tests of §8.6 cannot change this. The two
+  other tests (the tools, runs D and E) wait for the team's tools.
+- §8.6 expected only large effects to show in 30 games, and none does. Against the scripted bot
+  there is almost nothing to compare: the three versions win the same single game (game 20, Yugi
+  going first), a game that the scripted bot itself loses from the same seat in the check without
+  the model below.
+
+**Where the games against the scripted bot are lost.** Written after the series were read:
+descriptive, with no test. The engine and the bots are deterministic, and the runner stores the
+answer of every decision of the model, so each game can be played again without the model
+(`src/agent/game_analysis.py`; a test replays games played with a fake model). The 180 replays end
+exactly like the recorded games: same winner, turns, LPs and numbers of decisions. At each decision
+of the agent, the scripted bot was also asked what it would play in the same position. Its choice
+is a reference, not a label.
+
+| Against the scripted bot, 30 games | v1 | v2 |
+|---|---|---|
+| LP lost per game | 8,759 | 8,932 |
+| ... to direct attacks | 7,097 | 7,038 |
+| ... in battles the agent started | 1,363 | 110 |
+| ... in battles the bot started | 232 | 1,717 |
+| ... to card effects | 67 | 67 |
+| Battle Phases of the bot where the agent had no monster | 64 of 132 (48 %) | 40 of 172 (23 %) |
+| Battle decisions where an attack could only lose | 54; such an attack chosen 51 times | 77; never offered (46 decided without the model) |
+| Normal Summons of a monster weaker than the bot's strongest face-up monster | 55 of 84 (65 %) | 78 of 112 (70 %) |
+| Main Phase decisions where the bot would Tribute Summon; the agent did in | 14; 6 | 16; 7 |
+| Decisions of the model where the bot would play the same move: Main Phases | 30 % of 342 | 28 % of 388 |
+| ... Battle Phase | 30 % of 89 | 56 % of 72 |
+
+- **The correction works in the games.** v1 chose an attack that could only lose in 51 of the 54
+  Battle Phase decisions where one was legal, and lost 1,363 LP per game in battles it started. v2
+  never chose one. The 110 LP per game it still lost in battles it started come from 5 attacks on
+  face-down monsters, whose DEF is hidden, so the result is unknown and the attack is not removed
+  (2,700 LP in all), and from 2 attacks turned by a trap of the bot (Reinforcements, Castle Walls:
+  600 LP). In the Battle Phase, the model now plays the bot's move in 56 % of its decisions instead
+  of 30 %.
+- **The LP saved are lost on the bot's turn.** The monsters that v1 sent into stronger ones, v2
+  keeps, but they stay weaker than the bot's: the bot destroys them on its own turn, and the LP lost
+  in battles the bot started go from 232 to 1,717 per game. The total does not move (8,759 against
+  8,932), the games last 2.6 turns longer, and the bot still wins 29 games of 30, 15 of them (v1:
+  20) with its 8000 LP or more.
+- **The games are lost in the Main Phases.** About 80 % of the LP lost go to direct attacks: the
+  agent often has no monster left when the bot attacks. 65 to 70 % of its Normal Summons put in
+  attack position a monster weaker than the bot's strongest face-up monster, which the bot can then
+  destroy; in that case the bot Sets its own monster (`src/engine/bots.py`). The agent Tribute
+  Summons in fewer than half of the decisions where the bot would. In the Main Phases the model
+  plays the bot's move in 28 to 30 % of its decisions, with or without the results: v2 changes
+  nothing there, and was not made to.
+
+**A check without the model.** If the Main Phases decide these games, playing them badly should
+cost a player much more than playing the Battle Phase badly. The scripted bot was put in the
+agent's seat, on the same 30 games, with one phase played by a simpler policy
+(`python -m src.agent.game_analysis phases`; the response windows stay the bot's):
+
+| In the agent's seat | Against the scripted bot | Against the random bot |
+|---|---|---|
+| Scripted bot | 11/30 | 30/30 |
+| Scripted Main Phases, first legal move in the Battle Phase (an attack whenever one is legal: v1's error) | 8/30 | 30/30 |
+| Scripted Main Phases, random Battle Phase | 6/30 | 30/30 |
+| Random Main Phases, scripted Battle Phase | 1/30 | 29/30 |
+| Random bot | 0/30 | 18/30 |
+
+Against the scripted bot, attacking whenever possible costs the bot 3 of its 11 wins (exact McNemar
+p = 0.25), a random Battle Phase 5 (p = 0.06), and random Main Phases 10 (p = 0.002), which brings
+it down to the agent's single win. In these games the Main Phases weigh more than the Battle Phase,
+where v2 acts. The benchmark of §9.2 measured the decision v2 was made for, and v2 gets it right in
+the games too, but that decision is not the one that loses them. Against the random bot, even
+random Main Phases win 29 games of 30, so these games tell little about either phase.
+
+**Against the random bot**, v2 wins 3 more games than v1 (27 against 24, p = 0.375, above). It
+loses 392 LP per game in battles it starts instead of 975, all of them in 23 attacks on face-down
+monsters, whose result is unknown. Its games are longer, as against the scripted bot (23.4 turns
+against 17.5).
+
+**What the games say.**
+- In the games, v2 does what the benchmark measured: it no longer attacks into stronger monsters.
+  Against the scripted bot this is not what loses the games, so v1 and v2 both win 1 game of 30
+  and no difference can show.
+- The games are lost in the Main Phases: summons in attack position of monsters the opponent can
+  destroy, few Tribute Summons, and a field that is often empty. No benchmark of the project
+  measures these decisions yet. The method of §9.2 would carry over: Main Phase positions taken
+  from bot games, and facts computed by a program and written in the move text, for example which
+  face-up monster of the opponent could destroy the monster summoned. The direct test of this
+  section's reading would be the agent with the scripted bot's Main Phases (30 games, about 1.5 h
+  on the laptop); it was not run.
+- Telling the agent the rules makes no difference that 30 games can show, against either bot.
 
 ### 9.8 What the test says about agent v2
 
@@ -969,3 +1083,6 @@ Each series of 30 games takes about 1.5 h. Their win rates and the paired compar
   opponent's answers to an attack. One model, one prompt and one shuffled order were tried, and the
   test set was run once. The 14 real choices are too few to tell the model from the first legal
   move.
+- In the games (§9.7), v2 no longer attacks into stronger monsters, but this is not what loses the
+  games against the scripted bot: v1 and v2 both win 1 game of 30. Those games are lost in the Main
+  Phases, which this benchmark does not measure.

@@ -169,6 +169,8 @@ python -m src.agent.matches --agent llm --opponent scripted --n 30
 python -m src.agent.matches --agent llm:tools --opponent scripted --n 30
 python -m src.agent.matches --agent llm:tools --opponent llm:no-rules --n 8   # agent against agent
 python -m src.eval.winrate report                                              # win rates, McNemar tests
+python -m src.agent.game_analysis replay llm_tools-off_vs_scripted             # where the games are lost
+python -m src.agent.game_analysis phases                                       # the bot with one phase changed
 ```
 
 Results go to `results/games/<condition>.jsonl`, for example `llm_tools-on_vs_scripted.jsonl`,
@@ -331,10 +333,25 @@ attacking is right, and a third where the attacker or the target must be chosen
   when no attack is good. Removing the attacks that can only lose fixes that, but it is a rule, not
   the model. What is left is the value of the target and the order of the attacks, where the
   scripted bot's one-step rule does better (`docs/agent.md` §9.5 and §9.8).
-- In its first 2 full games against the random bot (0.5B, before the benchmark), it lost both. In
-  its first 4 games against the scripted bot (1.5B, Dec 21), it lost all 4 and the bot kept its
-  8000 LP. The 30-game series of v1 and v2 are running; their plan is in `docs/agent.md` §8.6
-  and §9.7.
+
+**Games**: 30 games per series, on the same seeds for every player (`docs/agent.md` §9.7). The
+agent gave no invalid answer.
+
+| First player | Against the scripted bot | Against the random bot |
+|---|---|---|
+| v1: the final configuration | 1/30 | 24/30 |
+| v2 without the attacks that can only lose | 1/30 | 27/30 |
+| v1 not told the rules | 1/30 | 23/30 |
+| Scripted bot in the same seat (no model) | 11/30 | 30/30 |
+
+- No difference between the versions is significant (exact McNemar, v2 against v1: p = 1 against
+  the scripted bot, p = 0.375 against the random bot).
+- In the games, v2 no longer attacks into stronger monsters (51 such attacks by v1 in its 30 games
+  against the scripted bot, none by v2), but that is not what loses them. About 80 % of the LP the
+  agent loses go to direct attacks, and most of its Normal Summons put in attack position a
+  monster weaker than the bot's: the games are lost in the Main Phases, which no benchmark of the
+  project measures yet. Played by the scripted bot itself, random Main Phases bring it from 11 wins
+  to 1, and attacking whenever it can, to 8.
 
 ### Where things are
 
@@ -354,6 +371,7 @@ src/agent/
   positions.py    builds a benchmark position card by card with the engine
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
   battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
+  game_analysis.py recorded games played again without the model: where they are won and lost
 data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
 data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
 docs/agent.md                            design, settings, measurements, protocol, results
