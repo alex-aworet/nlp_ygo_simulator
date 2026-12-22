@@ -9,6 +9,11 @@ One decision:
    check_card searches the deck of the card's owner: the agent knows which deck it plays and
    which deck it faces (its "hat", LLMAgent.decks);
 3. the model picks a move: scoring over the legal indices (default) or free generation.
+Agent v2 (`outcomes=True`) is the same agent, but each attack move ends with its result, computed
+from what the agent sees (outcomes.py): a calculator for the comparison the model fails to make.
+`verdict=True` starts each result with its verdict; `mask=True` removes the attacks that can only
+lose before anything else (outcomes.losing): the model is offered the other moves, numbered again
+from 0, and its answer is turned back into the engine's index.
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -20,6 +25,7 @@ from pathlib import Path
 
 from . import lookup
 from .llm import END, assistant_start, chat_block
+from .outcomes import losing
 from .prompts import ASK_MOVE, ASK_RULE_QUESTION, build_prefix, tool_menu_text
 from .render import LOG_LINES, move_labels, render_content_free, render_turn
 
@@ -41,6 +47,9 @@ class AgentConfig:
     rule_words: int = 70           # words kept from each returned rule / card text
     calibrate: bool = False        # contextual calibration of the move labels (see _decide)
     prune: bool = True             # next_phase without the model when only phase moves are legal
+    outcomes: bool = False         # agent v2: each attack shows its result (outcomes.py)
+    verdict: bool = False          # agent v2: the result starts with its verdict
+    mask: bool = False             # agent v2: attacks that can only lose are not offered
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -128,7 +137,8 @@ class LLMAgent:
     _priors: dict = field(default_factory=dict, repr=False)   # calibration, per label list
 
     def __post_init__(self):
-        self.prefix = build_prefix(self.config.few_shot, self.config.rules)
+        self.prefix = build_prefix(self.config.few_shot, self.config.rules, self.config.outcomes,
+                                   self.config.verdict)
         if self.log_path:
             Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
 
@@ -145,13 +155,21 @@ class LLMAgent:
         rec = {"game": self.game_id, "turn": view["turn"], "phase": view["phase"],
                "seat": view["you_are"], "window": (view.get("window") or {}).get("event"),
                "n_moves": len(moves), "retry": bool(view.get("error")), "tool_calls": []}
-        if len(moves) == 1:
-            rec.update(mode="fast", answer=moves[0]["index"])
-        elif self.config.prune and {m["type"] for m in moves} <= PRUNABLE:
-            rec.update(mode="pruned",
-                       answer=next(m["index"] for m in moves if m["type"] == "next_phase"))
+        kept = [m for m in moves if not losing(view, m)] if self.config.mask else moves
+        if len(kept) < len(moves):
+            rec["masked"] = [m["index"] for m in moves if m not in kept]
+            offered = [{**m, "index": j} for j, m in enumerate(kept)]
         else:
-            rec.update(mode="llm", **self._decide(view, moves, rec["tool_calls"]))
+            offered = moves
+        if len(offered) == 1:
+            rec.update(mode="fast", answer=offered[0]["index"])
+        elif self.config.prune and {m["type"] for m in offered} <= PRUNABLE:
+            rec.update(mode="pruned",
+                       answer=next(m["index"] for m in offered if m["type"] == "next_phase"))
+        else:
+            rec.update(mode="llm", **self._decide(view, offered, rec["tool_calls"]))
+        if offered is not moves:
+            self._unmask(rec, kept, len(moves))
         ans = rec["answer"]
         if 0 <= ans < len(moves):
             rec.update(type=moves[ans]["type"], move=moves[ans]["description"])
@@ -159,11 +177,25 @@ class LLMAgent:
         self._log(rec)
         return ans
 
+    @staticmethod
+    def _unmask(rec: dict, kept: list[dict], n_moves: int) -> None:
+        """Answer and probabilities of a masked decision, back to the indices of all the moves
+        (a move that was not offered has probability 0)."""
+        if 0 <= rec["answer"] < len(kept):
+            rec["answer"] = kept[rec["answer"]]["index"]
+        if rec.get("probs") is not None:
+            rec["probs"] = {kept[j]["index"]: p for j, p in rec["probs"].items()}
+        if rec.get("all_probs") is not None:
+            full = [0.0] * n_moves
+            for j, p in enumerate(rec["all_probs"]):
+                full[kept[j]["index"]] = p
+            rec["all_probs"] = full
+
     # ------------------------------------------------------------------ steps
     def _decide(self, view, moves, tool_calls) -> dict:
         cfg = self.config
         sess = self.llm.session(self.prefix)
-        board = render_turn(view, moves, cfg.log_lines)
+        board = render_turn(view, moves, cfg.log_lines, cfg.outcomes, cfg.verdict)
         key = any(m["type"] not in PHASE_MOVES for m in moves)
         if cfg.tools and key:
             pending = self._lookups(sess, view, moves, board, tool_calls)

@@ -154,6 +154,8 @@ the final configuration (1.5B, few-shot, scoring).
 | `llm:tools` | yes | yes | what the lookups add (against `llm`: the tools ablation of the plan) |
 | `llm:no-rules` | no | no | what the rules in the prompt add (against `llm`) |
 | `llm:tools,no-rules` | no | yes | whether looking the rules up makes up for not being told them |
+| `llm:outcomes` | yes | no | agent v2: each attack shows its result (next part); against `llm`, what this adds |
+| `llm:outcomes,verdict,mask` | yes | no | agent v2 as it plays the games: the result starts with its verdict, and attacks that can only lose are not offered |
 | `scripted`, `random` | | | Alex's bots (`src/engine/bots.py`) |
 | `human` | | | you, in the terminal duel only |
 
@@ -167,6 +169,8 @@ python -m src.agent.matches --agent llm --opponent scripted --n 30
 python -m src.agent.matches --agent llm:tools --opponent scripted --n 30
 python -m src.agent.matches --agent llm:tools --opponent llm:no-rules --n 8   # agent against agent
 python -m src.eval.winrate report                                              # win rates, McNemar tests
+python -m src.agent.game_analysis replay llm_tools-off_vs_scripted             # where the games are lost
+python -m src.agent.game_analysis phases                                       # the bot with one phase changed
 ```
 
 Results go to `results/games/<condition>.jsonl`, for example `llm_tools-on_vs_scripted.jsonl`,
@@ -192,6 +196,54 @@ python -m src.agent.duel --yugi llm:tools --kaiba llm:no-rules    # watch two ag
   runner gives it Yugi's deck in one game and Kaiba's in the next.
 - All the agents of a command share one copy of the model, so an agent-against-agent match
   needs the memory of one model, not two.
+
+### Agent v2: the battle calculator
+
+The benchmark showed that the model does not compare two numbers: it attacks whenever an attack
+is legal, also into a stronger monster (`docs/agent.md` §6). Agent v2 is the same agent, but each
+attack move ends with its result, computed from what the agent sees (`src/agent/outcomes.py`),
+like a calculator; one line of the system prompt says what this result is.
+
+```
+Attack the opponent's Rude Kaiser (ATK 1800, attack position) with your Celtic Guardian (ATK 1400, attack position). Result: your Celtic Guardian is destroyed and you lose 400 LP.
+```
+
+v2 is the option `outcomes`: `AgentConfig(outcomes=True)`, or `llm:outcomes` in matches and
+duels (it goes with the other options: `llm:tools,outcomes`). Without it, the prompts are those
+of v1 byte for byte, so every v1 result stays reproducible.
+
+Two more options go with it, both chosen on the dev positions (`docs/agent.md` §9.4):
+- `verdict`: each result starts with what it means for the player, "you win this battle", "you
+  lose this battle", "it is a draw", "nothing happens", "you win the duel" or "you lose the duel":
+  `Result: you lose this battle: your Celtic Guardian is destroyed and you lose 400 LP.`
+- `mask`: the attacks that can only lose are not offered to the model. They destroy no monster of
+  the opponent and deal no damage, but destroy the attacker or cost LP. When no attack is left, the
+  decision is made without the model, like the decisions where only phase moves are legal.
+
+The version that plays the games is `llm:outcomes,verdict,mask`.
+
+v2 is measured on new positions, since the first benchmark's test positions were read to find
+this error: 180 battle decisions from 600 games between the team's bots, labelled by the engine
+itself (it plays the rest of the battle in every possible way), balanced between "do not attack",
+"attack" and "choose the attacker or the target" (`docs/agent.md` §9).
+
+```bash
+python -m src.agent.battle_bench show 1053-33 --outcomes --verdict   # one position, as v2 reads it
+python -m src.agent.battle_bench baselines --split test               # first move, pass, scripted bot
+python -m src.agent.battle_bench run --split test                     # v1
+python -m src.agent.battle_bench run --split test --outcomes --verdict          # v2
+python -m src.agent.battle_bench run --split test --outcomes --verdict --mask   # v2 without losing attacks
+python -m src.agent.battle_bench compare Qwen2.5-1.5B-Instruct_fs_test Qwen2.5-1.5B-Instruct_fs_outcomes_verdict_test
+python -m src.agent.matches --agent llm:outcomes,verdict,mask --opponent scripted --n 30
+python -m src.agent.duel --yugi human --kaiba llm:outcomes,verdict,mask
+```
+
+`run` takes about 25 min for the 120 test positions on a laptop CPU, and `--shuffle 1` shows the
+moves in another order.
+
+`python -m src.agent.battle_bench build` makes the positions again from the games (about 8 min,
+no model); they are already in `data/agent_bench/battle_positions.json`, and a fingerprint of each
+position checks that the engine still gives the same one.
 
 ### Use it from Python
 
@@ -247,6 +299,9 @@ number a real backend has to improve. Each call should stay under 1 s on a lapto
 
 ### Results so far
 
+**First benchmark**: 24 positions of 12 kinds, built and labelled by hand (`docs/agent.md` §5
+and §6).
+
 | | Dev (24 positions) | Test (24 positions, run once) |
 |---|---|---|
 | Final configuration: 1.5B, few-shot, scoring | 59.7 % | 40.3 % |
@@ -254,15 +309,49 @@ number a real backend has to improve. Each call should stay under 1 s on a lapto
 | Pass whenever possible (no model) | 8.3 % | 16.7 % |
 
 Accuracy is the share of decisions where the chosen move is one of the moves labelled good by hand,
-averaged over the engine's move order and 2 shuffled orders (`docs/agent.md` §5 and §6).
+averaged over the engine's move order and 2 shuffled orders.
+
+**Agent v2, battle positions**: the first battle decision of games between the team's bots,
+labelled by the engine. A third of them are positions where passing is right, a third where
+attacking is right, and a third where the attacker or the target must be chosen
+(`docs/agent.md` §9). Moves are in the engine's order.
+
+| | Dev (60 positions) | Test (120 positions, run once) |
+|---|---|---|
+| v1: the final configuration above | 50.0 % | 49.2 % |
+| v2: the result after each attack, verdict first | 58.3 % | 60.0 % |
+| v2 without the attacks that can only lose (plays the games) | 96.7 % | 96.7 % |
+| Play the first legal move (no model) | 46.7 % | 48.3 % |
+| Scripted bot (no model) | 100 % | 99.2 % |
 
 - The agent always plays a legal move: 0 invalid answers in every run.
-- On the test positions it does not beat "play the first legal move" yet. Its main error is to
-  attack whenever an attack is legal, even into a stronger monster; it also misses trap targets and
-  two-step plans. The analysis and its causes are in `docs/agent.md` §6.3 to §6.5.
-- In its first 2 full games against the random bot (0.5B, before the benchmark), it lost both. In
-  its first 4 games against the scripted bot (1.5B, Dec 21), it lost all 4 and the bot kept its
-  8000 LP. The 30-game series are running; their plan is in `docs/agent.md` §8.6.
+- On the first test positions, v1 does not beat "play the first legal move". Its main error is to
+  attack whenever an attack is legal, even into a stronger monster. It also misses trap targets
+  and two-step plans (`docs/agent.md` §6.3 to §6.5).
+- v2 corrects part of this error. On new test positions it is right on 13 positions more than v1
+  and none less (exact McNemar p = 0.0002), all of them choices between attacks. It still attacks
+  when no attack is good. Removing the attacks that can only lose fixes that, but it is a rule, not
+  the model. What is left is the value of the target and the order of the attacks, where the
+  scripted bot's one-step rule does better (`docs/agent.md` §9.5 and §9.8).
+
+**Games**: 30 games per series, on the same seeds for every player (`docs/agent.md` §9.7). The
+agent gave no invalid answer.
+
+| First player | Against the scripted bot | Against the random bot |
+|---|---|---|
+| v1: the final configuration | 1/30 | 24/30 |
+| v2 without the attacks that can only lose | 1/30 | 27/30 |
+| v1 not told the rules | 1/30 | 23/30 |
+| Scripted bot in the same seat (no model) | 11/30 | 30/30 |
+
+- No difference between the versions is significant (exact McNemar, v2 against v1: p = 1 against
+  the scripted bot, p = 0.375 against the random bot).
+- In the games, v2 no longer attacks into stronger monsters (51 such attacks by v1 in its 30 games
+  against the scripted bot, none by v2), but that is not what loses them. About 80 % of the LP the
+  agent loses go to direct attacks, and most of its Normal Summons put in attack position a
+  monster weaker than the bot's: the games are lost in the Main Phases, which no benchmark of the
+  project measures yet. Played by the scripted bot itself, random Main Phases bring it from 11 wins
+  to 1, and attacking whenever it can, to 8.
 
 ### Where things are
 
@@ -271,19 +360,23 @@ src/agent/
   agent.py        the player: fast paths, lookups, scoring, decision log
   llm.py          local model: pinned revision, prefix cache, scoring of the labels
   render.py       view and moves as compact text, move labels
+  outcomes.py     agent v2: the result of each attack, written in its move text
   prompts.py      system prompt and few-shot examples (built from the train positions)
   lookup.py       temporary check_card / check_rules, to be replaced by the real tools
-  players.py      the four agents, the bots and a human, named by a short spec
+  players.py      the agents (v1 and v2), the bots and a human, named by a short spec
   matches.py      series of games between two players, through src/eval/games.py
   duel.py         one duel in the terminal: you against an agent, or two players to watch
   bots.py         random bot
   run_games.py    full games against the random bot (first runs; matches.py replaces it)
   positions.py    builds a benchmark position card by card with the engine
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
-data/agent_bench/positions.json   51 hand-labelled positions (3 train, 24 dev, 24 test)
-docs/agent.md                     design, settings, measurements, protocol, results
-docs/tools_contract.md            agent <-> tools contract
-tests/agent/                      tests with a fake model (tests/agent/fake_llm.py)
+  battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
+  game_analysis.py recorded games played again without the model: where they are won and lost
+data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
+data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
+docs/agent.md                            design, settings, measurements, protocol, results
+docs/tools_contract.md                   agent <-> tools contract
+tests/agent/                             tests with a fake model (tests/agent/fake_llm.py)
 ```
 
 ### Common problems

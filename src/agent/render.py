@@ -72,7 +72,13 @@ def move_labels(moves: list[dict]) -> list[str]:
     return [f"{m['index']:0{width}d}" for m in moves]
 
 
-def render_moves(moves: list[dict]) -> str:
+def render_moves(moves: list[dict], view: dict | None = None, outcomes: bool = False,
+                 verdict: bool = False) -> str:
+    """One line per legal move. With outcomes (agent v2), each attack ends with its result,
+    computed from the view (outcomes.py); with verdict, the result starts with its verdict."""
+    if outcomes:
+        from .outcomes import with_results
+        moves = with_results(view, moves, verdict)
     return "\n".join(f"{lab}: {m['description']}" for lab, m in zip(move_labels(moves), moves))
 
 
@@ -85,9 +91,11 @@ def render_content_free(labels: list[str]) -> str:
     return "N/A\nLegal moves:\n" + "\n".join(f"{lab}: N/A" for lab in labels)
 
 
-def render_turn(view: dict, moves: list[dict], log_lines: int = LOG_LINES) -> str:
+def render_turn(view: dict, moves: list[dict], log_lines: int = LOG_LINES,
+                outcomes: bool = False, verdict: bool = False) -> str:
     """Board, then legal moves: the user message of one decision."""
-    text = render_board(view, log_lines) + "\nLegal moves:\n" + render_moves(moves)
+    text = (render_board(view, log_lines) + "\nLegal moves:\n"
+            + render_moves(moves, view, outcomes, verdict))
     if view.get("error"):
         text += f"\nYour previous answer was refused: {view['error']}"
     return text

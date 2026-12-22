@@ -1,0 +1,5529 @@
+{
+ "meta": {
+  "seeds": {
+   "dev": [
+    1000,
+    1199
+   ],
+   "test": [
+    2000,
+    2399
+   ]
+  },
+  "per_kind": {
+   "dev": 20,
+   "test": 40
+  },
+  "sample_seed": 0,
+  "candidates": {
+   "dev": {
+    "attack": 795,
+    "pass": 235,
+    "choose": 107,
+    "no_clear_answer": 33
+   },
+   "test": {
+    "no_clear_answer": 88,
+    "attack": 1580,
+    "pass": 412,
+    "choose": 180
+   }
+  }
+ },
+ "positions": [
+  {
+   "id": "1038-75",
+   "seed": 1038,
+   "k": 75,
+   "seat": 0,
+   "turn": 16,
+   "kind": "pass",
+   "n_moves": 5,
+   "good": [
+    3,
+    4
+   ],
+   "moves": [
+    "Attack the opponent's Skull Red Bird (ATK 1550, attack position) with your Feral Imp (ATK 1300, attack position)",
+    "Attack the opponent's Skull Red Bird (ATK 1550, attack position) with your Witty Phantom (ATK 1400, attack position)",
+    "Attack the opponent's Skull Red Bird (ATK 1550, attack position) with your Silver Fang (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "8294e6fa6593",
+   "split": "dev"
+  },
+  {
+   "id": "1040-44",
+   "seed": 1040,
+   "k": 44,
+   "seat": 0,
+   "turn": 9,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "d231e537f552",
+   "split": "dev"
+  },
+  {
+   "id": "1048-34",
+   "seed": 1048,
+   "k": 34,
+   "seat": 1,
+   "turn": 8,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Skull Red Bird (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "a5bbd4d5ad58",
+   "split": "dev"
+  },
+  {
+   "id": "1057-171",
+   "seed": 1057,
+   "k": 171,
+   "seat": 0,
+   "turn": 31,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Rude Kaiser (ATK 1800, attack position) with your Ancient Elf (ATK 1450, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "45c6bb27a8da",
+   "split": "dev"
+  },
+  {
+   "id": "1059-19",
+   "seed": 1059,
+   "k": 19,
+   "seat": 0,
+   "turn": 4,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Destroyer Golem (ATK 1500, attack position) with your Claw Reacher (ATK 1000, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Claw Reacher (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "0bbcf7a47f0a",
+   "split": "dev"
+  },
+  {
+   "id": "1076-18",
+   "seed": 1076,
+   "k": 18,
+   "seat": 1,
+   "turn": 4,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Master & Expert (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "639a7907f82a",
+   "split": "dev"
+  },
+  {
+   "id": "1077-39",
+   "seed": 1077,
+   "k": 39,
+   "seat": 0,
+   "turn": 7,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Ryu-Kishin Powered (ATK 1600, attack position) with your Feral Imp (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "f96180ac177f",
+   "split": "dev"
+  },
+  {
+   "id": "1080-67",
+   "seed": 1080,
+   "k": 67,
+   "seat": 1,
+   "turn": 14,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Dark Magician (ATK 2500, attack position) with your Koumori Dragon (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "e3240579df53",
+   "split": "dev"
+  },
+  {
+   "id": "1085-64",
+   "seed": 1085,
+   "k": 64,
+   "seat": 0,
+   "turn": 13,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Gyakutenno Megami (ATK 1800, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "e7844d811a85",
+   "split": "dev"
+  },
+  {
+   "id": "1100-86",
+   "seed": 1100,
+   "k": 86,
+   "seat": 0,
+   "turn": 17,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Mysterious Puppeteer (DEF 1500, defense position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "03c909f7d3a2",
+   "split": "dev"
+  },
+  {
+   "id": "1101-55",
+   "seed": 1101,
+   "k": 55,
+   "seat": 0,
+   "turn": 9,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Destroyer Golem (ATK 1500, attack position) with your Claw Reacher (ATK 1000, attack position)",
+    "Attack the opponent's Rogue Doll (ATK 1600, attack position) with your Claw Reacher (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "89069957a0d5",
+   "split": "dev"
+  },
+  {
+   "id": "1108-17",
+   "seed": 1108,
+   "k": 17,
+   "seat": 0,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Ogre of the Black Shadow (DEF 1400, defense position) with your Claw Reacher (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "2dcf64e764aa",
+   "split": "dev"
+  },
+  {
+   "id": "1119-38",
+   "seed": 1119,
+   "k": 38,
+   "seat": 0,
+   "turn": 8,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Blue-Eyes White Dragon (ATK 3000, attack position) with your Mystical Elf (ATK 800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "241c03ebff45",
+   "split": "dev"
+  },
+  {
+   "id": "1121-12",
+   "seed": 1121,
+   "k": 12,
+   "seat": 0,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "4cd94d9d41d6",
+   "split": "dev"
+  },
+  {
+   "id": "1129-24",
+   "seed": 1129,
+   "k": 24,
+   "seat": 0,
+   "turn": 5,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Magical Ghost (ATK 1300, attack position)",
+    "Attack the opponent's Kojikocy (ATK 1500, attack position) with your Magical Ghost (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "86ed97a8ab45",
+   "split": "dev"
+  },
+  {
+   "id": "1142-15",
+   "seed": 1142,
+   "k": 15,
+   "seat": 1,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's X-Saber Anu Piranha (ATK 1800, attack position) with your Kaibaman (ATK 200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "60e426fd55ed",
+   "split": "dev"
+  },
+  {
+   "id": "1147-65",
+   "seed": 1147,
+   "k": 65,
+   "seat": 0,
+   "turn": 14,
+   "kind": "pass",
+   "n_moves": 6,
+   "good": [
+    4,
+    5
+   ],
+   "moves": [
+    "Attack the opponent's Blue-Eyes White Dragon (ATK 3000, attack position) with your Trap Master (ATK 500, attack position)",
+    "Attack the opponent's Ryu-Kishin Powered (ATK 1600, attack position) with your Trap Master (ATK 500, attack position)",
+    "Attack the opponent's Blue-Eyes White Dragon (ATK 3000, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent's Ryu-Kishin Powered (ATK 1600, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "c01f6bfd9f32",
+   "split": "dev"
+  },
+  {
+   "id": "1150-61",
+   "seed": 1150,
+   "k": 61,
+   "seat": 0,
+   "turn": 12,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Terra the Terrible (DEF 1300, defense position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "4356d5a805f8",
+   "split": "dev"
+  },
+  {
+   "id": "1169-35",
+   "seed": 1169,
+   "k": 35,
+   "seat": 0,
+   "turn": 7,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Gyakutenno Megami (ATK 1800, attack position) with your Claw Reacher (ATK 1000, attack position)",
+    "Attack the opponent's Uraby (ATK 1500, attack position) with your Claw Reacher (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "6ef873e3bb75",
+   "split": "dev"
+  },
+  {
+   "id": "1176-15",
+   "seed": 1176,
+   "k": 15,
+   "seat": 1,
+   "turn": 4,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Ryu-Kishin (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "e4856d935b85",
+   "split": "dev"
+  },
+  {
+   "id": "1001-38",
+   "seed": 1001,
+   "k": 38,
+   "seat": 1,
+   "turn": 8,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     3000,
+     0
+    ]
+   ],
+   "fingerprint": "2bb83f5053ef",
+   "split": "dev"
+  },
+  {
+   "id": "1016-28",
+   "seed": 1016,
+   "k": 28,
+   "seat": 0,
+   "turn": 7,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Claw Reacher (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1000,
+     0
+    ]
+   ],
+   "fingerprint": "a2b2dbe17673",
+   "split": "dev"
+  },
+  {
+   "id": "1018-24",
+   "seed": 1018,
+   "k": 24,
+   "seat": 0,
+   "turn": 6,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Dragon Zombie (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1300,
+     0,
+     2300,
+     0
+    ]
+   ],
+   "fingerprint": "c6d8cf29534f",
+   "split": "dev"
+  },
+  {
+   "id": "1026-25",
+   "seed": 1026,
+   "k": 25,
+   "seat": 0,
+   "turn": 4,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Night Assailant (ATK 200, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     200,
+     0,
+     1300,
+     0
+    ]
+   ],
+   "fingerprint": "5ca1f9909310",
+   "split": "dev"
+  },
+  {
+   "id": "1033-47",
+   "seed": 1033,
+   "k": 47,
+   "seat": 1,
+   "turn": 10,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Attack the opponent directly with your Destroyer Golem (ATK 1500, attack position)",
+    "Attack the opponent directly with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "846f7320c818",
+   "split": "dev"
+  },
+  {
+   "id": "1044-39",
+   "seed": 1044,
+   "k": 39,
+   "seat": 0,
+   "turn": 7,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Witty Phantom (ATK 1400, attack position)",
+    "Attack the opponent directly with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent directly with your Great White (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "ff0ea99eeaa9",
+   "split": "dev"
+  },
+  {
+   "id": "1056-47",
+   "seed": 1056,
+   "k": 47,
+   "seat": 0,
+   "turn": 9,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Attack the opponent directly with your Baron of the Fiend Sword (ATK 1550, attack position)",
+    "Attack the opponent directly with your Witty Phantom (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "f6d205483cc7",
+   "split": "dev"
+  },
+  {
+   "id": "1062-6",
+   "seed": 1062,
+   "k": 6,
+   "seat": 0,
+   "turn": 2,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Baron of the Fiend Sword (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1300,
+     0,
+     250,
+     0
+    ]
+   ],
+   "fingerprint": "5c19a7aeba79",
+   "split": "dev"
+  },
+  {
+   "id": "1064-53",
+   "seed": 1064,
+   "k": 53,
+   "seat": 0,
+   "turn": 9,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Great White (ATK 1600, attack position)",
+    "Attack the opponent directly with your Baron of the Fiend Sword (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "f240eeb73a3c",
+   "split": "dev"
+  },
+  {
+   "id": "1069-26",
+   "seed": 1069,
+   "k": 26,
+   "seat": 1,
+   "turn": 6,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Skull Red Bird (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1550,
+     0
+    ]
+   ],
+   "fingerprint": "bbaa209076fd",
+   "split": "dev"
+  },
+  {
+   "id": "1093-14",
+   "seed": 1093,
+   "k": 14,
+   "seat": 1,
+   "turn": 4,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Skull Red Bird (ATK 1550, attack position)",
+    "Attack the opponent directly with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     3350,
+     0
+    ]
+   ],
+   "fingerprint": "8de9a06ff0dc",
+   "split": "dev"
+  },
+  {
+   "id": "1094-22",
+   "seed": 1094,
+   "k": 22,
+   "seat": 0,
+   "turn": 4,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Lord of D. (ATK 1200, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     800,
+     0
+    ]
+   ],
+   "fingerprint": "860e7dd8aa74",
+   "split": "dev"
+  },
+  {
+   "id": "1101-82",
+   "seed": 1101,
+   "k": 82,
+   "seat": 1,
+   "turn": 14,
+   "kind": "attack",
+   "n_moves": 6,
+   "good": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent directly with your Judge Man (ATK 2200, attack position)",
+    "Attack the opponent directly with your Rogue Doll (ATK 1600, attack position)",
+    "Attack the opponent directly with your Koumori Dragon (ATK 1500, attack position)",
+    "Attack the opponent directly with your Mysterious Puppeteer (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "70bfe3d8a0a0",
+   "split": "dev"
+  },
+  {
+   "id": "1106-30",
+   "seed": 1106,
+   "k": 30,
+   "seat": 0,
+   "turn": 6,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your X-Saber Anu Piranha (ATK 1800, attack position)",
+    "Attack the opponent directly with your Feral Imp (ATK 1300, attack position)",
+    "Attack the opponent directly with your Wall of Illusion (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     4100,
+     0
+    ]
+   ],
+   "fingerprint": "c6a622f43474",
+   "split": "dev"
+  },
+  {
+   "id": "1118-30",
+   "seed": 1118,
+   "k": 30,
+   "seat": 1,
+   "turn": 7,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Witty Phantom (ATK 1400, attack position) with your Kojikocy (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     100,
+     0
+    ]
+   ],
+   "fingerprint": "2a7d1adcdf0e",
+   "split": "dev"
+  },
+  {
+   "id": "1127-13",
+   "seed": 1127,
+   "k": 13,
+   "seat": 1,
+   "turn": 3,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Battle Ox (ATK 1700, attack position)",
+    "Attack the opponent directly with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent directly with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     4300,
+     0
+    ]
+   ],
+   "fingerprint": "93887b3a789a",
+   "split": "dev"
+  },
+  {
+   "id": "1155-20",
+   "seed": 1155,
+   "k": 20,
+   "seat": 1,
+   "turn": 5,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     3000,
+     0
+    ]
+   ],
+   "fingerprint": "2bb83f5053ef",
+   "split": "dev"
+  },
+  {
+   "id": "1156-75",
+   "seed": 1156,
+   "k": 75,
+   "seat": 0,
+   "turn": 15,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent directly with your Wall of Illusion (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     3000,
+     0
+    ]
+   ],
+   "fingerprint": "5c9718a0c05c",
+   "split": "dev"
+  },
+  {
+   "id": "1184-26",
+   "seed": 1184,
+   "k": 26,
+   "seat": 0,
+   "turn": 5,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Baron of the Fiend Sword (ATK 1550, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1300,
+     0,
+     3150,
+     0
+    ]
+   ],
+   "fingerprint": "30e8d134accc",
+   "split": "dev"
+  },
+  {
+   "id": "1194-17",
+   "seed": 1194,
+   "k": 17,
+   "seat": 0,
+   "turn": 4,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Celtic Guardian (ATK 1400, attack position)",
+    "Attack the opponent directly with your Great White (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     3000,
+     0
+    ]
+   ],
+   "fingerprint": "c53646b55da8",
+   "split": "dev"
+  },
+  {
+   "id": "1032-24",
+   "seed": 1032,
+   "k": 24,
+   "seat": 0,
+   "turn": 5,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Ryu-Kishin Powered (ATK 1600, attack position) with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Attack the opponent's Ryu-Kishin Powered (ATK 1600, attack position) with your X-Saber Anu Piranha (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1600,
+     0,
+     1500,
+     0
+    ]
+   ],
+   "fingerprint": "f0dc9ac93701",
+   "split": "dev"
+  },
+  {
+   "id": "1035-41",
+   "seed": 1035,
+   "k": 41,
+   "seat": 0,
+   "turn": 8,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Terra the Terrible (DEF 1300, defense position) with your Feral Imp (ATK 1300, attack position)",
+    "Attack the opponent's Kaibaman (DEF 700, defense position) with your Feral Imp (ATK 1300, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Feral Imp (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     200,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     1300,
+     1300,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "640940a8f789",
+   "split": "dev"
+  },
+  {
+   "id": "1050-63",
+   "seed": 1050,
+   "k": 63,
+   "seat": 1,
+   "turn": 11,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Baron of the Fiend Sword (ATK 1550, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Attack the opponent's Baron of the Fiend Sword (ATK 1550, attack position) with your Skull Red Bird (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1550,
+     0,
+     1600,
+     0
+    ]
+   ],
+   "fingerprint": "50163311303f",
+   "split": "dev"
+  },
+  {
+   "id": "1053-33",
+   "seed": 1053,
+   "k": 33,
+   "seat": 1,
+   "turn": 6,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Witty Phantom (DEF 1300, defense position) with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Attack the opponent's Witty Phantom (DEF 1300, defense position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     1800,
+     0
+    ]
+   ],
+   "fingerprint": "d2edc96e3cc4",
+   "split": "dev"
+  },
+  {
+   "id": "1061-26",
+   "seed": 1061,
+   "k": 26,
+   "seat": 1,
+   "turn": 6,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Skull Red Bird (ATK 1550, attack position)",
+    "Attack the opponent's Great White (ATK 1600, attack position) with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1600,
+     0,
+     1750,
+     0
+    ]
+   ],
+   "fingerprint": "ba381c13f7ee",
+   "split": "dev"
+  },
+  {
+   "id": "1084-16",
+   "seed": 1084,
+   "k": 16,
+   "seat": 0,
+   "turn": 3,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Koumori Dragon (ATK 1500, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent's Koumori Dragon (ATK 1500, attack position) with your X-Saber Anu Piranha (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1500,
+     0,
+     1700,
+     0
+    ]
+   ],
+   "fingerprint": "938c0c8b9833",
+   "split": "dev"
+  },
+  {
+   "id": "1089-93",
+   "seed": 1089,
+   "k": 93,
+   "seat": 1,
+   "turn": 18,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Battle Ox (ATK 1700, attack position)",
+    "Attack the opponent's Dark Magician (DEF 2100, defense position) with your Battle Ox (ATK 1700, attack position)",
+    "Attack the opponent's Trap Master (DEF 1100, defense position) with your Battle Ox (ATK 1700, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     300,
+     0
+    ]
+   ],
+   "fingerprint": "ff35e6364ccb",
+   "split": "dev"
+  },
+  {
+   "id": "1092-80",
+   "seed": 1092,
+   "k": 80,
+   "seat": 1,
+   "turn": 14,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Dark Magician (ATK 2500, attack position) with your Rogue Doll (ATK 1600, attack position)",
+    "Attack the opponent's X-Saber Anu Piranha (ATK 1800, attack position) with your Rogue Doll (ATK 1600, attack position)",
+    "Attack the opponent's Silver Fang (ATK 1200, attack position) with your Rogue Doll (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     400,
+     0
+    ]
+   ],
+   "fingerprint": "eec69beded65",
+   "split": "dev"
+  },
+  {
+   "id": "1100-68",
+   "seed": 1100,
+   "k": 68,
+   "seat": 1,
+   "turn": 14,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (DEF 1200, defense position) with your Battle Ox (ATK 1700, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (DEF 1200, defense position) with your Uraby (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     1700,
+     0
+    ]
+   ],
+   "fingerprint": "b0e00555f66e",
+   "split": "dev"
+  },
+  {
+   "id": "1118-43",
+   "seed": 1118,
+   "k": 43,
+   "seat": 0,
+   "turn": 10,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's The Wicked Worm Beast (ATK 1400, attack position) with your X-Saber Anu Piranha (ATK 1800, attack position)",
+    "Attack the opponent's The Wicked Worm Beast (ATK 1400, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     1800,
+     0
+    ]
+   ],
+   "fingerprint": "5b325771b86a",
+   "split": "dev"
+  },
+  {
+   "id": "1128-46",
+   "seed": 1128,
+   "k": 46,
+   "seat": 0,
+   "turn": 9,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Ryu-Kishin Powered (ATK 1600, attack position) with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent's Master & Expert (DEF 1000, defense position) with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent's Ryu-Kishin (DEF 500, defense position) with your Dark Magician (ATK 2500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1600,
+     0,
+     900,
+     0
+    ]
+   ],
+   "fingerprint": "e637b068d648",
+   "split": "dev"
+  },
+  {
+   "id": "1130-104",
+   "seed": 1130,
+   "k": 104,
+   "seat": 0,
+   "turn": 18,
+   "kind": "choose",
+   "n_moves": 6,
+   "good": [
+    0,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Kaibaman (ATK 200, attack position) with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Attack the opponent's Dark Titan of Terror (DEF 1100, defense position) with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Attack the opponent's Kaibaman (ATK 200, attack position) with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Attack the opponent's Dark Titan of Terror (DEF 1100, defense position) with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1500,
+     0,
+     1400,
+     0
+    ]
+   ],
+   "fingerprint": "68722a02a5f7",
+   "split": "dev"
+  },
+  {
+   "id": "1132-26",
+   "seed": 1132,
+   "k": 26,
+   "seat": 1,
+   "turn": 6,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Attack the opponent's Wall of Illusion (ATK 1000, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1000,
+     0,
+     600,
+     0
+    ]
+   ],
+   "fingerprint": "c19293d68ca4",
+   "split": "dev"
+  },
+  {
+   "id": "1139-40",
+   "seed": 1139,
+   "k": 40,
+   "seat": 1,
+   "turn": 9,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's X-Saber Anu Piranha (ATK 1800, attack position) with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Attack the opponent's X-Saber Anu Piranha (ATK 1800, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "b0cf875be6e9",
+   "split": "dev"
+  },
+  {
+   "id": "1151-45",
+   "seed": 1151,
+   "k": 45,
+   "seat": 0,
+   "turn": 10,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Blue-Eyes White Dragon (ATK 3000, attack position) with your Baron of the Fiend Sword (ATK 1550, attack position)",
+    "Attack the opponent's The Wicked Worm Beast (ATK 1400, attack position) with your Baron of the Fiend Sword (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     150,
+     0
+    ]
+   ],
+   "fingerprint": "b9bf762ebb6c",
+   "split": "dev"
+  },
+  {
+   "id": "1154-41",
+   "seed": 1154,
+   "k": 41,
+   "seat": 0,
+   "turn": 8,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Mystic Clown (ATK 1500, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent's Mystic Clown (ATK 1500, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1500,
+     0,
+     2000,
+     0
+    ]
+   ],
+   "fingerprint": "dbed6bff2dc6",
+   "split": "dev"
+  },
+  {
+   "id": "1166-38",
+   "seed": 1166,
+   "k": 38,
+   "seat": 1,
+   "turn": 7,
+   "kind": "choose",
+   "n_moves": 8,
+   "good": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "moves": [
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Terra the Terrible (ATK 1200, attack position)",
+    "Attack the opponent's Feral Imp (ATK 1300, attack position) with your Terra the Terrible (ATK 1200, attack position)",
+    "Attack the opponent's Claw Reacher (ATK 1000, attack position) with your Terra the Terrible (ATK 1200, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Kojikocy (ATK 1500, attack position)",
+    "Attack the opponent's Feral Imp (ATK 1300, attack position) with your Kojikocy (ATK 1500, attack position)",
+    "Attack the opponent's Claw Reacher (ATK 1000, attack position) with your Kojikocy (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1000,
+     0,
+     500,
+     0
+    ],
+    [
+     0,
+     2300,
+     0,
+     400,
+     0
+    ],
+    [
+     0,
+     2400,
+     0,
+     300,
+     0
+    ]
+   ],
+   "fingerprint": "df5ccae5d5a1",
+   "split": "dev"
+  },
+  {
+   "id": "1179-41",
+   "seed": 1179,
+   "k": 41,
+   "seat": 0,
+   "turn": 8,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Judge Man (ATK 2200, attack position) with your Celtic Guardian (ATK 1400, attack position)",
+    "Attack the opponent's Koumori Dragon (ATK 1500, attack position) with your Celtic Guardian (ATK 1400, attack position)",
+    "Attack the opponent's Lord of D. (ATK 1200, attack position) with your Celtic Guardian (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     200,
+     0
+    ]
+   ],
+   "fingerprint": "4df69f8bd714",
+   "split": "dev"
+  },
+  {
+   "id": "1183-161",
+   "seed": 1183,
+   "k": 161,
+   "seat": 1,
+   "turn": 27,
+   "kind": "choose",
+   "n_moves": 7,
+   "good": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (DEF 1500, defense position) with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Attack the opponent's Claw Reacher (ATK 1000, attack position) with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Attack the opponent's Man-Eater Bug (ATK 450, attack position) with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Attack the opponent's Claw Reacher (ATK 1000, attack position) with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Attack the opponent's Silver Fang (DEF 800, defense position) with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     450,
+     0,
+     2550,
+     0
+    ],
+    [
+     0,
+     1000,
+     0,
+     2000,
+     0
+    ],
+    [
+     0,
+     2000,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "ee9fa9c22130",
+   "split": "dev"
+  },
+  {
+   "id": "1195-20",
+   "seed": 1195,
+   "k": 20,
+   "seat": 0,
+   "turn": 4,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Rude Kaiser (ATK 1800, attack position) with your Great White (ATK 1600, attack position)",
+    "Attack the opponent's Destroyer Golem (ATK 1500, attack position) with your Great White (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1500,
+     0,
+     100,
+     0
+    ]
+   ],
+   "fingerprint": "e312a9f72f5b",
+   "split": "dev"
+  },
+  {
+   "id": "2004-14",
+   "seed": 2004,
+   "k": 14,
+   "seat": 1,
+   "turn": 4,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Night Assailant (ATK 200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "ac6442f5249a",
+   "split": "test"
+  },
+  {
+   "id": "2006-46",
+   "seed": 2006,
+   "k": 46,
+   "seat": 1,
+   "turn": 9,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's X-Saber Anu Piranha (ATK 1800, attack position) with your Ryu-Kishin (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "874b03ac3aac",
+   "split": "test"
+  },
+  {
+   "id": "2035-43",
+   "seed": 2035,
+   "k": 43,
+   "seat": 1,
+   "turn": 9,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Wall of Illusion (DEF 1850, defense position) with your Ogre of the Black Shadow (ATK 1200, attack position)",
+    "Attack the opponent's Wall of Illusion (DEF 1850, defense position) with your Dark Titan of Terror (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "c5b2ac99c72e",
+   "split": "test"
+  },
+  {
+   "id": "2048-21",
+   "seed": 2048,
+   "k": 21,
+   "seat": 0,
+   "turn": 5,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Rogue Doll (ATK 1600, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "e59dc444d018",
+   "split": "test"
+  },
+  {
+   "id": "2060-30",
+   "seed": 2060,
+   "k": 30,
+   "seat": 0,
+   "turn": 5,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Ryu-Kishin Powered (ATK 1600, attack position) with your Claw Reacher (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "69e7cd1effa2",
+   "split": "test"
+  },
+  {
+   "id": "2069-23",
+   "seed": 2069,
+   "k": 23,
+   "seat": 0,
+   "turn": 5,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Rogue Doll (ATK 1600, attack position) with your Witty Phantom (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "7b722ef42600",
+   "split": "test"
+  },
+  {
+   "id": "2072-204",
+   "seed": 2072,
+   "k": 204,
+   "seat": 1,
+   "turn": 36,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Koumori Dragon (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "40fd4dab7793",
+   "split": "test"
+  },
+  {
+   "id": "2082-13",
+   "seed": 2082,
+   "k": 13,
+   "seat": 1,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Celtic Guardian (ATK 1400, attack position) with your Kaibaman (ATK 200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "8b50868b9d09",
+   "split": "test"
+  },
+  {
+   "id": "2090-13",
+   "seed": 2090,
+   "k": 13,
+   "seat": 1,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Dark Titan of Terror (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "3df946836928",
+   "split": "test"
+  },
+  {
+   "id": "2100-49",
+   "seed": 2100,
+   "k": 49,
+   "seat": 1,
+   "turn": 10,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Dark Magician (ATK 2500, attack position) with your Lord of D. (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "b5e4427a77f7",
+   "split": "test"
+  },
+  {
+   "id": "2113-13",
+   "seed": 2113,
+   "k": 13,
+   "seat": 0,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Mystical Elf (ATK 800, attack position)",
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Dragon Zombie (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "933d60089d1e",
+   "split": "test"
+  },
+  {
+   "id": "2116-9",
+   "seed": 2116,
+   "k": 9,
+   "seat": 0,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position) with your Dragon Zombie (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "56388336b1e9",
+   "split": "test"
+  },
+  {
+   "id": "2127-37",
+   "seed": 2127,
+   "k": 37,
+   "seat": 0,
+   "turn": 8,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Judge Man (ATK 2200, attack position) with your Claw Reacher (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "6500e9689087",
+   "split": "test"
+  },
+  {
+   "id": "2128-38",
+   "seed": 2128,
+   "k": 38,
+   "seat": 1,
+   "turn": 8,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Dark Magician (ATK 2500, attack position) with your Rogue Doll (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "0b2db56efd53",
+   "split": "test"
+  },
+  {
+   "id": "2136-104",
+   "seed": 2136,
+   "k": 104,
+   "seat": 0,
+   "turn": 21,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Rude Kaiser (ATK 1800, attack position) with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Attack the opponent's Judge Man (ATK 2200, attack position) with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "a3725029c691",
+   "split": "test"
+  },
+  {
+   "id": "2165-79",
+   "seed": 2165,
+   "k": 79,
+   "seat": 0,
+   "turn": 15,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Master & Expert (DEF 1000, defense position) with your Mystical Elf (ATK 800, attack position)",
+    "Attack the opponent's Destroyer Golem (ATK 1500, attack position) with your Mystical Elf (ATK 800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "44145aecbf1f",
+   "split": "test"
+  },
+  {
+   "id": "2177-15",
+   "seed": 2177,
+   "k": 15,
+   "seat": 0,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position) with your Mystical Elf (ATK 800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "3daaf7542fcb",
+   "split": "test"
+  },
+  {
+   "id": "2180-21",
+   "seed": 2180,
+   "k": 21,
+   "seat": 0,
+   "turn": 5,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Mysterious Puppeteer (DEF 1500, defense position) with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "9e6c853e1fb7",
+   "split": "test"
+  },
+  {
+   "id": "2190-39",
+   "seed": 2190,
+   "k": 39,
+   "seat": 0,
+   "turn": 8,
+   "kind": "pass",
+   "n_moves": 5,
+   "good": [
+    3,
+    4
+   ],
+   "moves": [
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Witty Phantom (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "54793c6403f8",
+   "split": "test"
+  },
+  {
+   "id": "2192-8",
+   "seed": 2192,
+   "k": 8,
+   "seat": 1,
+   "turn": 2,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Ancient Elf (ATK 1450, attack position) with your D. Human (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "fbfa6657b67d",
+   "split": "test"
+  },
+  {
+   "id": "2202-53",
+   "seed": 2202,
+   "k": 53,
+   "seat": 1,
+   "turn": 11,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Gaia The Fierce Knight (ATK 2300, attack position) with your D. Human (ATK 1300, attack position)",
+    "Attack the opponent's Baron of the Fiend Sword (ATK 1550, attack position) with your D. Human (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "b753ea6d5141",
+   "split": "test"
+  },
+  {
+   "id": "2204-39",
+   "seed": 2204,
+   "k": 39,
+   "seat": 1,
+   "turn": 8,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Dark Magician (ATK 2500, attack position) with your Terra the Terrible (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "f526032388fd",
+   "split": "test"
+  },
+  {
+   "id": "2220-19",
+   "seed": 2220,
+   "k": 19,
+   "seat": 1,
+   "turn": 4,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's X-Saber Anu Piranha (ATK 1800, attack position) with your Ryu-Kishin (ATK 1000, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Ryu-Kishin (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "d02ff76d6019",
+   "split": "test"
+  },
+  {
+   "id": "2221-25",
+   "seed": 2221,
+   "k": 25,
+   "seat": 0,
+   "turn": 5,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Judge Man (ATK 2200, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "82b82e63a51a",
+   "split": "test"
+  },
+  {
+   "id": "2229-31",
+   "seed": 2229,
+   "k": 31,
+   "seat": 0,
+   "turn": 7,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Judge Man (ATK 2200, attack position) with your Man-Eater Bug (ATK 450, attack position)",
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Man-Eater Bug (ATK 450, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "7b782da6afbe",
+   "split": "test"
+  },
+  {
+   "id": "2250-22",
+   "seed": 2250,
+   "k": 22,
+   "seat": 1,
+   "turn": 5,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Master & Expert (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "b1d4bb01d44b",
+   "split": "test"
+  },
+  {
+   "id": "2258-14",
+   "seed": 2258,
+   "k": 14,
+   "seat": 1,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Baron of the Fiend Sword (ATK 1550, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "70773d5eadc9",
+   "split": "test"
+  },
+  {
+   "id": "2265-70",
+   "seed": 2265,
+   "k": 70,
+   "seat": 0,
+   "turn": 13,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Blue-Eyes White Dragon (ATK 3000, attack position) with your Trap Master (ATK 500, attack position)",
+    "Attack the opponent's Ryu-Kishin (ATK 1000, attack position) with your Trap Master (ATK 500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "4081f94c1e45",
+   "split": "test"
+  },
+  {
+   "id": "2269-14",
+   "seed": 2269,
+   "k": 14,
+   "seat": 0,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Uraby (ATK 1500, attack position) with your Trap Master (ATK 500, attack position)",
+    "Attack the opponent's Claw Reacher (ATK 1000, attack position) with your Trap Master (ATK 500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "7bf4bcab3aa0",
+   "split": "test"
+  },
+  {
+   "id": "2273-34",
+   "seed": 2273,
+   "k": 34,
+   "seat": 0,
+   "turn": 7,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Judge Man (ATK 2200, attack position) with your Trap Master (ATK 500, attack position)",
+    "Attack the opponent's Skull Red Bird (ATK 1550, attack position) with your Trap Master (ATK 500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "e1aaf5f5eb0c",
+   "split": "test"
+  },
+  {
+   "id": "2286-21",
+   "seed": 2286,
+   "k": 21,
+   "seat": 0,
+   "turn": 4,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Mysterious Puppeteer (DEF 1500, defense position) with your Silver Fang (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "8fe4e83d3463",
+   "split": "test"
+  },
+  {
+   "id": "2297-13",
+   "seed": 2297,
+   "k": 13,
+   "seat": 0,
+   "turn": 3,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Celtic Guardian (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "4fbbbbae9b86",
+   "split": "test"
+  },
+  {
+   "id": "2298-32",
+   "seed": 2298,
+   "k": 32,
+   "seat": 1,
+   "turn": 7,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Witty Phantom (ATK 1400, attack position) with your Mysterious Puppeteer (ATK 1000, attack position)",
+    "Attack the opponent's Mystic Clown (ATK 1500, attack position) with your Mysterious Puppeteer (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "38f8087bdc66",
+   "split": "test"
+  },
+  {
+   "id": "2316-29",
+   "seed": 2316,
+   "k": 29,
+   "seat": 1,
+   "turn": 6,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Ryu-Kishin (ATK 1000, attack position)",
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Ryu-Kishin (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "ca012b759a4b",
+   "split": "test"
+  },
+  {
+   "id": "2327-59",
+   "seed": 2327,
+   "k": 59,
+   "seat": 0,
+   "turn": 12,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Blue-Eyes White Dragon (ATK 3000, attack position) with your Trap Master (ATK 500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "52a5e3aa6341",
+   "split": "test"
+  },
+  {
+   "id": "2348-14",
+   "seed": 2348,
+   "k": 14,
+   "seat": 1,
+   "turn": 4,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Kaibaman (ATK 200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "95a83bee006a",
+   "split": "test"
+  },
+  {
+   "id": "2365-18",
+   "seed": 2365,
+   "k": 18,
+   "seat": 0,
+   "turn": 5,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Judge Man (ATK 2200, attack position) with your Great White (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "e60551e3c71f",
+   "split": "test"
+  },
+  {
+   "id": "2371-30",
+   "seed": 2371,
+   "k": 30,
+   "seat": 1,
+   "turn": 7,
+   "kind": "pass",
+   "n_moves": 4,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Giant Soldier of Stone (DEF 2000, defense position) with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Attack the opponent's Giant Soldier of Stone (DEF 2000, defense position) with your D. Human (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "cffbb00f0993",
+   "split": "test"
+  },
+  {
+   "id": "2387-7",
+   "seed": 2387,
+   "k": 7,
+   "seat": 0,
+   "turn": 2,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Mystical Elf (ATK 800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "d8415cfb6c52",
+   "split": "test"
+  },
+  {
+   "id": "2399-27",
+   "seed": 2399,
+   "k": 27,
+   "seat": 0,
+   "turn": 6,
+   "kind": "pass",
+   "n_moves": 3,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Gyakutenno Megami (ATK 1800, attack position) with your Trap Master (ATK 500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "3db45113349f",
+   "split": "test"
+  },
+  {
+   "id": "2008-57",
+   "seed": 2008,
+   "k": 57,
+   "seat": 0,
+   "turn": 11,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent directly with your Silver Fang (ATK 1200, attack position)",
+    "Attack the opponent directly with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "0b527b0f6693",
+   "split": "test"
+  },
+  {
+   "id": "2013-19",
+   "seed": 2013,
+   "k": 19,
+   "seat": 1,
+   "turn": 4,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1500,
+     0
+    ]
+   ],
+   "fingerprint": "6c5aa96b8c18",
+   "split": "test"
+  },
+  {
+   "id": "2029-31",
+   "seed": 2029,
+   "k": 31,
+   "seat": 1,
+   "turn": 6,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Rogue Doll (ATK 1600, attack position)",
+    "Attack the opponent directly with your Koumori Dragon (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     3100,
+     0
+    ]
+   ],
+   "fingerprint": "b777c062d4ec",
+   "split": "test"
+  },
+  {
+   "id": "2036-26",
+   "seed": 2036,
+   "k": 26,
+   "seat": 0,
+   "turn": 5,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Feral Imp (ATK 1300, attack position)",
+    "Attack the opponent directly with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     2700,
+     0
+    ]
+   ],
+   "fingerprint": "3e1f7f2c85e3",
+   "split": "test"
+  },
+  {
+   "id": "2037-70",
+   "seed": 2037,
+   "k": 70,
+   "seat": 1,
+   "turn": 14,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your D. Human (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "3b2a1fc87486",
+   "split": "test"
+  },
+  {
+   "id": "2038-43",
+   "seed": 2038,
+   "k": 43,
+   "seat": 0,
+   "turn": 8,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's The Wicked Worm Beast (ATK 1400, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     600,
+     0
+    ]
+   ],
+   "fingerprint": "340cd5e3995a",
+   "split": "test"
+  },
+  {
+   "id": "2052-25",
+   "seed": 2052,
+   "k": 25,
+   "seat": 0,
+   "turn": 5,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Lord of D. (ATK 1200, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     200,
+     0
+    ]
+   ],
+   "fingerprint": "2440a553819c",
+   "split": "test"
+  },
+  {
+   "id": "2060-71",
+   "seed": 2060,
+   "k": 71,
+   "seat": 0,
+   "turn": 13,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent directly with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent directly with your Magical Ghost (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "af28a6200a1a",
+   "split": "test"
+  },
+  {
+   "id": "2063-48",
+   "seed": 2063,
+   "k": 48,
+   "seat": 1,
+   "turn": 9,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's X-Saber Anu Piranha (DEF 1100, defense position) with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1800,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "9f33cea8a486",
+   "split": "test"
+  },
+  {
+   "id": "2082-38",
+   "seed": 2082,
+   "k": 38,
+   "seat": 0,
+   "turn": 8,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent directly with your X-Saber Anu Piranha (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "948c0c73007d",
+   "split": "test"
+  },
+  {
+   "id": "2091-27",
+   "seed": 2091,
+   "k": 27,
+   "seat": 1,
+   "turn": 5,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Ryu-Kishin (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1000,
+     0
+    ]
+   ],
+   "fingerprint": "eabc4411980d",
+   "split": "test"
+  },
+  {
+   "id": "2093-51",
+   "seed": 2093,
+   "k": 51,
+   "seat": 1,
+   "turn": 10,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Dark Titan of Terror (ATK 1300, attack position)",
+    "Attack the opponent directly with your Battle Ox (ATK 1700, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "96640cbb2494",
+   "split": "test"
+  },
+  {
+   "id": "2096-45",
+   "seed": 2096,
+   "k": 45,
+   "seat": 0,
+   "turn": 9,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1400,
+     0
+    ]
+   ],
+   "fingerprint": "4532a9dd01df",
+   "split": "test"
+  },
+  {
+   "id": "2097-8",
+   "seed": 2097,
+   "k": 8,
+   "seat": 1,
+   "turn": 2,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Trap Master (ATK 500, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     500,
+     0,
+     1100,
+     0
+    ]
+   ],
+   "fingerprint": "29a4d4627040",
+   "split": "test"
+  },
+  {
+   "id": "2100-15",
+   "seed": 2100,
+   "k": 15,
+   "seat": 0,
+   "turn": 3,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1400,
+     0
+    ]
+   ],
+   "fingerprint": "4532a9dd01df",
+   "split": "test"
+  },
+  {
+   "id": "2122-50",
+   "seed": 2122,
+   "k": 50,
+   "seat": 0,
+   "turn": 10,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Terra the Terrible (ATK 1200, attack position) with your Gaia The Fierce Knight (ATK 2300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     1100,
+     0
+    ]
+   ],
+   "fingerprint": "191e4dd9762c",
+   "split": "test"
+  },
+  {
+   "id": "2124-83",
+   "seed": 2124,
+   "k": 83,
+   "seat": 0,
+   "turn": 17,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent directly with your Silver Fang (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "8dcadb99522d",
+   "split": "test"
+  },
+  {
+   "id": "2126-27",
+   "seed": 2126,
+   "k": 27,
+   "seat": 0,
+   "turn": 6,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Claw Reacher (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1000,
+     0
+    ]
+   ],
+   "fingerprint": "a2b2dbe17673",
+   "split": "test"
+  },
+  {
+   "id": "2140-47",
+   "seed": 2140,
+   "k": 47,
+   "seat": 0,
+   "turn": 9,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Mystic Clown (ATK 1500, attack position)",
+    "Attack the opponent directly with your Mystical Elf (ATK 800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     2300,
+     0
+    ]
+   ],
+   "fingerprint": "b72da00ebeca",
+   "split": "test"
+  },
+  {
+   "id": "2144-43",
+   "seed": 2144,
+   "k": 43,
+   "seat": 0,
+   "turn": 9,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Silver Fang (ATK 1200, attack position)",
+    "Attack the opponent directly with your Claw Reacher (ATK 1000, attack position)",
+    "Attack the opponent directly with your Wall of Illusion (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     3200,
+     0
+    ]
+   ],
+   "fingerprint": "973eac329f10",
+   "split": "test"
+  },
+  {
+   "id": "2173-8",
+   "seed": 2173,
+   "k": 8,
+   "seat": 1,
+   "turn": 2,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Witty Phantom (ATK 1400, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     100,
+     0
+    ]
+   ],
+   "fingerprint": "56010bef45c3",
+   "split": "test"
+  },
+  {
+   "id": "2176-22",
+   "seed": 2176,
+   "k": 22,
+   "seat": 0,
+   "turn": 5,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Baron of the Fiend Sword (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1550,
+     0
+    ]
+   ],
+   "fingerprint": "e7d265e24a72",
+   "split": "test"
+  },
+  {
+   "id": "2177-19",
+   "seed": 2177,
+   "k": 19,
+   "seat": 1,
+   "turn": 4,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Mystical Elf (ATK 800, attack position) with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Attack the opponent's Mystical Elf (ATK 800, attack position) with your Rogue Doll (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     800,
+     0,
+     2600,
+     0
+    ]
+   ],
+   "fingerprint": "4cc454c4e360",
+   "split": "test"
+  },
+  {
+   "id": "2191-43",
+   "seed": 2191,
+   "k": 43,
+   "seat": 1,
+   "turn": 9,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Trap Master (ATK 500, attack position) with your Ryu-Kishin (ATK 1000, attack position)",
+    "Attack the opponent's Trap Master (ATK 500, attack position) with your The Wicked Worm Beast (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     500,
+     0,
+     1900,
+     0
+    ]
+   ],
+   "fingerprint": "a32e5a730e58",
+   "split": "test"
+  },
+  {
+   "id": "2195-31",
+   "seed": 2195,
+   "k": 31,
+   "seat": 1,
+   "turn": 7,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your The Wicked Worm Beast (ATK 1400, attack position)",
+    "Attack the opponent directly with your Destroyer Golem (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     2900,
+     0
+    ]
+   ],
+   "fingerprint": "ce11a2fcae32",
+   "split": "test"
+  },
+  {
+   "id": "2208-12",
+   "seed": 2208,
+   "k": 12,
+   "seat": 0,
+   "turn": 3,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Celtic Guardian (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1400,
+     0
+    ]
+   ],
+   "fingerprint": "97732314957a",
+   "split": "test"
+  },
+  {
+   "id": "2226-18",
+   "seed": 2226,
+   "k": 18,
+   "seat": 0,
+   "turn": 4,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Curse of Dragon (ATK 2000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     2000,
+     0
+    ]
+   ],
+   "fingerprint": "b697b4b8ebce",
+   "split": "test"
+  },
+  {
+   "id": "2278-42",
+   "seed": 2278,
+   "k": 42,
+   "seat": 1,
+   "turn": 9,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Mystic Clown (ATK 1500, attack position) with your Uraby (ATK 1500, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Uraby (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     100,
+     0
+    ],
+    [
+     0,
+     1500,
+     1500,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "85c2fa7baab4",
+   "split": "test"
+  },
+  {
+   "id": "2279-27",
+   "seed": 2279,
+   "k": 27,
+   "seat": 1,
+   "turn": 5,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Uraby (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1500,
+     0
+    ]
+   ],
+   "fingerprint": "2d961e9d94be",
+   "split": "test"
+  },
+  {
+   "id": "2280-46",
+   "seed": 2280,
+   "k": 46,
+   "seat": 0,
+   "turn": 9,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Attack the opponent directly with your Ancient Elf (ATK 1450, attack position)",
+    "Attack the opponent directly with your Mystical Elf (ATK 800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     3850,
+     0
+    ]
+   ],
+   "fingerprint": "504ccd3534e7",
+   "split": "test"
+  },
+  {
+   "id": "2284-18",
+   "seed": 2284,
+   "k": 18,
+   "seat": 0,
+   "turn": 3,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your X-Saber Anu Piranha (ATK 1800, attack position)",
+    "Attack the opponent directly with your Mystical Elf (ATK 800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     2600,
+     0
+    ]
+   ],
+   "fingerprint": "9fd4162eafe9",
+   "split": "test"
+  },
+  {
+   "id": "2285-59",
+   "seed": 2285,
+   "k": 59,
+   "seat": 1,
+   "turn": 12,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Rude Kaiser (ATK 1800, attack position)",
+    "Attack the opponent directly with your Kojikocy (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "43bfa5121530",
+   "split": "test"
+  },
+  {
+   "id": "2340-40",
+   "seed": 2340,
+   "k": 40,
+   "seat": 1,
+   "turn": 8,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Celtic Guardian (ATK 1400, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Attack the opponent's Ancient Elf (ATK 1450, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Attack the opponent's Giant Soldier of Stone (ATK 1300, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1300,
+     0,
+     200,
+     0
+    ],
+    [
+     0,
+     1400,
+     0,
+     100,
+     0
+    ],
+    [
+     0,
+     1450,
+     0,
+     50,
+     0
+    ]
+   ],
+   "fingerprint": "2414b4ce3480",
+   "split": "test"
+  },
+  {
+   "id": "2342-15",
+   "seed": 2342,
+   "k": 15,
+   "seat": 0,
+   "turn": 4,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Destroyer Golem (ATK 1500, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1500,
+     0,
+     500,
+     0
+    ]
+   ],
+   "fingerprint": "8b9ad68f19b4",
+   "split": "test"
+  },
+  {
+   "id": "2350-47",
+   "seed": 2350,
+   "k": 47,
+   "seat": 0,
+   "turn": 8,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent directly with your Magical Ghost (ATK 1300, attack position)",
+    "Attack the opponent directly with your Witty Phantom (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "580eebb5071f",
+   "split": "test"
+  },
+  {
+   "id": "2360-28",
+   "seed": 2360,
+   "k": 28,
+   "seat": 1,
+   "turn": 6,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Doma The Angel of Silence (ATK 1600, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Attack the opponent's Feral Imp (ATK 1300, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1300,
+     0,
+     300,
+     0
+    ],
+    [
+     0,
+     1600,
+     1600,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "b691f9faffd4",
+   "split": "test"
+  },
+  {
+   "id": "2361-33",
+   "seed": 2361,
+   "k": 33,
+   "seat": 1,
+   "turn": 6,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Destroyer Golem (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1500,
+     0
+    ]
+   ],
+   "fingerprint": "7dc624bd6187",
+   "split": "test"
+  },
+  {
+   "id": "2362-26",
+   "seed": 2362,
+   "k": 26,
+   "seat": 0,
+   "turn": 6,
+   "kind": "attack",
+   "n_moves": 5,
+   "good": [
+    0,
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent directly with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent directly with your Mystic Clown (ATK 1500, attack position)",
+    "Attack the opponent directly with your Baron of the Fiend Sword (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     4450,
+     0
+    ]
+   ],
+   "fingerprint": "879532cd7bf6",
+   "split": "test"
+  },
+  {
+   "id": "2371-21",
+   "seed": 2371,
+   "k": 21,
+   "seat": 1,
+   "turn": 5,
+   "kind": "attack",
+   "n_moves": 4,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent directly with your Gyakutenno Megami (ATK 1800, attack position)",
+    "Attack the opponent directly with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     3600,
+     0
+    ]
+   ],
+   "fingerprint": "fc7dceef10c7",
+   "split": "test"
+  },
+  {
+   "id": "2373-11",
+   "seed": 2373,
+   "k": 11,
+   "seat": 1,
+   "turn": 2,
+   "kind": "attack",
+   "n_moves": 3,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent directly with your Rogue Doll (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     0,
+     0,
+     1600,
+     0
+    ]
+   ],
+   "fingerprint": "0d05ec61498f",
+   "split": "test"
+  },
+  {
+   "id": "2034-93",
+   "seed": 2034,
+   "k": 93,
+   "seat": 0,
+   "turn": 18,
+   "kind": "choose",
+   "n_moves": 6,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Ancient Elf (ATK 1450, attack position) with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent's Kaibaman (ATK 200, attack position) with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent's Ancient Elf (ATK 1450, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent's Kaibaman (ATK 200, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     200,
+     0,
+     2300,
+     0
+    ],
+    [
+     0,
+     1650,
+     0,
+     2300,
+     550
+    ]
+   ],
+   "fingerprint": "b784b90c9efa",
+   "split": "test"
+  },
+  {
+   "id": "2042-52",
+   "seed": 2042,
+   "k": 52,
+   "seat": 0,
+   "turn": 10,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Terra the Terrible (ATK 1200, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent's Terra the Terrible (ATK 1200, attack position) with your Witty Phantom (ATK 1400, attack position)",
+    "Attack the opponent's Terra the Terrible (ATK 1200, attack position) with your Silver Fang (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "9d842c1b28b8",
+   "split": "test"
+  },
+  {
+   "id": "2048-333",
+   "seed": 2048,
+   "k": 333,
+   "seat": 0,
+   "turn": 63,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Blue-Eyes White Dragon (DEF 2500, defense position) with your Gaia The Fierce Knight (ATK 2300, attack position)",
+    "Attack the opponent's Night Assailant (ATK 200, attack position) with your Gaia The Fierce Knight (ATK 2300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "5e3b26e07426",
+   "split": "test"
+  },
+  {
+   "id": "2051-29",
+   "seed": 2051,
+   "k": 29,
+   "seat": 0,
+   "turn": 6,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Master & Expert (ATK 1200, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent's Master & Expert (ATK 1200, attack position) with your X-Saber Anu Piranha (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     1600,
+     0
+    ]
+   ],
+   "fingerprint": "5ee869ac84bf",
+   "split": "test"
+  },
+  {
+   "id": "2056-22",
+   "seed": 2056,
+   "k": 22,
+   "seat": 0,
+   "turn": 5,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Kojikocy (ATK 1500, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent's Kojikocy (ATK 1500, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1500,
+     0,
+     2000,
+     0
+    ]
+   ],
+   "fingerprint": "37948243d340",
+   "split": "test"
+  },
+  {
+   "id": "2067-52",
+   "seed": 2067,
+   "k": 52,
+   "seat": 0,
+   "turn": 10,
+   "kind": "choose",
+   "n_moves": 10,
+   "good": [
+    2,
+    3,
+    6
+   ],
+   "moves": [
+    "Attack the opponent's La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position) with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Attack the opponent's Rude Kaiser (ATK 1800, attack position) with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Attack the opponent's Ryu-Kishin (DEF 500, defense position) with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Attack the opponent's La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent's Rude Kaiser (ATK 1800, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent's Ryu-Kishin (DEF 500, defense position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1000,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     2300,
+     1300,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "dc245fc39ebb",
+   "split": "test"
+  },
+  {
+   "id": "2072-80",
+   "seed": 2072,
+   "k": 80,
+   "seat": 1,
+   "turn": 16,
+   "kind": "choose",
+   "n_moves": 8,
+   "good": [
+    5
+   ],
+   "moves": [
+    "Attack the opponent's Trap Master (DEF 1100, defense position) with your Night Assailant (ATK 200, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (DEF 1200, defense position) with your Night Assailant (ATK 200, attack position)",
+    "Attack the opponent's Trap Master (DEF 1100, defense position) with your Unknown Warrior of Fiend (ATK 1000, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (DEF 1200, defense position) with your Unknown Warrior of Fiend (ATK 1000, attack position)",
+    "Attack the opponent's Trap Master (DEF 1100, defense position) with your Battle Ox (ATK 1700, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (DEF 1200, defense position) with your Battle Ox (ATK 1700, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "a6fe7ddda8bb",
+   "split": "test"
+  },
+  {
+   "id": "2080-92",
+   "seed": 2080,
+   "k": 92,
+   "seat": 0,
+   "turn": 15,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Skull Red Bird (ATK 1550, attack position) with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent's Skull Red Bird (ATK 1550, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent's Skull Red Bird (ATK 1550, attack position) with your Witty Phantom (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "0044dfc40f9e",
+   "split": "test"
+  },
+  {
+   "id": "2084-32",
+   "seed": 2084,
+   "k": 32,
+   "seat": 0,
+   "turn": 7,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your X-Saber Anu Piranha (ATK 1800, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Magical Ghost (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1300,
+     0,
+     3200,
+     0
+    ]
+   ],
+   "fingerprint": "7e94395f6428",
+   "split": "test"
+  },
+  {
+   "id": "2089-65",
+   "seed": 2089,
+   "k": 65,
+   "seat": 1,
+   "turn": 12,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Rude Kaiser (ATK 1800, attack position)",
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Koumori Dragon (ATK 1500, attack position)",
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Battle Ox (ATK 1700, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "277e52794b5e",
+   "split": "test"
+  },
+  {
+   "id": "2105-41",
+   "seed": 2105,
+   "k": 41,
+   "seat": 1,
+   "turn": 8,
+   "kind": "choose",
+   "n_moves": 6,
+   "good": [
+    0,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Man-Eater Bug (DEF 600, defense position) with your Uraby (ATK 1500, attack position)",
+    "Attack the opponent's Trap Master (ATK 500, attack position) with your Uraby (ATK 1500, attack position)",
+    "Attack the opponent's Man-Eater Bug (DEF 600, defense position) with your Skull Red Bird (ATK 1550, attack position)",
+    "Attack the opponent's Trap Master (ATK 500, attack position) with your Skull Red Bird (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     950,
+     0,
+     1050,
+     0
+    ]
+   ],
+   "fingerprint": "0051bbcfb040",
+   "split": "test"
+  },
+  {
+   "id": "2110-44",
+   "seed": 2110,
+   "k": 44,
+   "seat": 1,
+   "turn": 9,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     400,
+     0
+    ]
+   ],
+   "fingerprint": "4b8383796702",
+   "split": "test"
+  },
+  {
+   "id": "2140-35",
+   "seed": 2140,
+   "k": 35,
+   "seat": 0,
+   "turn": 7,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Uraby (ATK 1500, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent's Uraby (ATK 1500, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1500,
+     0,
+     2000,
+     0
+    ]
+   ],
+   "fingerprint": "a110a960c4f7",
+   "split": "test"
+  },
+  {
+   "id": "2168-29",
+   "seed": 2168,
+   "k": 29,
+   "seat": 1,
+   "turn": 6,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Battle Ox (ATK 1700, attack position)",
+    "Attack the opponent's Ancient Elf (ATK 1450, attack position) with your Battle Ox (ATK 1700, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1450,
+     0,
+     250,
+     0
+    ]
+   ],
+   "fingerprint": "20172f9df6b1",
+   "split": "test"
+  },
+  {
+   "id": "2170-49",
+   "seed": 2170,
+   "k": 49,
+   "seat": 0,
+   "turn": 10,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Rogue Doll (ATK 1600, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent's Rogue Doll (ATK 1600, attack position) with your Celtic Guardian (ATK 1400, attack position)",
+    "Attack the opponent's Rogue Doll (ATK 1600, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1600,
+     0,
+     3200,
+     0
+    ]
+   ],
+   "fingerprint": "38ed895664ef",
+   "split": "test"
+  },
+  {
+   "id": "2171-23",
+   "seed": 2171,
+   "k": 23,
+   "seat": 1,
+   "turn": 5,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Celtic Guardian (ATK 1400, attack position) with your Uraby (ATK 1500, attack position)",
+    "Attack the opponent's Celtic Guardian (ATK 1400, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Attack the opponent's Celtic Guardian (ATK 1400, attack position) with your The Wicked Worm Beast (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     3100,
+     0
+    ]
+   ],
+   "fingerprint": "b9d118de80ec",
+   "split": "test"
+  },
+  {
+   "id": "2182-43",
+   "seed": 2182,
+   "k": 43,
+   "seat": 0,
+   "turn": 8,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Uraby (ATK 1500, attack position) with your Curse of Dragon (ATK 2000, attack position)",
+    "Attack the opponent's Uraby (ATK 1500, attack position) with your Feral Imp (ATK 1300, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "c3282cb8ffec",
+   "split": "test"
+  },
+  {
+   "id": "2192-49",
+   "seed": 2192,
+   "k": 49,
+   "seat": 0,
+   "turn": 9,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Mysterious Puppeteer (ATK 1000, attack position) with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent's Mysterious Puppeteer (ATK 1000, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "c346aa67a96f",
+   "split": "test"
+  },
+  {
+   "id": "2203-44",
+   "seed": 2203,
+   "k": 44,
+   "seat": 0,
+   "turn": 8,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Gyakutenno Megami (ATK 1800, attack position) with your Celtic Guardian (ATK 1400, attack position)",
+    "Attack the opponent's Ryu-Kishin (ATK 1000, attack position) with your Celtic Guardian (ATK 1400, attack position)",
+    "Attack the opponent's Koumori Dragon (ATK 1500, attack position) with your Celtic Guardian (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1000,
+     0,
+     400,
+     0
+    ]
+   ],
+   "fingerprint": "0d765dad4350",
+   "split": "test"
+  },
+  {
+   "id": "2233-59",
+   "seed": 2233,
+   "k": 59,
+   "seat": 1,
+   "turn": 12,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Silver Fang (ATK 1200, attack position) with your Judge Man (ATK 2200, attack position)",
+    "Attack the opponent's Silver Fang (ATK 1200, attack position) with your Ogre of the Black Shadow (ATK 1200, attack position)",
+    "Attack the opponent's Silver Fang (ATK 1200, attack position) with your Terra the Terrible (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     3400,
+     0
+    ]
+   ],
+   "fingerprint": "0e20a1d75676",
+   "split": "test"
+  },
+  {
+   "id": "2239-23",
+   "seed": 2239,
+   "k": 23,
+   "seat": 1,
+   "turn": 5,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Destroyer Golem (ATK 1500, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Lord of D. (ATK 1200, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Skull Red Bird (ATK 1550, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     2850,
+     0
+    ]
+   ],
+   "fingerprint": "8efb8b5fe358",
+   "split": "test"
+  },
+  {
+   "id": "2240-74",
+   "seed": 2240,
+   "k": 74,
+   "seat": 0,
+   "turn": 15,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Silver Fang (ATK 1200, attack position)",
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your X-Saber Anu Piranha (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1700,
+     0,
+     3800,
+     0
+    ]
+   ],
+   "fingerprint": "cbea1b1300d8",
+   "split": "test"
+  },
+  {
+   "id": "2247-52",
+   "seed": 2247,
+   "k": 52,
+   "seat": 0,
+   "turn": 10,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Blue-Eyes White Dragon (ATK 3000, attack position) with your Great White (ATK 1600, attack position)",
+    "Attack the opponent's Ryu-Kishin (ATK 1000, attack position) with your Great White (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1000,
+     0,
+     600,
+     0
+    ]
+   ],
+   "fingerprint": "67b1a16919f6",
+   "split": "test"
+  },
+  {
+   "id": "2256-52",
+   "seed": 2256,
+   "k": 52,
+   "seat": 0,
+   "turn": 9,
+   "kind": "choose",
+   "n_moves": 8,
+   "good": [
+    1,
+    2,
+    4
+   ],
+   "moves": [
+    "Attack the opponent's Master & Expert (ATK 1200, attack position) with your Dragon Zombie (ATK 1600, attack position)",
+    "Attack the opponent's Koumori Dragon (ATK 1500, attack position) with your Dragon Zombie (ATK 1600, attack position)",
+    "Attack the opponent's Master & Expert (ATK 1200, attack position) with your Witty Phantom (ATK 1400, attack position)",
+    "Attack the opponent's Koumori Dragon (ATK 1500, attack position) with your Witty Phantom (ATK 1400, attack position)",
+    "Attack the opponent's Master & Expert (ATK 1200, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Attack the opponent's Koumori Dragon (ATK 1500, attack position) with your Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "9e7a60d3932e",
+   "split": "test"
+  },
+  {
+   "id": "2261-40",
+   "seed": 2261,
+   "k": 40,
+   "seat": 0,
+   "turn": 9,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Judge Man (ATK 2200, attack position) with your Great White (ATK 1600, attack position)",
+    "Attack the opponent's Koumori Dragon (ATK 1500, attack position) with your Great White (ATK 1600, attack position)",
+    "Attack the opponent's Ryu-Kishin Powered (ATK 1600, attack position) with your Great White (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1500,
+     0,
+     100,
+     0
+    ],
+    [
+     0,
+     1600,
+     1600,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "e82f0cd47340",
+   "split": "test"
+  },
+  {
+   "id": "2280-54",
+   "seed": 2280,
+   "k": 54,
+   "seat": 1,
+   "turn": 10,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Doma The Angel of Silence (ATK 1600, attack position) with your Destroyer Golem (ATK 1500, attack position)",
+    "Attack the opponent's Ancient Elf (ATK 1450, attack position) with your Destroyer Golem (ATK 1500, attack position)",
+    "Attack the opponent's Mystical Elf (ATK 800, attack position) with your Destroyer Golem (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     800,
+     0,
+     700,
+     0
+    ],
+    [
+     0,
+     1450,
+     0,
+     50,
+     0
+    ]
+   ],
+   "fingerprint": "23298a820c9f",
+   "split": "test"
+  },
+  {
+   "id": "2296-70",
+   "seed": 2296,
+   "k": 70,
+   "seat": 1,
+   "turn": 14,
+   "kind": "choose",
+   "n_moves": 7,
+   "good": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Great White (ATK 1600, attack position)",
+    "Attack the opponent's Doma The Angel of Silence (ATK 1600, attack position) with your Great White (ATK 1600, attack position)",
+    "Attack the opponent's Wall of Illusion (ATK 1000, attack position) with your Great White (ATK 1600, attack position)",
+    "Attack the opponent's Baron of the Fiend Sword (ATK 1550, attack position) with your Great White (ATK 1600, attack position)",
+    "Attack the opponent's Claw Reacher (ATK 1000, attack position) with your Great White (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1000,
+     0,
+     600,
+     0
+    ],
+    [
+     0,
+     1550,
+     0,
+     50,
+     0
+    ],
+    [
+     0,
+     1600,
+     1600,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "a2c026d654d3",
+   "split": "test"
+  },
+  {
+   "id": "2304-30",
+   "seed": 2304,
+   "k": 30,
+   "seat": 0,
+   "turn": 7,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position) with your Dark Magician (ATK 2500, attack position)",
+    "Attack the opponent's Magical Ghost (ATK 1300, attack position) with your Dark Magician (ATK 2500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1800,
+     0,
+     700,
+     0
+    ]
+   ],
+   "fingerprint": "cb19dfb115b7",
+   "split": "test"
+  },
+  {
+   "id": "2308-48",
+   "seed": 2308,
+   "k": 48,
+   "seat": 1,
+   "turn": 10,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    1,
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Gaia The Fierce Knight (ATK 2300, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Attack the opponent's Magical Ghost (ATK 1300, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Attack the opponent's Silver Fang (ATK 1200, attack position) with your Ryu-Kishin Powered (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     400,
+     0
+    ],
+    [
+     0,
+     1300,
+     0,
+     300,
+     0
+    ]
+   ],
+   "fingerprint": "e6e77c6b3381",
+   "split": "test"
+  },
+  {
+   "id": "2309-64",
+   "seed": 2309,
+   "k": 64,
+   "seat": 1,
+   "turn": 12,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Blue-Eyes White Dragon (ATK 3000, attack position)",
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Lord of D. (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "a36a799caf91",
+   "split": "test"
+  },
+  {
+   "id": "2315-84",
+   "seed": 2315,
+   "k": 84,
+   "seat": 0,
+   "turn": 16,
+   "kind": "choose",
+   "n_moves": 6,
+   "good": [
+    2,
+    3
+   ],
+   "moves": [
+    "Attack the opponent's Dark Titan of Terror (DEF 1100, defense position) with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Attack the opponent's Ryu-Kishin (DEF 500, defense position) with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Attack the opponent's The Wicked Worm Beast (DEF 700, defense position) with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Attack the opponent's Rogue Doll (ATK 1600, attack position) with your Doma The Angel of Silence (ATK 1600, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     1600,
+     1600,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "b5953ec91823",
+   "split": "test"
+  },
+  {
+   "id": "2350-26",
+   "seed": 2350,
+   "k": 26,
+   "seat": 1,
+   "turn": 5,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Baron of the Fiend Sword (ATK 1550, attack position) with your Destroyer Golem (ATK 1500, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Destroyer Golem (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     100,
+     0
+    ]
+   ],
+   "fingerprint": "d0aef660b43b",
+   "split": "test"
+  },
+  {
+   "id": "2367-47",
+   "seed": 2367,
+   "k": 47,
+   "seat": 0,
+   "turn": 8,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Ryu-Kishin (ATK 1000, attack position) with your Trap Master (ATK 500, attack position)",
+    "Attack the opponent's Ryu-Kishin (ATK 1000, attack position) with your Witty Phantom (ATK 1400, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1000,
+     0,
+     900,
+     0
+    ]
+   ],
+   "fingerprint": "6a8869fb5486",
+   "split": "test"
+  },
+  {
+   "id": "2371-10",
+   "seed": 2371,
+   "k": 10,
+   "seat": 1,
+   "turn": 3,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Baron of the Fiend Sword (ATK 1550, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Attack the opponent's Baron of the Fiend Sword (ATK 1550, attack position) with your La Jinn the Mystical Genie of the Lamp (ATK 1800, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1550,
+     0,
+     1750,
+     0
+    ]
+   ],
+   "fingerprint": "9adaaefc87ca",
+   "split": "test"
+  },
+  {
+   "id": "2376-17",
+   "seed": 2376,
+   "k": 17,
+   "seat": 1,
+   "turn": 4,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    0
+   ],
+   "moves": [
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Kojikocy (ATK 1500, attack position)",
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Kojikocy (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     100,
+     0
+    ]
+   ],
+   "fingerprint": "c6101249f403",
+   "split": "test"
+  },
+  {
+   "id": "2380-56",
+   "seed": 2380,
+   "k": 56,
+   "seat": 1,
+   "turn": 12,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    2
+   ],
+   "moves": [
+    "Attack the opponent's Gaia The Fierce Knight (ATK 2300, attack position) with your Ogre of the Black Shadow (ATK 1200, attack position)",
+    "Attack the opponent's Great White (ATK 1600, attack position) with your Ogre of the Black Shadow (ATK 1200, attack position)",
+    "Attack the opponent's Wall of Illusion (ATK 1000, attack position) with your Ogre of the Black Shadow (ATK 1200, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1000,
+     0,
+     200,
+     0
+    ]
+   ],
+   "fingerprint": "48e3f7c953e3",
+   "split": "test"
+  },
+  {
+   "id": "2384-44",
+   "seed": 2384,
+   "k": 44,
+   "seat": 1,
+   "turn": 10,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Curse of Dragon (ATK 2000, attack position) with your Koumori Dragon (ATK 1500, attack position)",
+    "Attack the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400, attack position) with your Koumori Dragon (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1400,
+     0,
+     100,
+     0
+    ]
+   ],
+   "fingerprint": "adc264a337ca",
+   "split": "test"
+  },
+  {
+   "id": "2385-36",
+   "seed": 2385,
+   "k": 36,
+   "seat": 0,
+   "turn": 7,
+   "kind": "choose",
+   "n_moves": 4,
+   "good": [
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Ogre of the Black Shadow (ATK 1200, attack position) with your Mystical Elf (ATK 800, attack position)",
+    "Attack the opponent's Ogre of the Black Shadow (ATK 1200, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     1100,
+     0
+    ]
+   ],
+   "fingerprint": "fff8789a0650",
+   "split": "test"
+  },
+  {
+   "id": "2388-44",
+   "seed": 2388,
+   "k": 44,
+   "seat": 0,
+   "turn": 9,
+   "kind": "choose",
+   "n_moves": 5,
+   "good": [
+    0,
+    1
+   ],
+   "moves": [
+    "Attack the opponent's Mysterious Puppeteer (ATK 1000, attack position) with your Mystic Clown (ATK 1500, attack position)",
+    "Attack the opponent's Mysterious Puppeteer (ATK 1000, attack position) with your Giant Soldier of Stone (ATK 1300, attack position)",
+    "Attack the opponent's Mysterious Puppeteer (ATK 1000, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "fingerprint": "b005ae23ec99",
+   "split": "test"
+  },
+  {
+   "id": "2399-61",
+   "seed": 2399,
+   "k": 61,
+   "seat": 0,
+   "turn": 14,
+   "kind": "choose",
+   "n_moves": 10,
+   "good": [
+    5,
+    6
+   ],
+   "moves": [
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent's Master & Expert (ATK 1200, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent's Rogue Doll (ATK 1600, attack position) with your Wall of Illusion (ATK 1000, attack position)",
+    "Attack the opponent's Battle Ox (ATK 1700, attack position) with your Ancient Elf (ATK 1450, attack position)",
+    "Attack the opponent's Dark Titan of Terror (ATK 1300, attack position) with your Ancient Elf (ATK 1450, attack position)",
+    "Attack the opponent's Master & Expert (ATK 1200, attack position) with your Ancient Elf (ATK 1450, attack position)",
+    "Attack the opponent's Rogue Doll (ATK 1600, attack position) with your Ancient Elf (ATK 1450, attack position)",
+    "Go to Main Phase 2",
+    "End your turn"
+   ],
+   "front": [
+    [
+     0,
+     1200,
+     0,
+     250,
+     0
+    ],
+    [
+     0,
+     1300,
+     0,
+     150,
+     0
+    ]
+   ],
+   "fingerprint": "f40f660ca2ef",
+   "split": "test"
+  }
+ ]
+}

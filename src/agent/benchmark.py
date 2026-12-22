@@ -6,6 +6,7 @@
     python -m src.agent.benchmark --split dev --baselines           # first / pass, no model
     python -m src.agent.benchmark --split dev --report <reference run>
     python -m src.agent.benchmark --split dev --orders              # selection metric, 3 move orders
+    python -m src.agent.benchmark --split dev --outcomes            # agent v2 on these positions
 
 Positions: data/agent_bench/positions.json, 12 categories x 4 (2 dev, 2 test each), plus the 3
 few-shot examples (split "train", never scored). Each one is built card by card with the real engine
@@ -207,6 +208,9 @@ def main():
     ap.add_argument("--tools", action="store_true")
     ap.add_argument("--choice", choices=["score", "generate"], default="score")
     ap.add_argument("--calibrate", action="store_true", help="contextual calibration of the labels")
+    ap.add_argument("--outcomes", action="store_true", help="agent v2: attack results in the moves")
+    ap.add_argument("--verdict", action="store_true", help="agent v2: each result starts with its verdict")
+    ap.add_argument("--mask", action="store_true", help="agent v2: attacks that can only lose are not offered")
     ap.add_argument("--baselines", action="store_true", help="only the no-model baselines")
     ap.add_argument("--shuffle", type=int, default=None, metavar="SEED",
                     help="show the moves in a random order (position-bias control)")
@@ -235,11 +239,13 @@ def main():
 
     from .llm import DEFAULT_MODEL, LocalLLM
     model = a.model or DEFAULT_MODEL
-    cfg = AgentConfig(few_shot=not a.zero_shot, tools=a.tools, choice=a.choice, calibrate=a.calibrate)
+    cfg = AgentConfig(few_shot=not a.zero_shot, tools=a.tools, choice=a.choice, calibrate=a.calibrate,
+                      outcomes=a.outcomes, verdict=a.verdict, mask=a.mask)
     llm = LocalLLM(model)
     agent = LLMAgent(llm, cfg)
     run = (f"{model.split('/')[-1]}_{'zs' if a.zero_shot else 'fs'}{'_tools' if a.tools else ''}"
-           f"_{a.choice}{'_cal' if a.calibrate else ''}{shuf}{a.tag}_{a.split}")
+           f"_{a.choice}{'_cal' if a.calibrate else ''}{'_outcomes' if a.outcomes else ''}"
+           f"{'_verdict' if a.verdict else ''}{'_mask' if a.mask else ''}{shuf}{a.tag}_{a.split}")
     save(run, agent.describe(), run_agent(agent, positions, a.shuffle))
 
 
