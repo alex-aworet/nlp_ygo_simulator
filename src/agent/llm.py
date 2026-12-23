@@ -20,6 +20,11 @@ examples are identical at every decision, so their key/value cache is computed o
 ("prefix caching"); a decision then only pays for its own board and moves. A `Session` is one
 conversation: text appended to it extends the cache, so a tool result added after the board does
 not make the model re-read the board.
+
+Memory. The weights are stored in bfloat16 (2 bytes per number) and used in float32 (4 bytes), which
+is much faster on this CPU: about 6 GB for the 1.5B. With `low_memory=True` they stay in bfloat16
+and each layer is converted to float32 only while it computes: 3.6 GB for the whole process. Every
+bfloat16 number is also a float32 number, so nothing is rounded and the answers are the same.
 """
 import os
 import time
@@ -51,8 +56,39 @@ def assistant_start() -> str:
     return "<|im_start|>assistant\n"
 
 
+ROWS = 16384            # rows of a weight matrix converted at a time (the output layer has 151,936)
+
+
+def compute_in_float32(model) -> None:
+    """Make a model whose weights are in bfloat16 compute in float32, one layer at a time.
+
+    Only the layers that multiply by a matrix need it: the normalisation layers multiply a
+    float32 input by their weights, and torch gives a float32 result.
+    """
+    import torch
+    from torch import nn
+    from torch.nn import functional as F
+
+    def linear(layer):
+        def forward(x):
+            out = [F.linear(x, rows.float()) for rows in layer.weight.split(ROWS)]
+            out = out[0] if len(out) == 1 else torch.cat(out, dim=-1)
+            return out if layer.bias is None else out + layer.bias.float()
+        return forward
+
+    def embedding(layer):
+        return lambda ids: F.embedding(ids, layer.weight).float()
+
+    for layer in model.modules():
+        if isinstance(layer, nn.Linear):
+            layer.forward = linear(layer)
+        elif isinstance(layer, nn.Embedding):
+            layer.forward = embedding(layer)
+
+
 class LocalLLM:
-    def __init__(self, model_id: str = DEFAULT_MODEL, threads: int = 6, dtype: str = "float32"):
+    def __init__(self, model_id: str = DEFAULT_MODEL, threads: int = 6, dtype: str = "float32",
+                 low_memory: bool = False):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -65,7 +101,10 @@ class LocalLLM:
         self.tok = AutoTokenizer.from_pretrained(model_id, revision=self.revision,
                                                  local_files_only=offline)
         self.model = AutoModelForCausalLM.from_pretrained(
-            model_id, revision=self.revision, dtype=getattr(torch, dtype), local_files_only=offline)
+            model_id, revision=self.revision, local_files_only=offline,
+            dtype=torch.bfloat16 if low_memory else getattr(torch, dtype))
+        if low_memory:
+            compute_in_float32(self.model)
         self.model.eval()
         self.load_s = time.perf_counter() - t0
         self.end_id = self.tok.convert_tokens_to_ids(END)

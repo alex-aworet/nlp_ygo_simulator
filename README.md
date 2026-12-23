@@ -385,7 +385,8 @@ tests/agent/                             tests with a fake model (tests/agent/fa
   the number of physical cores, and close heavy programs: the same run can take twice as long on a
   busy laptop.
 - **Not enough memory.** The 1.5B needs about 6 GB of free RAM for its weights in float32; the
-  0.5B about 2 GB.
+  0.5B about 2 GB. `LocalLLM(..., low_memory=True)`, which the demo page uses, brings the 1.5B down
+  to 3.6 GB with the same answers (`docs/agent.md` §4).
 - **No network.** Run once with network so that the models are downloaded, then set
   `HF_HUB_OFFLINE=1`.
 - **Why float32?** On this CPU, bfloat16 was much slower (`docs/agent.md` §3).

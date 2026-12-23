@@ -101,6 +101,7 @@ Every setting is in `AgentConfig` (`src/agent/agent.py`) or at the top of its mo
 |---|---|---|---|
 | `model` | `Qwen/Qwen2.5-1.5B-Instruct` in the final configuration; the scripts default to the 0.5B | Best dev accuracy over 3 move orders; the 0.5B is 3 times faster for long runs of games | §6.1 |
 | `dtype` | float32 | bfloat16 is much slower on this CPU: the 1.5B benchmark did not finish in 10 min in bf16, about 3 min in fp32 | Measured, §4 |
+| `low_memory` | False; True in the demo page | The weights stay in bfloat16 in memory and are converted to float32 layer by layer: 3.6 GB instead of about 6 GB for the 1.5B, with the same answers | Measured, §4 |
 | `threads` | 6 | Number of physical cores of the test laptop (i7-10810U) | — |
 | `few_shot` | True | 3 solved examples in the prefix | +21 points (0.5B) and +13 (1.5B) on dev, §6.2 |
 | `rules` | True | The key rules in the system prompt. False keeps only the goal and the answer format: the agent that is not told the rules (§8.1) | `tests/agent/test_players.py` |
@@ -152,6 +153,17 @@ average (median 4, max 41); 10.8 % have 10 moves or more. The fixed prefix was 1
 | Read one decision (282 tokens) | 2.5 s (4.6 s before `logits_to_keep=1`) |
 | Score 12 labels of equal width (`00`..`11`) | 0.32 s |
 | Score the same 12 labels as `0`..`11` + end token | 2.0 s |
+
+**Low memory** (`low_memory=True`, 1.5B). The published weights are in bfloat16 (2 bytes per number).
+Float32 (4 bytes) is needed for the speed of the matrix products, not for the values: every
+bfloat16 number is also a float32 number. So the weights can stay in bfloat16 and each layer can
+be converted just before its product, a block of rows at a time for the large ones.
+
+- Memory of the process: 3.6 GB at most, instead of about 6 GB.
+- Answers: on the first 6 positions of the demo page (dev, `app/demo.py`), v1 and v2 both choose
+  the move recorded in float32 (§9.4), and the probability of the good moves is equal to 4 decimals.
+- Time: 10 to 14 s per decision, depending on what else the laptop is doing. The float32 runs on
+  dev had a median of 14.5 s (v1) and 12.5 s (v2), so the conversion costs little next to the products.
 
 **Check of the scoring code.** The prefix-tree scores equal the scores of a full forward pass
 without cache to 4 decimals (labels `1`, `10`, `2` with the end token; `01`, `11` padded).
