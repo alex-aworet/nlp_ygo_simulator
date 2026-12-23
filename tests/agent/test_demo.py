@@ -1,0 +1,203 @@
+"""The live demo: both parts through its real server, with a fake model."""
+import json
+import re
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+from app.demo import AGENTS, FIRST, Brain, Demo, playlist, serve
+from src.agent.outcomes import losing
+from src.engine.bots import ScriptedBot
+from src.engine.state import Pos
+from src.eval import games
+
+from .fake_llm import FakeLLM
+
+pytestmark = pytest.mark.skipif(
+    not all(Path(p).exists() for p in games.DECK_PATHS.values()),
+    reason="playable decks not built (data/decks/*.json are not in git)")
+
+
+def first_option(texts, options):
+    return [2.0 if i == 0 else 0.0 for i in range(len(options))]
+
+
+def sets_when_possible(texts, options):
+    """Sets a card face-down whenever a legal move allows it, else plays the first option."""
+    found = re.findall(r"^(\d+): Set ", texts[-1], re.M)
+    return [1.0 if o == (found[0] if found else options[0]) else 0.0 for o in options]
+
+
+class Page:
+    """What the page does: requests to the server."""
+
+    def __init__(self, llm=None):
+        self.demo = Demo(lambda: llm or FakeLLM(policy=first_option), "fake", warm_up=False)
+        self.server = serve(self.demo, 0)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def ask(self, path, body=None, **headers):
+        if body is not None:
+            headers.setdefault("Content-Type", "application/json")
+        request = urllib.request.Request(self.url + path, headers=headers,
+                                         data=None if body is None else json.dumps(body).encode())
+        with urllib.request.urlopen(request, timeout=10) as answer:
+            text = answer.read().decode("utf-8")
+        return json.loads(text) if path != "/" else text
+
+    def until(self, path, ready):
+        for _ in range(500):
+            answer = self.ask(path)
+            if ready(answer):
+                return answer
+            time.sleep(0.01)
+        raise AssertionError(f"{path} never became ready: {answer}")
+
+
+@pytest.fixture
+def page():
+    p = Page()
+    yield p
+    p.server.shutdown()
+
+
+def refused(call) -> int:
+    with pytest.raises(urllib.error.HTTPError) as e:
+        call()
+    return e.value.code
+
+
+def test_only_the_page_of_this_computer_is_answered(page):
+    assert "<!DOCTYPE html>" in page.ask("/")
+    assert page.server.server_address[0] == "127.0.0.1"
+    assert page.until("/api/status", lambda s: s["state"] == "ready")["model"] == "fake"
+    assert refused(lambda: page.ask("/api/status", Host="example.com")) == 403
+    assert refused(lambda: page.ask("/api/duel/new", {}, **{"Content-Type": "text/plain"})) == 415
+    assert refused(lambda: page.ask("/api/other")) == 404
+
+
+def test_the_page_loads_nothing_from_the_web():
+    text = Path("app/demo.html").read_text(encoding="utf-8")
+    assert "http://" not in text and "https://" not in text and "innerHTML" not in text
+
+
+def test_every_dev_position_is_shown_once():
+    ids = [p["id"] for p in playlist()]
+    assert len(set(ids)) == len(ids) == 60 and ids[:len(FIRST)] == FIRST
+
+
+def test_a_position_and_its_answers(page):
+    shown = page.ask("/api/position?i=0")
+    assert shown["id"] == FIRST[0] and "good" not in shown        # the answer is not sent before
+    assert all(m["fr"] and m["en"] for m in shown["moves"])
+    done = page.until("/api/reveal?i=0", lambda r: all(a["state"] == "done"
+                                                       for a in r["agents"].values()))
+    _, view, moves = page.demo.positions.board(0)
+    v1, v2 = done["agents"]["v1"], done["agents"]["v2"]
+    losers = [m["index"] for m in moves if losing(view, m)]
+    assert losers and v2["masked"] == losers and v1["masked"] == []
+    assert v1["answer"] == 0 and v2["answer"] == next(m["index"] for m in moves
+                                                      if m["index"] not in losers)
+    assert "Result:" in v2["read"] and "Result:" not in v1["read"]
+    assert sum(v1["probs"]) == pytest.approx(1, abs=0.01)
+    # the next position is prepared while people talk about this one
+    page.until("/api/reveal?i=0", lambda r: page.demo.positions.answers.get((1, "v2"), {})
+               .get("state") == "done")
+
+
+def test_two_pages_on_different_positions_both_get_their_answers():
+    slow = threading.Event()
+    page = Page(FakeLLM(policy=lambda texts, options: slow.wait(5) and first_option(texts, options)))
+    for i in (0, 4, 9):                             # 0 and 4 are left before the model gets to them
+        page.ask(f"/api/position?i={i}")
+    slow.set()
+    for i in (4, 9, 0):
+        page.until(f"/api/reveal?i={i}", lambda r: all(a["state"] == "done"
+                                                       for a in r["agents"].values()))
+
+
+def hidden_names(duel) -> set[str]:
+    """The agent's cards that the person must not know: its hand, its face-down cards, its deck."""
+    s, seat = duel.engine.s, 1 - duel.human
+    me, it = s.players[duel.human], s.players[seat]
+    down = [c for c in it.field_monsters() + it.field_spells() if c.pos is Pos.SET]
+    known = {c.data.name for c in me.all_cards() + it.graveyard}
+    known |= {c.data.name for c in it.field_monsters() + it.field_spells() if c.face_up}
+    return {c.data.name for c in it.hand + it.deck + down} - known
+
+
+@pytest.mark.parametrize("version", list(AGENTS))
+def test_a_whole_duel_never_shows_a_hidden_card(version):
+    """The scripted bot plays in the person's place, until the end."""
+    page = Page(FakeLLM(policy=sets_when_possible))
+    page.ask("/api/duel/new", {"human": "Kaiba", "version": version, "human_first": False, "seed": 5})
+    bot, seen_before, sets = ScriptedBot(), set(), 0
+    for _ in range(600):
+        state = page.until("/api/duel", lambda d: d["winner"] or d["thinking_s"] is None)
+        duel = page.demo.duel
+        # a card seen earlier in the duel may be named by the log, so it is not a secret any more
+        secret = hidden_names(duel) - seen_before
+        text = json.dumps(state)
+        assert not [n for n in secret if json.dumps(n)[1:-1] in text]
+        s, it = duel.engine.s, duel.engine.s.players[1 - duel.human]
+        seen_before |= {c.data.name for c in it.graveyard + it.field_monsters() + it.field_spells()
+                        if c in it.graveyard or c.face_up}
+        for p in state["played"]:
+            if p["en"].startswith("Set "):
+                sets += 1
+                assert p["en"] in ("Set a monster face-down in defense position",
+                                   "Set a card face-down in the Spell & Trap Zone")
+                assert p["fr"].startswith(("Poser un monstre face", "Poser une carte face"))
+        if state["winner"]:
+            break
+        page.ask("/api/duel/move", {"id": state["id"], "step": state["step"],
+                                    "index": bot.choose(state["view"], duel.engine.moves_for(duel.human))})
+    assert state["winner"] in ("human", "agent", "draw") and sets
+    assert state["thought"] is None and page.ask("/api/duel?thoughts=1")["thought"]["probs"]
+
+
+def test_a_move_is_refused_when_it_is_not_for_the_current_decision(page):
+    state = page.ask("/api/duel/new", {"human": "Yugi", "version": "v1", "human_first": True, "seed": 1})
+    move = {"id": state["id"], "step": state["step"], "index": 0}
+    assert refused(lambda: page.ask("/api/duel/move", {**move, "step": 7})) == 400
+    assert refused(lambda: page.ask("/api/duel/move", {**move, "index": 99})) == 400
+    page.ask("/api/duel/new", {"human": "Yugi", "version": "v2", "human_first": True, "seed": 1})
+    assert refused(lambda: page.ask("/api/duel/move", move)) == 400                  # the old duel
+
+
+def test_a_model_that_fails_is_tried_again_then_reported():
+    def failing(times):
+        left = [times]
+
+        def policy(texts, options):
+            if left[0]:
+                left[0] -= 1
+                raise RuntimeError("not enough memory")
+            return first_option(texts, options)
+        return Page(FakeLLM(policy=policy))
+
+    once = failing(1)
+    once.ask("/api/position?i=0")
+    once.until("/api/reveal?i=0", lambda r: r["agents"]["v1"]["state"] == "done")
+    for_good = failing(10_000)
+    for_good.ask("/api/position?i=0")
+    for_good.until("/api/reveal?i=0", lambda r: r["agents"]["v2"]["state"] == "error")
+    assert "not enough memory" in for_good.ask("/api/status")["detail"]
+    for_good.ask("/api/duel/new", {"human": "Yugi", "version": "v1", "human_first": False, "seed": 1})
+    for_good.until("/api/duel", lambda d: d["stopped"])
+
+
+def test_a_model_that_cannot_load_is_reported():
+    def load():
+        raise MemoryError("not enough memory")
+    brain = Brain(load, warm_up=False)
+    for _ in range(500):
+        if brain.state == "error":
+            break
+        time.sleep(0.01)
+    assert brain.state == "error" and "MemoryError" in brain.detail

@@ -197,6 +197,28 @@ python -m src.agent.duel --yugi llm:tools --kaiba llm:no-rules    # watch two ag
 - All the agents of a command share one copy of the model, so an agent-against-agent match
   needs the memory of one model, not two.
 
+**The demo page, to let other people try the agent.** One command starts a small web server on
+this computer and opens the page; the model answers live. It needs no other package than the agent.
+
+```bash
+python -m app.demo                                        # the page in English
+python -m app.demo --lang fr --players Ana,Ben,Chloe      # in French, with the people who vote
+```
+
+1. *Who chooses best?* shows one of the 60 dev battle positions. Everybody picks a move, by
+   clicking or with the digit keys, then the page gives the answers of agent v1 and agent v2 with the
+   probability of each move, the result of each attack, the moves that the engine labels as good
+   and the scripted bot's choice, and keeps the score. "What the model reads" shows the two prompts
+   next to each other.
+2. *A game against the agent* is a whole duel against v1 or v2. The page only shows what the player
+   is allowed to see. "Show what it thinks" gives the probabilities behind the agent's last
+   decision; it is off at first, because the moves it compares name the cards in its hand.
+
+- The agent is ready after about a minute, then takes 10 to 15 s per decision. In the first part
+  it thinks while people vote, and prepares the next position while they look at the answers.
+- The page only opens on this computer (`127.0.0.1`): for a call, share the screen.
+- The weights stay in bfloat16 in memory (`low_memory`, see "Common problems").
+
 ### Agent v2: the battle calculator
 
 The benchmark showed that the model does not compare two numbers: it attacks whenever an attack
@@ -372,6 +394,8 @@ src/agent/
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
   battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
   game_analysis.py recorded games played again without the model: where they are won and lost
+app/demo.py       the demo page's server: the positions, the duel and the model's queue
+app/demo.html     the demo page
 data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
 data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
 docs/agent.md                            design, settings, measurements, protocol, results

@@ -1,0 +1,478 @@
+"""The live demo: a page on this computer where people try the agent during a call.
+
+    python -m app.demo                                       # http://127.0.0.1:8765
+    python -m app.demo --players Ana,Ben                     # who votes in the first part
+    python -m app.demo --model Qwen/Qwen2.5-0.5B-Instruct    # a smaller model, if memory is short
+
+Two parts, both with the model running live:
+1. "Who chooses best?": a battle position is shown, everybody picks a move, then agent v1 and
+   agent v2 give theirs, with the probability of each move. The positions are the 60 dev positions
+   of src/agent/battle_bench.py, and the engine's labels say which moves were good.
+2. "A game against the agent": a whole duel on the team's engine. The page shows what the player is
+   allowed to see; what the agent thinks is hidden unless asked, because it names its hand.
+
+The page (app/demo.html) is served by Python's standard library, on this computer only.
+"""
+import argparse
+import itertools
+import json
+import os
+import queue
+import random
+import re
+import socket
+import threading
+import time
+import webbrowser
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlencode, urlparse
+
+from src.agent import battle_bench, lookup
+from src.agent.duel import seen_by
+from src.agent.outcomes import battle_result, losing, result_text, verdict_of
+from src.agent.players import FINAL_MODEL, make_agent
+from src.agent.render import LOG_LINES, render_turn
+from src.engine.bots import ScriptedBot
+from src.engine.cards import load_deck
+from src.engine.engine import Engine
+from src.engine.play import DECKS, NAMES
+
+PAGE = Path(__file__).with_name("demo.html")
+LOG_DIR = Path("results/agent_logs/demo")
+AGENTS = {"v1": "llm", "v2": "llm:outcomes,verdict,mask"}
+
+# The first positions are chosen to show every kind of decision, also the two dev positions that v2
+# gets wrong (1053-33 and 1100-68). The other ones follow in a fixed random order.
+FIRST = ["1092-80", "1038-75", "1093-14", "1179-41", "1053-33", "1147-65", "1130-104", "1033-47",
+         "1100-68", "1059-19", "1166-38", "1195-20"]
+
+WARM_UP, DUEL, POSITION = 0, 1, 2          # who gets the model first
+
+
+# --------------------------------------------------------------------------- texts in French
+def card_fr(c: dict, hidden: str = "la carte cachée") -> str:
+    if c.get("face_down"):
+        return hidden
+    if c["kind"] != "monster":
+        return c["name"]
+    if c.get("position") == "attack":
+        return f"{c['name']} (ATK {c['atk']})"
+    if c.get("position"):
+        return f"{c['name']} (DEF {c['defense']}, en défense)"
+    return f"{c['name']} (cimetière)"
+
+
+def names_fr(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " et " + names[-1]
+
+
+def move_fr(view: dict, m: dict, hidden: bool = False) -> str:
+    """A move in French. With hidden=True it is told to the other player: a card Set face-down is
+    not named."""
+    # Hidden cards are told apart by their zone, which the engine writes in the English description.
+    zones = iter(re.findall(r"face-down (monster|Spell/Trap) in zone (\d)", m["description"]))
+    name, targets = m["card_name"], []
+    for c in m["target_cards"]:
+        kind, zone = next(zones, ("", "?")) if c.get("face_down") else ("", "")
+        targets.append(card_fr(c, f"{'le monstre caché' if kind == 'monster' else 'la carte cachée'}"
+                                  f" (zone {zone})"))
+    on = f" sur {names_fr(targets)}" if targets else ""
+    mine = {c["uid"]: c["name"] for c in view["you"]["monsters"] if c}
+    tributes = [mine.get(u, "un monstre") for u in m["tributes"]]
+    by = f" en sacrifiant {names_fr(tributes)}" if tributes else ""
+    match m["type"]:
+        case "normal_summon" | "tribute_summon":
+            return f"Invoquer {name} (ATK {m['atk']}) en attaque{by}"
+        case "set_monster":
+            return (f"Poser {'un monstre' if hidden else name} face cachée, en défense"
+                    + (f",{by}" if by else ""))
+        case "set_spell_trap":
+            return f"Poser {'une carte' if hidden else name} face cachée"
+        case "flip_summon":
+            return f"Retourner {name} (ATK {m['atk']}) en attaque"
+        case "change_position":
+            return f"Passer {name} en {'défense' if 'to defense' in m['description'] else 'attaque'}"
+        case "activate":
+            return f"Activer {name}{on}"
+        case "attack":
+            return f"Attaquer {targets[0]} avec {name} (ATK {m['atk']})"
+        case "direct_attack":
+            return f"Attaquer directement avec {name} (ATK {m['atk']})"
+        case "respond":
+            return f"Activer le piège {name}{on}"
+        case "pass":
+            return "Ne pas répondre"
+        case "next_phase":
+            to = m["description"].removeprefix("Go to ")
+            return "Passer à la " + {"the Battle Phase": "phase de combat", "Main Phase 2":
+                                     "phase principale 2"}.get(to, "phase suivante")
+        case "end_turn":
+            return "Finir le tour"
+    return m["description"]
+
+
+def result_fr(view: dict, m: dict) -> str | None:
+    """The result of an attack in French, from the same facts as outcomes.result_text."""
+    r = battle_result(view, m)
+    if r is None:
+        return None
+    if not r["known"]:
+        return "inconnu : sa défense est cachée"
+    parts = []
+    if r["opp_destroyed"] and r["own_destroyed"]:
+        parts.append("les deux monstres sont détruits")
+    elif r["opp_destroyed"]:
+        parts.append(f"{m['target_cards'][0]['name']} est détruit")
+    elif r["own_destroyed"]:
+        parts.append(f"{m['card_name']} est détruit")
+    if r["dealt"]:
+        parts.append(f"{r['dealt']} LP perdus en face")
+    if r["taken"]:
+        parts.append(f"{r['taken']} LP perdus par l’attaquant")
+    won = r["dealt"] > 0 and r["dealt"] >= view["opponent"]["lp"]
+    lost = r["taken"] > 0 and r["taken"] >= view["you"]["lp"]
+    verdict = {"you win the duel": "duel gagné", "you lose the duel": "duel perdu",
+               "it is a draw": "égalité", "you win this battle": "gagné",
+               "you lose this battle": "perdu"}.get(verdict_of(r, won, lost), "rien ne se passe")
+    return f"{verdict} : {', '.join(parts)}" if parts else verdict
+
+
+def for_page(view: dict, moves: list[dict]) -> list[dict]:
+    """The moves as the page shows them: both languages, and the cards they concern."""
+    return [{"index": m["index"], "type": m["type"], "fr": move_fr(view, m), "en": m["description"],
+             "card": m["card"], "targets": m["targets"]} for m in moves]
+
+
+# --------------------------------------------------------------------------- the model
+class Brain:
+    """The model and the only thread that uses it.
+
+    A decision reuses the text already read by the model (llm.py, prefix caching), so two decisions
+    cannot run at the same time. Requests wait in a queue: the instructions are read first, then
+    the duel goes before the positions.
+    """
+
+    def __init__(self, load, warm_up: bool = True):
+        self.load, self.llm = load, None
+        self.state, self.detail = "loading", ""
+        self._tasks, self._order = queue.PriorityQueue(), itertools.count()
+        if warm_up:
+            for version in AGENTS:
+                self.ask(WARM_UP, lambda llm, v=version: self._read_prompt(llm, v))
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def ask(self, priority: int, task) -> None:
+        self._tasks.put((priority, next(self._order), task))
+
+    def _read_prompt(self, llm, version: str) -> None:
+        """The system prompt and the examples are read once per version, then reused."""
+        self.state, self.detail = "reading", version
+        llm.session(make_agent(AGENTS[version], llm=llm).prefix)
+
+    def _run(self) -> None:
+        try:
+            self.llm = self.load()
+        except Exception as e:                      # shown on the page: most often, not enough memory
+            self.state, self.detail = "error", f"{type(e).__name__}: {e}"
+            return
+        self.state = "ready"
+        while True:
+            _, _, task = self._tasks.get()
+            try:
+                try:
+                    task(self.llm)
+                except (MemoryError, RuntimeError):     # memory can be short for a moment: again
+                    task(self.llm)
+                self.state, self.detail = "ready", ""
+            except Exception as e:
+                self.state, self.detail = "error", f"{type(e).__name__}: {e}"
+
+
+def told(view: dict, moves: list[dict], rec: dict, version: str) -> dict:
+    """One decision of an agent, for the page: its answer, how it was made and what it read."""
+    v2 = version == "v2"
+    kept = [m for m in moves if not (v2 and losing(view, m))]
+    offered = [{**m, "index": j} for j, m in enumerate(kept)]
+    return {"state": "done", "answer": rec["answer"], "mode": rec["mode"],
+            "probs": rec.get("all_probs"), "masked": rec.get("masked", []),
+            "latency_s": rec["latency_s"], "tokens": rec.get("prompt_tokens"),
+            "read": render_turn(view, offered, LOG_LINES, v2, v2) if rec["mode"] == "llm" else None}
+
+
+# --------------------------------------------------------------------------- 1. positions
+def playlist(seed: int = 0) -> list[dict]:
+    positions = {p["id"]: p for p in battle_bench.load("dev")}
+    first = [positions.pop(i) for i in FIRST]
+    rest = list(positions.values())
+    random.Random(seed).shuffle(rest)
+    return first + rest
+
+
+class Positions:
+    """The agents start thinking as soon as a position is shown, while people are choosing, and they
+    go on with the next one once both answers are in."""
+
+    def __init__(self, brain: Brain):
+        self.brain, self.list = brain, playlist()
+        self.shown, self.boards, self.answers = None, {}, {}
+        self.lock = threading.Lock()
+
+    def board(self, i: int) -> tuple[dict, dict, list[dict]]:
+        with self.lock:
+            if i not in self.boards:
+                _, view, moves = battle_bench.rebuild(self.list[i])
+                self.boards[i] = (self.list[i], view, moves)
+            return self.boards[i]
+
+    def _think(self, llm, i: int, version: str) -> None:
+        if i not in (self.shown, self.shown + 1):   # the page moved on before the model got to it
+            self.answers.pop((i, version), None)
+            return
+        _, view, moves = self.board(i)
+        self.answers[i, version] = {"state": "thinking", "since": time.time()}
+        try:
+            agent = make_agent(AGENTS[version], llm=llm, log_path=LOG_DIR / "positions.jsonl")
+            agent.choose(view, moves)
+            self.answers[i, version] = told(view, moves, agent.records[-1], version)
+        except Exception:
+            self.answers[i, version] = {"state": "error"}
+            raise
+
+    def _start(self, i: int, retry: bool = False) -> None:
+        for version in AGENTS:
+            job = self.answers.get((i, version))
+            if job is None or (retry and job["state"] == "error"):
+                self.answers[i, version] = {"state": "waiting"}
+                self.brain.ask(POSITION, lambda llm, v=version: self._think(llm, i, v))
+
+    def show(self, i: int) -> dict:
+        _, view, moves = self.board(i)
+        self.shown = i
+        self._start(i, retry=True)
+        return {"i": i, "n": len(self.list), "id": self.list[i]["id"], "view": view,
+                "moves": for_page(view, moves)}
+
+    def reveal(self, i: int) -> dict:
+        pos, view, moves = self.board(i)
+        self.shown = i
+        self._start(i)                              # dropped if another page showed something else
+        agents = {}
+        for version in AGENTS:
+            job = dict(self.answers.get((i, version), {"state": "waiting"}))
+            if "since" in job:
+                job["for_s"] = round(time.time() - job.pop("since"), 1)
+            agents[version] = job
+        if all(job["state"] == "done" for job in agents.values()) and i + 1 < len(self.list):
+            self._start(i + 1)
+        return {"i": i, "good": pos["good"], "kind": pos["kind"], "agents": agents,
+                "bot": ScriptedBot().choose(view, moves),
+                "results": [{"fr": result_fr(view, m), "en": result_text(view, m, verdict=True)}
+                            for m in moves]}
+
+
+# --------------------------------------------------------------------------- 2. a duel
+class Duel:
+    """One game: a person against an agent. Seat 0 plays Yugi's deck, seat 1 Kaiba's (play.py)."""
+    ids = itertools.count(1)
+
+    def __init__(self, brain: Brain, version: str, human: int, first: int, seed: int):
+        self.brain, self.version, self.human, self.seed = brain, version, human, seed
+        self.id, self.step, self.closed = next(self.ids), 0, False
+        self.engine = Engine(load_deck(DECKS["Yugi"]), load_deck(DECKS["Kaiba"]), seed=seed,
+                             first=first)
+        self.agent, self.since = None, None
+        self.played: list[dict] = []                # the agent's last moves, as the person sees them
+        self.thought = None                         # its last use of the model: it names its cards
+        self.stopped = False                        # the model failed twice on the same decision
+        self.log_path = LOG_DIR / f"duel_{datetime.now():%Y%m%d-%H%M%S}_{version}.jsonl"
+        self.lock = threading.Lock()                # the page reads while the agent plays
+        self._next()
+
+    def _next(self) -> None:
+        if self.engine.s.winner is None and self.engine.decider() != self.human:
+            self.since = time.time()
+            self.brain.ask(DUEL, self._think)
+        else:
+            self.since = None
+
+    def _think(self, llm) -> None:
+        if self.closed:
+            return
+        self.stopped = True                         # until this decision is made
+        seat = 1 - self.human
+        if self.agent is None:
+            me, opponent = NAMES[seat].lower(), NAMES[self.human].lower()
+            self.agent = make_agent(AGENTS[self.version], llm=llm, log_path=self.log_path,
+                                    decks={"me": me, "opponent": opponent})
+        with self.lock:
+            view, moves = self.engine.view(seat), self.engine.moves_for(seat)
+        i = self.agent.choose(view, moves)
+        rec = told(view, moves, self.agent.records[-1], self.version)
+        with self.lock:
+            if moves[i]["type"] != "pass":          # a pass would tell the person of a trap
+                en = seen_by(self.human, self.engine.legal_moves()[i], self.engine.s)
+                self.played.append({"fr": move_fr(view, moves[i], hidden=True), "en": en,
+                                    "sure": rec["probs"][i] if rec["probs"] else None,
+                                    "latency_s": rec["latency_s"]})
+            if rec["mode"] == "llm":
+                self.thought = {**rec, "moves": for_page(view, moves)}
+            self.engine.step_index(i)
+            self.step += 1
+            self.stopped = False
+            self._next()
+
+    def play(self, step: int, index: int) -> None:
+        with self.lock:
+            if step != self.step or self.engine.decider() != self.human:
+                raise ValueError("this move is not for the current decision")
+            if not 0 <= index < len(self.engine.legal_moves()):
+                raise ValueError(f"no move {index}")
+            self.engine.step_index(index)
+            self.step += 1
+            if self.engine.s.winner is None and self.engine.decider() != self.human:
+                self.played = []                    # the agent's turn to act: a new list
+            self._next()
+
+    def state(self, thoughts: bool = False) -> dict:
+        with self.lock:
+            s = self.engine.s
+            view = self.engine.view(self.human)
+            moves = self.engine.moves_for(self.human)
+            return {"id": self.id, "step": self.step, "version": self.version, "seed": self.seed,
+                    "human": NAMES[self.human], "agent": NAMES[1 - self.human], "view": view,
+                    "moves": for_page(view, moves),
+                    "thinking_s": round(time.time() - self.since, 1) if self.since else None,
+                    "stopped": self.stopped and self.brain.state == "error",
+                    "played": self.played, "thought": self.thought if thoughts else None,
+                    "winner": {None: None, -1: "draw", self.human: "human"}.get(s.winner, "agent")}
+
+
+# --------------------------------------------------------------------------- the page
+class Demo:
+    """What the page asks for, as plain functions (the HTTP part is below)."""
+
+    def __init__(self, load, model: str, warm_up: bool = True):
+        self.brain, self.model = Brain(load, warm_up), model
+        self.positions, self.duel = Positions(self.brain), None
+
+    def get(self, path: str, q: dict) -> dict:
+        match path:
+            case "/api/status":
+                return {"model": self.model, "state": self.brain.state, "detail": self.brain.detail}
+            case "/api/cards":
+                return lookup.card_catalogue()
+            case "/api/position":
+                return self.positions.show(int(q.get("i", 0)) % len(self.positions.list))
+            case "/api/reveal":
+                return self.positions.reveal(int(q["i"]))
+            case "/api/duel":
+                return self.duel.state(q.get("thoughts") == "1") if self.duel else {}
+        raise KeyError(path)
+
+    def post(self, path: str, body: dict) -> dict:
+        match path:
+            case "/api/duel/new":
+                if self.duel:
+                    self.duel.closed = True
+                human = NAMES.index(body["human"])
+                first = human if body.get("human_first", True) else 1 - human
+                self.duel = Duel(self.brain, body["version"], human, first,
+                                 int(body.get("seed") or random.randrange(1, 10_000)))
+                return self.duel.state()
+            case "/api/duel/move":
+                if not self.duel or self.duel.id != body["id"]:
+                    raise ValueError("this duel is over")
+                self.duel.play(int(body["step"]), int(body["index"]))
+                return self.duel.state()
+        raise KeyError(path)
+
+
+def handler(demo: Demo, port: int):
+    hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, code: int, data, kind: str = "application/json") -> None:
+            raw = data if isinstance(data, bytes) else json.dumps(data).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", f"{kind}; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _answer(self, make) -> None:
+            if self.headers.get("Host") not in hosts:          # only this computer's own page
+                return self._send(403, {"error": "open the page from this computer"})
+            try:
+                self._send(200, make())
+            except KeyError as e:
+                self._send(404, {"error": f"not found: {e}"})
+            except (ValueError, IndexError) as e:
+                self._send(400, {"error": str(e)})
+
+        def do_GET(self) -> None:
+            url = urlparse(self.path)
+            if url.path == "/":
+                return self._send(200, PAGE.read_bytes(), "text/html")
+            self._answer(lambda: demo.get(url.path, {k: v[0] for k, v in parse_qs(url.query).items()}))
+
+        def do_POST(self) -> None:
+            if self.headers.get("Content-Type") != "application/json":   # another site cannot send it
+                return self._send(415, {"error": "JSON only"})
+            body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            self._answer(lambda: demo.post(urlparse(self.path).path, json.loads(body)))
+
+        def log_message(self, *args) -> None:
+            pass
+
+    return Handler
+
+
+def serve(demo: Demo, port: int) -> ThreadingHTTPServer:
+    """The server, on 127.0.0.1 only: nobody else on the network can open the page."""
+    server = ThreadingHTTPServer(("127.0.0.1", port), BaseHTTPRequestHandler)
+    server.RequestHandlerClass = handler(demo, server.server_address[1])
+    return server
+
+
+def in_use(port: int) -> bool:
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description="The live demo of the agent, on this computer.")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--model", default=FINAL_MODEL)
+    ap.add_argument("--players", default="", help="names of the people who vote, separated by commas")
+    ap.add_argument("--lang", choices=["fr", "en"], default="en", help="language of the page")
+    ap.add_argument("--no-browser", action="store_true", help="do not open the page")
+    a = ap.parse_args(argv)
+
+    url = f"http://127.0.0.1:{a.port}/?" + urlencode({"lang": a.lang, "players": a.players})
+    if in_use(a.port):                  # a second demo would load the model twice
+        print(f"Port {a.port} is already used, most likely by the demo: opening {url}\n"
+              "For another application on this port, choose another one with --port.")
+        if not a.no_browser:
+            webbrowser.open(url)
+        return
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
+    def load():
+        from src.agent.llm import LocalLLM
+        return LocalLLM(a.model, low_memory=True)
+
+    server = serve(Demo(load, a.model.split("/")[-1]), a.port)
+    print(f"The demo is on {url}\nThe model takes about a minute to be ready. Ctrl+C to stop.")
+    if not a.no_browser:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

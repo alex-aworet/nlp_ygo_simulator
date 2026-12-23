@@ -545,6 +545,10 @@ against another agent, and a human against an agent.
   its best moves. A human player only sees how sure the agent was and how many lookups it made: a
   lookup or a probability could name a card the agent holds or has set. The full decisions are
   saved in `results/agent_logs/duels/`, next to the replay.
+- The demo page: `python -m app.demo` (README, "Matches"). It has the same rule for hidden
+  information: a card that the agent Sets is not named, a trap that it chooses not to activate is not
+  mentioned, and the probabilities are only shown on request. A test plays whole duels through the
+  page's server and checks, at every step, that no hidden card is named in what the page receives.
 
 ### 8.5 First games
 
