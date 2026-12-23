@@ -11,7 +11,11 @@ Two parts, both with the model running live:
 2. "A game against the agent": a whole duel on the team's engine. The page shows what the player is
    allowed to see; what the agent thinks is hidden unless asked, because it names its hand.
 
-The page (app/demo.html) is served by Python's standard library, on this computer only.
+The duel is played on a table in 3D. Turned over, the table shows the same position as the model gets
+it: a text, cut into the model's tokens, and the probability of each number it can answer.
+
+The page is served by Python's standard library, on this computer only: demo.html (structure),
+demo.css (look), scene.js (the table) and demo.js (what happens). It loads nothing from the web.
 """
 import argparse
 import itertools
@@ -34,12 +38,12 @@ from src.agent.duel import seen_by
 from src.agent.outcomes import battle_result, losing, result_text, verdict_of
 from src.agent.players import FINAL_MODEL, make_agent
 from src.agent.render import LOG_LINES, render_turn
-from src.engine.bots import ScriptedBot
 from src.engine.cards import load_deck
 from src.engine.engine import Engine
 from src.engine.play import DECKS, NAMES
 
-PAGE = Path(__file__).with_name("demo.html")
+FILES = {"/": ("demo.html", "text/html"), "/demo.css": ("demo.css", "text/css"),
+         "/scene.js": ("scene.js", "text/javascript"), "/demo.js": ("demo.js", "text/javascript")}
 LOG_DIR = Path("results/agent_logs/demo")
 AGENTS = {"v1": "llm", "v2": "llm:outcomes,verdict,mask"}
 
@@ -190,15 +194,24 @@ class Brain:
                 self.state, self.detail = "error", f"{type(e).__name__}: {e}"
 
 
-def told(view: dict, moves: list[dict], rec: dict, version: str) -> dict:
-    """One decision of an agent, for the page: its answer, how it was made and what it read."""
+def text_read(llm, view: dict, moves: list[dict], version: str) -> dict:
+    """What a version of the agent reads at this decision, whole and cut into the model's tokens.
+
+    v2 is not offered the attacks that can only lose, and the moves that stay are numbered again:
+    `kept` gives, for each number in the text, the move of the page.
+    """
     v2 = version == "v2"
     kept = [m for m in moves if not (v2 and losing(view, m))]
-    offered = [{**m, "index": j} for j, m in enumerate(kept)]
+    text = render_turn(view, [{**m, "index": j} for j, m in enumerate(kept)], LOG_LINES, v2, v2)
+    return {"read": text, "pieces": llm.pieces(text), "kept": [m["index"] for m in kept]}
+
+
+def told(llm, view: dict, moves: list[dict], rec: dict, version: str) -> dict:
+    """One decision of an agent, for the page: its answer, how it was made and what it read."""
+    read = text_read(llm, view, moves, version) if rec["mode"] == "llm" else {"read": None}
     return {"state": "done", "answer": rec["answer"], "mode": rec["mode"],
             "probs": rec.get("all_probs"), "masked": rec.get("masked", []),
-            "latency_s": rec["latency_s"], "tokens": rec.get("prompt_tokens"),
-            "read": render_turn(view, offered, LOG_LINES, v2, v2) if rec["mode"] == "llm" else None}
+            "latency_s": rec["latency_s"], **read}
 
 
 # --------------------------------------------------------------------------- 1. positions
@@ -217,6 +230,7 @@ class Positions:
     def __init__(self, brain: Brain):
         self.brain, self.list = brain, playlist()
         self.shown, self.boards, self.answers = None, {}, {}
+        self.texts: dict[int, dict] = {}            # what v1 reads: nothing that is not on the table
         self.lock = threading.Lock()
 
     def board(self, i: int) -> tuple[dict, dict, list[dict]]:
@@ -232,10 +246,12 @@ class Positions:
             return
         _, view, moves = self.board(i)
         self.answers[i, version] = {"state": "thinking", "since": time.time()}
+        if i not in self.texts:
+            self.texts[i] = text_read(llm, view, moves, "v1")
         try:
             agent = make_agent(AGENTS[version], llm=llm, log_path=LOG_DIR / "positions.jsonl")
             agent.choose(view, moves)
-            self.answers[i, version] = told(view, moves, agent.records[-1], version)
+            self.answers[i, version] = told(llm, view, moves, agent.records[-1], version)
         except Exception:
             self.answers[i, version] = {"state": "error"}
             raise
@@ -254,22 +270,32 @@ class Positions:
         return {"i": i, "n": len(self.list), "id": self.list[i]["id"], "view": view,
                 "moves": for_page(view, moves)}
 
-    def reveal(self, i: int) -> dict:
-        pos, view, moves = self.board(i)
+    def _jobs(self, i: int) -> dict[str, dict]:
         self.shown = i
         self._start(i)                              # dropped if another page showed something else
-        agents = {}
+        jobs = {}
         for version in AGENTS:
             job = dict(self.answers.get((i, version), {"state": "waiting"}))
             if "since" in job:
                 job["for_s"] = round(time.time() - job.pop("since"), 1)
-            agents[version] = job
+            jobs[version] = job
+        return jobs
+
+    def progress(self, i: int) -> dict:
+        """Where the agents are while people choose. Their answers are not in it, nor the text of v2,
+        which tells the result of each attack."""
+        jobs = {v: {k: job[k] for k in ("state", "for_s") if k in job}
+                for v, job in self._jobs(i).items()}
+        return {"i": i, "agents": jobs, "text": self.texts.get(i)}
+
+    def reveal(self, i: int) -> dict:
+        pos, view, moves = self.board(i)
+        agents = self._jobs(i)
         if all(job["state"] == "done" for job in agents.values()) and i + 1 < len(self.list):
             self._start(i + 1)
         return {"i": i, "good": pos["good"], "kind": pos["kind"], "agents": agents,
-                "bot": ScriptedBot().choose(view, moves),
-                "results": [{"fr": result_fr(view, m), "en": result_text(view, m, verdict=True)}
-                            for m in moves]}
+                "results": [{"fr": result_fr(view, m), "en": result_text(view, m, verdict=True),
+                             "facts": battle_result(view, m)} for m in moves]}
 
 
 # --------------------------------------------------------------------------- 2. a duel
@@ -309,31 +335,39 @@ class Duel:
         with self.lock:
             view, moves = self.engine.view(seat), self.engine.moves_for(seat)
         i = self.agent.choose(view, moves)
-        rec = told(view, moves, self.agent.records[-1], self.version)
+        rec = told(llm, view, moves, self.agent.records[-1], self.version)
         with self.lock:
-            if moves[i]["type"] != "pass":          # a pass would tell the person of a trap
-                en = seen_by(self.human, self.engine.legal_moves()[i], self.engine.s)
-                self.played.append({"fr": move_fr(view, moves[i], hidden=True), "en": en,
-                                    "sure": rec["probs"][i] if rec["probs"] else None,
-                                    "latency_s": rec["latency_s"]})
+            en = seen_by(self.human, self.engine.legal_moves()[i], self.engine.s)
             if rec["mode"] == "llm":
                 self.thought = {**rec, "moves": for_page(view, moves)}
-            self.engine.step_index(i)
-            self.step += 1
+            seen = self._step(moves[i], i)
+            if moves[i]["type"] != "pass":          # a pass would tell the person of a trap
+                self.played.append({**seen, "fr": move_fr(view, moves[i], hidden=True), "en": en,
+                                    "sure": rec["probs"][i] if rec["probs"] else None,
+                                    "latency_s": rec["latency_s"]})
             self.stopped = False
             self._next()
 
-    def play(self, step: int, index: int) -> None:
+    def _step(self, move: dict, index: int) -> dict:
+        """Play a move. Returns the cards it concerns and the table after it, as the person sees it;
+        `open` tells that an attack still waits for an answer."""
+        self.engine.step_index(index)
+        self.step += 1
+        return {"n": self.step, "type": move["type"], "card": move["card"], "targets": move["targets"],
+                "view": self.engine.view(self.human), "open": self.engine.s.window is not None}
+
+    def play(self, step: int, index: int) -> dict:
         with self.lock:
             if step != self.step or self.engine.decider() != self.human:
                 raise ValueError("this move is not for the current decision")
-            if not 0 <= index < len(self.engine.legal_moves()):
+            moves = self.engine.moves_for(self.human)
+            if not 0 <= index < len(moves):
                 raise ValueError(f"no move {index}")
-            self.engine.step_index(index)
-            self.step += 1
+            mine = self._step(moves[index], index)
             if self.engine.s.winner is None and self.engine.decider() != self.human:
                 self.played = []                    # the agent's turn to act: a new list
             self._next()
+            return mine
 
     def state(self, thoughts: bool = False) -> dict:
         with self.lock:
@@ -365,6 +399,8 @@ class Demo:
                 return lookup.card_catalogue()
             case "/api/position":
                 return self.positions.show(int(q.get("i", 0)) % len(self.positions.list))
+            case "/api/progress":
+                return self.positions.progress(int(q["i"]))
             case "/api/reveal":
                 return self.positions.reveal(int(q["i"]))
             case "/api/duel":
@@ -384,8 +420,8 @@ class Demo:
             case "/api/duel/move":
                 if not self.duel or self.duel.id != body["id"]:
                     raise ValueError("this duel is over")
-                self.duel.play(int(body["step"]), int(body["index"]))
-                return self.duel.state()
+                mine = self.duel.play(int(body["step"]), int(body["index"]))
+                return {**self.duel.state(), "mine": mine}
         raise KeyError(path)
 
 
@@ -414,8 +450,9 @@ def handler(demo: Demo, port: int):
 
         def do_GET(self) -> None:
             url = urlparse(self.path)
-            if url.path == "/":
-                return self._send(200, PAGE.read_bytes(), "text/html")
+            if url.path in FILES:
+                name, kind = FILES[url.path]
+                return self._send(200, Path(__file__).with_name(name).read_bytes(), kind)
             self._answer(lambda: demo.get(url.path, {k: v[0] for k, v in parse_qs(url.query).items()}))
 
         def do_POST(self) -> None:

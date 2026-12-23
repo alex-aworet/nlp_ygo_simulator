@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from app.demo import AGENTS, FIRST, Brain, Demo, playlist, serve
-from src.agent.outcomes import losing
+from app.demo import AGENTS, FILES, FIRST, Brain, Demo, playlist, serve
+from src.agent.outcomes import battle_result, losing
 from src.engine.bots import ScriptedBot
 from src.engine.state import Pos
 from src.eval import games
@@ -48,7 +48,7 @@ class Page:
                                          data=None if body is None else json.dumps(body).encode())
         with urllib.request.urlopen(request, timeout=10) as answer:
             text = answer.read().decode("utf-8")
-        return json.loads(text) if path != "/" else text
+        return json.loads(text) if path.startswith("/api/") else text
 
     def until(self, path, ready):
         for _ in range(500):
@@ -74,6 +74,7 @@ def refused(call) -> int:
 
 def test_only_the_page_of_this_computer_is_answered(page):
     assert "<!DOCTYPE html>" in page.ask("/")
+    assert all(page.ask(path) for path in FILES)
     assert page.server.server_address[0] == "127.0.0.1"
     assert page.until("/api/status", lambda s: s["state"] == "ready")["model"] == "fake"
     assert refused(lambda: page.ask("/api/status", Host="example.com")) == 403
@@ -81,14 +82,25 @@ def test_only_the_page_of_this_computer_is_answered(page):
     assert refused(lambda: page.ask("/api/other")) == 404
 
 
-def test_the_page_loads_nothing_from_the_web():
-    text = Path("app/demo.html").read_text(encoding="utf-8")
+@pytest.mark.parametrize("name", [name for name, _ in FILES.values()])
+def test_the_page_loads_nothing_from_the_web(name):
+    text = Path("app", name).read_text(encoding="utf-8")
     assert "http://" not in text and "https://" not in text and "innerHTML" not in text
 
 
 def test_every_dev_position_is_shown_once():
     ids = [p["id"] for p in playlist()]
     assert len(set(ids)) == len(ids) == 60 and ids[:len(FIRST)] == FIRST
+
+
+def test_no_answer_is_sent_while_people_choose(page):
+    page.ask("/api/position?i=0")
+    done = page.until("/api/progress?i=0", lambda p: all(a["state"] == "done"
+                                                         for a in p["agents"].values()))
+    assert all(set(a) <= {"state", "for_s"} for a in done["agents"].values())
+    # the text of v1 can be shown: it says nothing that is not on the table, v2's gives the results
+    assert "Result:" not in done["text"]["read"]
+    assert "".join(done["text"]["pieces"]) == done["text"]["read"]
 
 
 def test_a_position_and_its_answers(page):
@@ -104,6 +116,13 @@ def test_a_position_and_its_answers(page):
     assert v1["answer"] == 0 and v2["answer"] == next(m["index"] for m in moves
                                                       if m["index"] not in losers)
     assert "Result:" in v2["read"] and "Result:" not in v1["read"]
+    # v2 reads the moves that the rule left, numbered again: `kept` gives their number on the page
+    assert v2["kept"] == [m["index"] for m in moves if m["index"] not in losers]
+    assert "".join(v2["pieces"]) == v2["read"]
+    for j, k in enumerate(v2["kept"]):
+        assert f"\n{j}: {moves[k]['description']}" in v2["read"]
+    # what the page plays on the table is what the engine's rules say
+    assert [r["facts"] for r in done["results"]] == [battle_result(view, m) for m in moves]
     assert sum(v1["probs"]) == pytest.approx(1, abs=0.01)
     # the next position is prepared while people talk about this one
     page.until("/api/reveal?i=0", lambda r: page.demo.positions.answers.get((1, "v2"), {})
@@ -136,17 +155,19 @@ def test_a_whole_duel_never_shows_a_hidden_card(version):
     """The scripted bot plays in the person's place, until the end."""
     page = Page(FakeLLM(policy=sets_when_possible))
     page.ask("/api/duel/new", {"human": "Kaiba", "version": version, "human_first": False, "seed": 5})
-    bot, seen_before, sets = ScriptedBot(), set(), 0
+    bot, seen_before, sets, mine = ScriptedBot(), set(), 0, None
     for _ in range(600):
         state = page.until("/api/duel", lambda d: d["winner"] or d["thinking_s"] is None)
         duel = page.demo.duel
         # a card seen earlier in the duel may be named by the log, so it is not a secret any more
         secret = hidden_names(duel) - seen_before
-        text = json.dumps(state)
+        text = json.dumps([state, mine])            # `mine` is the table right after the last move
         assert not [n for n in secret if json.dumps(n)[1:-1] in text]
         s, it = duel.engine.s, duel.engine.s.players[1 - duel.human]
         seen_before |= {c.data.name for c in it.graveyard + it.field_monsters() + it.field_spells()
                         if c in it.graveyard or c.face_up}
+        steps = [p["n"] for p in state["played"]]
+        assert steps == sorted(set(steps)) and all(n <= state["step"] for n in steps)
         for p in state["played"]:
             if p["en"].startswith("Set "):
                 sets += 1
@@ -155,8 +176,9 @@ def test_a_whole_duel_never_shows_a_hidden_card(version):
                 assert p["fr"].startswith(("Poser un monstre face", "Poser une carte face"))
         if state["winner"]:
             break
-        page.ask("/api/duel/move", {"id": state["id"], "step": state["step"],
-                                    "index": bot.choose(state["view"], duel.engine.moves_for(duel.human))})
+        choice = bot.choose(state["view"], duel.engine.moves_for(duel.human))
+        mine = page.ask("/api/duel/move", {"id": state["id"], "step": state["step"], "index": choice})["mine"]
+        assert mine["n"] == state["step"] + 1 and mine["type"] == state["moves"][choice]["type"]
     assert state["winner"] in ("human", "agent", "draw") and sets
     assert state["thought"] is None and page.ask("/api/duel?thoughts=1")["thought"]["probs"]
 
