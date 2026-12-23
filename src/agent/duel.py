@@ -23,7 +23,7 @@ from pathlib import Path
 
 from src.engine.cards import load_deck
 from src.engine.engine import Engine
-from src.engine.moves import describe
+from src.engine.moves import MT, describe
 from src.engine.play import DECKS, NAMES, Recorder, print_new_log, save_replay, show_board
 from src.engine.player import default_move
 
@@ -50,6 +50,17 @@ def explain(rec: dict, full: bool) -> str | None:
             parts.append(f'check_rules("{c["question"]}"): {", ".join(c["results"]) or "nothing"}')
     others = ", ".join(f"[{i}] {p:.0%}" for i, p in probs.items() if i != rec["answer"])
     return " | ".join(parts + [sure + (f" (then {others})" if others else "")])
+
+
+def seen_by(viewer: int, move, state) -> str:
+    """A move of either player as `viewer` sees it, before it is played. describe() always names the
+    card, so a card that the other player Sets face-down gets its own text."""
+    if viewer != state.active:
+        if move.type is MT.SET_MONSTER:
+            return "Set a monster face-down in defense position"
+        if move.type is MT.SET_ST:
+            return "Set a card face-down in the Spell & Trap Zone"
+    return describe(move, state, viewer=viewer)
 
 
 def file_safe(spec: str) -> str:
@@ -93,12 +104,11 @@ def play(specs: list[str], players: dict, seed: int, first: int, delay: float = 
             if not 0 <= i < len(moves):                        # never with scoring; kept for safety
                 out(f"  ! {NAMES[p]} gave {i!r}: the engine plays its default move")
                 i = default_move(dicts)
-            viewer = p if watching else 1 - p                  # describe it as the human sees it
-            move_text = describe(moves[i], eng.s, viewer=viewer)
+            move_text = seen_by(p if watching else 1 - p, moves[i], eng.s)
             rec.before_move(eng, p, moves[i])
             eng.step_index(i)
             why = explain(players[p].records[-1], full=watching) if hasattr(players[p], "records") else None
-            if why:
+            if why and (watching or moves[i].type is not MT.PASS):   # a pass would tell of a trap
                 out(f"\n  {NAMES[p]} ({label(specs[p])}): {move_text}\n    -> {why}")
             seen = print_new_log(eng, seen, delay)
             continue
