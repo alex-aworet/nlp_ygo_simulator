@@ -171,6 +171,7 @@ python -m src.agent.matches --agent llm:tools --opponent llm:no-rules --n 8   # 
 python -m src.eval.winrate report                                              # win rates, McNemar tests
 python -m src.agent.game_analysis replay llm_tools-off_vs_scripted             # where the games are lost
 python -m src.agent.game_analysis phases                                       # the bot with one phase changed
+python -m src.agent.game_analysis halves --n 60 --low-memory                   # the agent with half of its decisions made by the bot
 ```
 
 Results go to `results/games/<condition>.jsonl`, for example `llm_tools-on_vs_scripted.jsonl`,
@@ -402,7 +403,8 @@ src/agent/
   positions.py    builds a benchmark position card by card with the engine
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
   battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
-  game_analysis.py recorded games played again without the model: where they are won and lost
+  game_analysis.py where the games are won and lost: recorded games played again without the
+                  model, and players that share their decisions with the scripted bot
 app/demo.py       the demo page's server: the positions, the duel and the model's queue
 app/demo.html     the demo page, with app/demo.css (its look), app/scene.js (the table in 3D) and
                   app/demo.js (what happens on it, in both languages)

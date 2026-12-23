@@ -147,6 +147,10 @@ class MatchAgent:
         return index
 
     @property
+    def records(self) -> list:
+        return self.agent.records
+
+    @property
     def config(self) -> dict:
         return {"spec": self.name, **self.agent.describe(), "decks": self.decks}
 
