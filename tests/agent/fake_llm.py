@@ -1,4 +1,5 @@
 """A fake LLM with the same interface as src.agent.llm.LocalLLM, for fast tests."""
+import re
 
 
 class FakeSession:
@@ -33,3 +34,6 @@ class FakeLLM:
 
     def count_tokens(self, text):
         return len(text.split())
+
+    def pieces(self, text):
+        return re.findall(r"\s?\S+|\s", text)

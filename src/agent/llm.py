@@ -120,6 +120,11 @@ class LocalLLM:
     def count_tokens(self, text: str) -> int:
         return len(self.encode(text))
 
+    def pieces(self, text: str) -> list[str]:
+        """The text cut into the model's tokens, to show what it reads (app/demo.py)."""
+        spans = self.tok(text, add_special_tokens=False, return_offsets_mapping=True)["offset_mapping"]
+        return [text[a:b] for a, b in spans]
+
     # ---------------------------------------------------------------- forward
     def new_cache(self):
         from transformers import DynamicCache
