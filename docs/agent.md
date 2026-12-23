@@ -10,8 +10,8 @@ and §6 (results, with the errors). §4 holds the measurements of size and speed
 games: the four versions of the agent, the matches against the bots, another agent or a human,
 and the plan of the runs. §9 is agent v2: the result of each attack written in the move text, its
 benchmark of 180 battle positions generated from bot games and labelled by the engine, and its
-protocol and results; §9.7 holds the games of v1 and v2 and where they are lost, and §9.8 sums up
-what the test showed.
+protocol and results; §9.7 holds the games of v1 and v2 and where they are lost, §9.8 sums up
+what the test showed, and §9.9 tests directly which half of the decisions loses the games.
 
 ## 1. What one decision looks like
 
@@ -1086,8 +1086,7 @@ against 17.5).
   measures these decisions yet. The method of §9.2 would carry over: Main Phase positions taken
   from bot games, and facts computed by a program and written in the move text, for example which
   face-up monster of the opponent could destroy the monster summoned. The direct test of this
-  section's reading would be the agent with the scripted bot's Main Phases (30 games, about 1.5 h
-  on the laptop); it was not run.
+  section's reading, the agent with the scripted bot's Main Phases, is in §9.9.
 - Telling the agent the rules makes no difference that 30 games can show, against either bot.
 
 ### 9.8 What the test says about agent v2
@@ -1108,3 +1107,59 @@ against 17.5).
 - In the games (§9.7), v2 no longer attacks into stronger monsters, but this is not what loses the
   games against the scripted bot: v1 and v2 both win 1 game of 30. Those games are lost in the Main
   Phases, which this benchmark does not measure.
+
+### 9.9 Direct test: which half of the decisions loses the games
+
+§9.7 reads the games against the scripted bot as lost in the Main Phases. That reading was written
+after the results, so it is only a hypothesis. This section tests it: the agent plays again, with
+half of its decisions made by the scripted bot.
+
+**Protocol.** Written on Dec 24, before any of the new games was played.
+
+1. **Players.** Each decision of a player is either in a Main Phase (summon, Set, activate a spell,
+   change a position, go to the next phase) or outside: to attack or not in the Battle Phase, and
+   to activate a trap or not in the response windows. Crossing the two halves with who decides
+   gives four players (`HalfAgent` in `src/agent/game_analysis.py`):
+
+   | Player | Main Phases | Battle Phases and response windows |
+   |---|---|---|
+   | `alone`: v2, as in §9.7 | agent | agent |
+   | `main` | scripted bot | agent |
+   | `battle` | agent | scripted bot |
+   | `bot` | scripted bot | scripted bot |
+
+   The agent is `llm:outcomes,verdict,mask` in the three cases: same model and revision, same
+   prompts, nothing tuned again.
+2. **Games.** Each player plays the same 60 games against the scripted bot, with the team's runner:
+   the 30 of §9.7 (seeds 42 to 71) and 30 new ones (72 to 101). The hypothesis comes from the first
+   30, so it should also hold on games it does not come from. The 30 games that v2 has already
+   played are kept.
+3. **Main result**, the only test: the wins of `main` against those of `alone` on the 60 games,
+   exact McNemar, two-sided, α = 0.05.
+4. **Secondary**, described but not tested: `battle` against `alone`; the LP margin at the end of
+   the game (LP of the agent minus LP of its opponent, an LP below 0 counted as 0), with a 95 %
+   paired bootstrap interval on each difference (10,000 resamples of the games, seed 0); the first
+   30 games and the 30 new ones apart; where the LP are lost, from the replays of §9.7.
+5. **What is expected.** The check without the model of §9.7, extended to the 60 games
+   (`phases --n 60`), gives the references. With the scripted bot's Main Phases, the bot wins 25 of
+   the 60 games and a player that attacks whenever it can wins 24. With random Main Phases and the
+   bot's Battle Phases, 4. v2 attacks almost always and never at a known loss, so `main` should
+   come close to the first two. It may win a little less often because of its traps: in its 17
+   response windows against the scripted bot (§9.7), v2 activated a trap 17 times, where the bot
+   waits for a useful moment.
+6. **How the result will be read**, fixed now:
+   - `main` wins more games than `alone`, and `battle` stays near `alone` (a few wins, like the 4
+     of the last reference): the reading of §9.7 holds, and the next version of the agent must work
+     on the Main Phases.
+   - Both win clearly more: each half loses games on its own.
+   - `main` does not win more: the reading of §9.7 is wrong, whatever the replays suggest.
+7. **Why 60 games and not 30.** If `main` won as often as the two references do on the first 30
+   games (11 and 8 wins), a test on 30 games would miss the difference 8 % and 39 % of the time.
+   With 60 games, this falls to 2 % or less (games won independently of each other, `alone` winning
+   1 in 30 as in §9.7).
+8. **Same agent as in §9.7.** The new games use the low-memory mode of the model
+   (`src/agent/llm.py`), which computes the same numbers with less memory. This was checked before
+   the series: games 2 and 20 of §9.7, played again with the real model, give the same 66 answers
+   and the same ends, and no probability moves by more than 0.0001.
+9. The main test is computed once, when its two series are complete (`halves --read` refuses
+   before that), and nothing is changed after the first game.
