@@ -547,8 +547,14 @@ against another agent, and a human against an agent.
   saved in `results/agent_logs/duels/`, next to the replay.
 - The demo page: `python -m app.demo` (README, "Matches"). It has the same rule for hidden
   information: a card that the agent Sets is not named, a trap that it chooses not to activate is not
-  mentioned, and the probabilities are only shown on request. A test plays whole duels through the
-  page's server and checks, at every step, that no hidden card is named in what the page receives.
+  mentioned, and the text it reads, with its probabilities, is only sent when the person turns the
+  table over. A test plays whole duels through the page's server and checks, at every step, that no
+  hidden card is named in what the page receives.
+- What the page shows is not written for the page: the tokens come from the model's own tokenizer
+  (`LocalLLM.pieces`; the pieces joined together give the prompt back), the probabilities from the
+  recorded decision, and the battles played on the table from `battle_result`, the function that
+  gives v2 its results. While people choose, the page receives neither the answers nor the text of v2,
+  which would give the result of each attack.
 
 ### 8.5 First games
 

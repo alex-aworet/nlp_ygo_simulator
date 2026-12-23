@@ -205,18 +205,27 @@ python -m app.demo                                        # the page in English
 python -m app.demo --lang fr --players Ana,Ben,Chloe      # in French, with the people who vote
 ```
 
-1. *Who chooses best?* shows one of the 60 dev battle positions. Everybody picks a move, by
-   clicking or with the digit keys, then the page gives the answers of agent v1 and agent v2 with the
-   probability of each move, the result of each attack, the moves that the engine labels as good
-   and the scripted bot's choice, and keeps the score. "What the model reads" shows the two prompts
-   next to each other.
+The page is a duel table with two sides. On the first side people see the duel, in 3D: a monster that
+stands attacks, a monster that lies down defends, a hidden card is face-down. The table turns over
+(key `T`), and the second side is the same duel as the model gets it: a text, cut into its tokens,
+and its answer, one token with the probability of each move number.
+
+1. *Who chooses best?* shows one of the 60 dev battle positions. Everybody picks a move, with the
+   digit keys or by clicking on a move or on the monster to attack. Then the choice of agent v1 and
+   the choice of agent v2 are played on the table one after the other, and taken back. At the end the
+   page lists every move with the probability that each agent gave it, the result of each attack and
+   the moves that the engine labels as good, and it keeps the score.
 2. *A game against the agent* is a whole duel against v1 or v2. The page only shows what the player
-   is allowed to see. "Show what it thinks" gives the probabilities behind the agent's last
-   decision; it is off at first, because the moves it compares name the cards in its hand.
+   is allowed to see. The other side of the table is the exception: it is the agent's own text, so it
+   also names the cards in its hand. Turn it over after the game, or to explain how the agent works.
 
 - The agent is ready after about a minute, then takes 10 to 15 s per decision. In the first part
   it thinks while people vote, and prepares the next position while they look at the answers.
+- Other keys: `Enter` for the main button, `Esc` to come back to the duel.
 - The page only opens on this computer (`127.0.0.1`): for a call, share the screen.
+- It is plain HTML, CSS and JavaScript, without any library or anything to load from the web. No
+  card picture is used: the engraving of a card is drawn from its own Level, ATK and DEF.
+- If the demo is stopped, the page says so and goes on by itself once the demo is started again.
 - The weights stay in bfloat16 in memory (`low_memory`, see "Common problems").
 
 ### Agent v2: the battle calculator
@@ -395,7 +404,8 @@ src/agent/
   battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
   game_analysis.py recorded games played again without the model: where they are won and lost
 app/demo.py       the demo page's server: the positions, the duel and the model's queue
-app/demo.html     the demo page
+app/demo.html     the demo page, with app/demo.css (its look), app/scene.js (the table in 3D) and
+                  app/demo.js (what happens on it, in both languages)
 data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
 data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
 docs/agent.md                            design, settings, measurements, protocol, results
