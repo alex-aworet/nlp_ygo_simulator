@@ -8,9 +8,11 @@ const T = {
     tabLab: "Qui choisit le mieux\u00a0?",
     tabDuel: "Une partie contre l’agent",
     loading: "Le modèle se charge, moins d’une minute",
+    downloading: d => `Premier lancement\u00a0: le modèle se télécharge, ${d.replaceAll(".", ",")}\u00a0Go`,
     reading: v => `Le modèle lit la consigne de la ${v}`,
     ready: m => `${m} est prêt, sur ce PC`,
     error: d => `Le modèle s’est arrêté\u00a0: ${d}`,
+    notDownloaded: "Le modèle n’a pas pu être téléchargé. Vérifiez la connexion, puis relancez la démo.",
     gone: "La démo est arrêtée sur ce PC. Relancez-la, la page repartira toute seule.",
     you: "Vous",
     them: "En face",
@@ -123,9 +125,11 @@ const T = {
     tabLab: "Who chooses best?",
     tabDuel: "A game against the agent",
     loading: "The model is loading, less than a minute",
+    downloading: d => `First start: the model is downloading, ${d}\u00a0GB`,
     reading: v => `The model reads the instructions of ${v}`,
     ready: m => `${m} is ready, on this computer`,
     error: d => `The model stopped: ${d}`,
+    notDownloaded: "The model could not be downloaded. Check the network, then start the demo again.",
     gone: "The demo is stopped on this computer. Start it again, the page will go on by itself.",
     you: "You",
     them: "Opponent",
@@ -1259,9 +1263,13 @@ async function status() {
         ? t.ready(s.model)
         : s.state === "loading"
           ? t.loading
-          : s.state === "reading"
-            ? t.reading(s.detail)
-            : t.error(s.detail);
+          : s.state === "downloading"
+            ? t.downloading(s.detail)
+            : s.state === "reading"
+              ? t.reading(s.detail)
+              : s.detail.startsWith("ConnectionError")
+                ? t.notDownloaded
+                : t.error(s.detail);
     m.className = s.state === "ready" ? "" : s.state === "error" ? "error" : "wait";
     if (!alive) location.reload(); // the demo was started again
   } catch {

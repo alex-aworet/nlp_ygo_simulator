@@ -219,6 +219,9 @@ and its answer, one token with the probability of each move number.
    is allowed to see. The other side of the table is the exception: it is the agent's own text, so it
    also names the cards in its hand. Turn it over after the game, or to explain how the agent works.
 
+- The first start on a computer downloads the model (3.1 GB, about 20 minutes at 20 Mbit/s), and
+  the page shows the progress. After that, the demo needs no network. It takes about 4 GB of free
+  memory.
 - The agent is ready after about a minute, then takes 10 to 15 s per decision. In the first part
   it thinks while people vote, and prepares the next position while they look at the answers.
 - Other keys: `Enter` for the main button, `Esc` to come back to the duel.

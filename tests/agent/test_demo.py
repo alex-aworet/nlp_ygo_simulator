@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from app import demo as app
 from app.demo import AGENTS, FILES, FIRST, Brain, Demo, playlist, serve
 from src.agent.outcomes import battle_result, losing
 from src.engine.bots import ScriptedBot
@@ -223,3 +224,77 @@ def test_a_model_that_cannot_load_is_reported():
             break
         time.sleep(0.01)
     assert brain.state == "error" and "MemoryError" in brain.detail
+
+
+def test_the_first_start_gets_the_model_and_says_how_far_it_is():
+    done, arrived = [], threading.Event()
+
+    def fetch(received):
+        received(1.234, 3.1)
+        done.append("fetch")
+        arrived.wait(5)
+
+    def load():
+        done.append("load")
+        return FakeLLM(policy=first_option)
+
+    first = Demo(load, "fake", warm_up=False, fetch=fetch)
+
+    def until(state):
+        for _ in range(500):
+            if (answer := first.get("/api/status", {}))["state"] == state:
+                return answer
+            time.sleep(0.01)
+        raise AssertionError(answer)
+
+    assert until("downloading")["detail"] == "1.2 / 3.1"
+    arrived.set()
+    assert until("ready")["detail"] == "" and done == ["fetch", "load"]
+    # the page has a sentence for this, and for a download that fails, in both languages
+    texts = Path(app.__file__).with_name("demo.js").read_text(encoding="utf-8")
+    assert texts.count("downloading: d =>") == texts.count("notDownloaded: ") == 2
+
+
+def test_only_a_complete_model_is_on_this_computer(tmp_path, monkeypatch):
+    from huggingface_hub import constants
+    monkeypatch.setattr(constants, "HF_HUB_CACHE", str(tmp_path))
+    model, revision = next(iter(app.REVISIONS.items()))
+    folder = tmp_path / f"models--{model.replace('/', '--')}"
+    assert not app.on_this_computer(model)
+    (folder / "blobs").mkdir(parents=True)
+    (folder / "blobs" / "abc.incomplete").write_bytes(b"0" * 2000)
+    (folder / "snapshots" / revision).mkdir(parents=True)
+    (folder / "snapshots" / revision / "config.json").write_text("{}")
+    assert not app.on_this_computer(model)                  # the download was cut
+    for name in app.NEEDED:
+        (folder / "snapshots" / revision / name).write_text("{}")
+    assert app.on_this_computer(model)
+    assert app.on_this_computer(str(tmp_path))              # --model also takes a folder
+
+
+def test_the_progress_counts_only_this_download(tmp_path, monkeypatch):
+    """Hugging Face never uses again what a download that was cut has left, so it is not counted."""
+    from huggingface_hub import constants
+    monkeypatch.setattr(constants, "HF_HUB_CACHE", str(tmp_path))
+    blobs = tmp_path / "models--team--model" / "blobs"
+    blobs.mkdir(parents=True)
+    (blobs / "abc.1.incomplete").write_bytes(b"0" * 5000)
+    monkeypatch.setattr(app, "GET", f"import pathlib, time; pathlib.Path({str(blobs / 'abc.2')!r})"
+                                    ".write_bytes(b'0' * 300); time.sleep(1.5)")
+    sizes = []
+    app.download("team/model", lambda here, whole: sizes.append((round(here * 1e9), whole)))
+    assert sizes[-1] == (300, None) and {here for here, _ in sizes} <= {0, 300}
+
+
+def test_a_download_that_fails_is_reported(tmp_path, monkeypatch):
+    """The real download process, sent to an address where nobody answers."""
+    monkeypatch.setenv("HF_ENDPOINT", "http://127.0.0.1:9")
+    monkeypatch.setenv("HF_HOME", str(tmp_path))
+    with pytest.raises(ConnectionError, match="could not be downloaded"):
+        app.download("team/no-such-model", lambda here, whole: None)
+
+
+def test_missing_decks_are_explained(monkeypatch, tmp_path):
+    monkeypatch.setattr(app, "DECKS", {"Yugi": tmp_path / "a.json", "Kaiba": tmp_path / "b.json"})
+    with pytest.raises(SystemExit, match="src.engine.adapt_decks --seed 42"):
+        app.main(["--no-browser", "--port=0"])
