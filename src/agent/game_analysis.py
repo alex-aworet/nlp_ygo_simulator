@@ -5,6 +5,7 @@ one phase played differently, and the agent with half of its decisions made by t
     python -m src.agent.game_analysis phases --n 30
     python -m src.agent.game_analysis halves --n 60 --low-memory        # hours; restartable
     python -m src.agent.game_analysis halves --read                     # its results again
+    python -m src.agent.game_analysis versions <v2's spec> <v3's spec> --n 90 --low-memory    # hours too
 
 replay: the engine and the bots are deterministic, and the runner records the answer of every
 decision of the model (trace "answer" at decision number "call", src/eval/games.py). A recorded
@@ -24,6 +25,9 @@ halves: agent v2 with half of its decisions made by the scripted bot, on the sam
 alone: either its Main Phases, or all the others (Battle Phases and response windows). If the
 games are lost in the Main Phases, the first change wins games and the second does not. Protocol
 and results: docs/agent.md 9.9.
+
+versions: two versions of the agent, each against the scripted bot on the same games. The games of the
+first one that `halves` has already played are kept. Protocol and results: docs/agent.md 9.10.
 """
 import argparse
 import copy
@@ -43,6 +47,7 @@ from .players import FINAL_MODEL, condition_part, factory, make_agent
 RESULTS_DIR = games.RESULTS_DIR
 PHASES_DIR = Path("results/phase_mix")
 HALVES_DIR = Path("results/halves")
+VERSIONS_DIR = Path("results/versions")
 V2 = "llm:outcomes,verdict,mask"        # agent v2 as it plays the games (docs/agent.md 9.4)
 AGENT = games.AGENT_SEAT
 SUMMONS = ("normal_summon", "tribute_summon", "set_monster", "flip_summon")
@@ -404,6 +409,34 @@ def lp_margin(row: dict) -> int:
     return max(row["agent_lp"], 0) - max(row["opponent_lp"], 0)
 
 
+def _series(name: str, series: list[dict], new_from: int, log) -> dict:
+    """Wins, final LP margin and length of the games of one player."""
+    wins = sum(r["agent_won"] for r in series)
+    _, lo, hi = winrate.wilson(wins, len(series))
+    out = {"wins": wins, "games": len(series), "ci": (lo, hi),
+           "wins_new": sum(r["agent_won"] for r in series if r["game"] >= new_from),
+           "margin": statistics.mean(map(lp_margin, series)),
+           "turns": statistics.mean(r["turns"] for r in series)}
+    log(f"{name:<6} {wins:>2}/{len(series)} [{lo:.0%}, {hi:.0%}], of which {out['wins_new']} "
+        f"in the new games; LP margin {out['margin']:.0f}, turns {out['turns']:.1f}")
+    return out
+
+
+def _against(name: str, series: list[dict], ref: str, ref_series: list[dict], new_from: int, log) -> dict:
+    """What separates a player from the reference on the same games: all, the first ones, the new ones."""
+    out = {}
+    for part, keep in (("all", lambda g: True), ("first", lambda g: g < new_from),
+                       ("new", lambda g: g >= new_from)):
+        a, b = ([r for r in s if keep(r["game"])] for s in (series, ref_series))
+        if a:
+            t = winrate.paired_test(a, b, name, ref)                     # checks that the games match
+            diff, (lo, hi) = paired_diff_ci([*map(lp_margin, b)], [*map(lp_margin, a)])   # a - b
+            out[part] = {"only": t["a_only"], f"only_{ref}": t["b_only"], "margin_diff": (diff, lo, hi)}
+            log(f"{name} against {ref}, {part} {len(a)} games: won only by {name} {t['a_only']}, "
+                f"only by {ref} {t['b_only']}; LP margin {diff:+.0f} [{lo:+.0f}, {hi:+.0f}]")
+    return out
+
+
 def halves_report(out_dir: Path = HALVES_DIR, spec: str = V2, new_from: int = 30, log=print) -> dict:
     """Wins and final LP margin of the four players, and what separates each from the agent alone:
     on all the games, on the first 30 (those of docs/agent.md 9.7) and on the new ones.
@@ -423,29 +456,45 @@ def halves_report(out_dir: Path = HALVES_DIR, spec: str = V2, new_from: int = 30
         if played[name] != played["main"]:
             log(f"{name}: left out, {len(played[name])} games of {len(played['main'])} played")
             del rows[name]
-    out = {}
-    for name, series in rows.items():
-        wins = sum(r["agent_won"] for r in series)
-        _, lo, hi = winrate.wilson(wins, len(series))
-        out[name] = {"wins": wins, "games": len(series), "ci": (lo, hi),
-                     "wins_new": sum(r["agent_won"] for r in series if r["game"] >= new_from),
-                     "margin": statistics.mean(map(lp_margin, series)),
-                     "turns": statistics.mean(r["turns"] for r in series)}
-        log(f"{name:<6} {wins:>2}/{len(series)} [{lo:.0%}, {hi:.0%}], of which {out[name]['wins_new']} "
-            f"in the new games; LP margin {out[name]['margin']:.0f}, turns {out[name]['turns']:.1f}")
+    out = {name: _series(name, series, new_from, log) for name, series in rows.items()}
     for name in [k for k in rows if k != "alone"]:
-        for part, keep in (("all", lambda g: True), ("first", lambda g: g < new_from),
-                           ("new", lambda g: g >= new_from)):
-            a, b = ([r for r in rows[k] if keep(r["game"])] for k in (name, "alone"))
-            if a:
-                t = winrate.paired_test(a, b, name, "alone")         # checks that the games match
-                diff, (lo, hi) = paired_diff_ci([*map(lp_margin, b)], [*map(lp_margin, a)])   # a - b
-                out[name][part] = {"only": t["a_only"], "only_alone": t["b_only"],
-                                   "margin_diff": (diff, lo, hi)}
-                log(f"{name} against alone, {part} {len(a)} games: won only by {name} {t['a_only']}, "
-                    f"only by alone {t['b_only']}; LP margin {diff:+.0f} [{lo:+.0f}, {hi:+.0f}]")
+        out[name].update(_against(name, rows[name], "alone", rows["alone"], new_from, log))
     out["p"] = winrate.paired_test(rows["main"], rows["alone"], "main", "alone")["mcnemar_p"]
     log(f"main test, main against alone: exact McNemar p = {out['p']:.2g}")
+    return out
+
+
+# --------------------------------------------------------------------------- versions
+def versions_series(old: str, new: str, n: int = 90, base_seed: int = 42, out_dir: Path = VERSIONS_DIR,
+                    llm=None, recorded: Path = HALVES_DIR, log=print) -> None:
+    """Games 0 to n - 1 of two versions of the agent against the scripted bot, the new one first. The
+    games already recorded are copied, not played again."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for spec in (new, old):
+        condition = f"{condition_part(spec)}_vs_scripted"
+        out, played = out_dir / f"{condition}.jsonl", Path(recorded) / f"{condition}.jsonl"
+        if played.exists() and not out.exists():
+            shutil.copyfile(played, out)
+        games.run(condition, factory(spec, llm=llm), OPPONENTS["scripted"], n, base_seed, out, log=log)
+
+
+def versions_report(old: str, new: str, out_dir: Path = VERSIONS_DIR, new_from: int = 60, log=print) -> dict:
+    """Wins and final LP margin of the two versions, and the test between them (exact McNemar). It is
+    read once: the report stops while one of the two has games left to play."""
+    rows = {}
+    for name, spec in (("old", old), ("new", new)):
+        path = Path(out_dir) / f"{condition_part(spec)}_vs_scripted.jsonl"
+        rows[name] = winrate.load(path) if path.exists() else []
+    played = {name: [r["game"] for r in series] for name, series in rows.items()}
+    if not played["new"] or played["new"] != played["old"]:
+        raise SystemExit(f"the new version has played {len(played['new'])} games and the old one "
+                         f"{len(played['old'])}: run the same command without --read to finish them")
+    log(f"old: {old}\nnew: {new}")
+    out = {name: _series(name, series, new_from, log) for name, series in rows.items()}
+    out["new"].update(_against("new", rows["new"], "old", rows["old"], new_from, log))
+    out["p"] = winrate.paired_test(rows["new"], rows["old"], "new", "old")["mcnemar_p"]
+    log(f"test, the new version against the old one: exact McNemar p = {out['p']:.2g}")
     return out
 
 
@@ -465,6 +514,14 @@ def main(argv=None):
     h.add_argument("--out", type=Path, default=HALVES_DIR)
     h.add_argument("--low-memory", action="store_true", help="3.6 GB instead of 6 (src/agent/llm.py)")
     h.add_argument("--read", action="store_true", help="only print the results of the games played")
+    v = sub.add_parser("versions", help="two versions of the agent on the same games against the scripted bot")
+    v.add_argument("old")
+    v.add_argument("new")
+    v.add_argument("--n", type=int, default=90)
+    v.add_argument("--seed", type=int, default=42)
+    v.add_argument("--out", type=Path, default=VERSIONS_DIR)
+    v.add_argument("--low-memory", action="store_true", help="3.6 GB instead of 6 (src/agent/llm.py)")
+    v.add_argument("--read", action="store_true", help="only print the results of the games played")
     a = ap.parse_args(argv)
     if a.cmd == "replay":
         for cond in a.conditions:
@@ -476,8 +533,14 @@ def main(argv=None):
         if not a.read:
             from .llm import LocalLLM
             llm = LocalLLM(FINAL_MODEL, low_memory=a.low_memory)
-            halves_series(a.n, a.seed, a.out, llm)
-        halves_report(a.out)
+            if a.cmd == "halves":
+                halves_series(a.n, a.seed, a.out, llm)
+            else:
+                versions_series(a.old, a.new, a.n, a.seed, a.out, llm)
+        if a.cmd == "halves":
+            halves_report(a.out)
+        else:
+            versions_report(a.old, a.new, a.out)
 
 
 if __name__ == "__main__":

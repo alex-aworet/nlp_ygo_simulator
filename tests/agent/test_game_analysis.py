@@ -191,3 +191,25 @@ def test_halves_series_and_report(tmp_path):
 def test_lp_margin():
     assert lp_margin({"agent_lp": -1050, "opponent_lp": 8000}) == -8000
     assert lp_margin({"agent_lp": 3000, "opponent_lp": -200}) == 3000
+
+
+def test_versions_series_and_report(tmp_path):
+    """Two versions of the agent on the same games: the recorded ones are kept, and the test is read once."""
+    from src.agent.game_analysis import versions_report, versions_series
+    from src.agent.players import condition_part
+
+    v3, quiet = V2 + ",odds,facts,letters", lambda *_: None
+    recorded, out, llm = tmp_path / "halves", tmp_path / "versions", FakeLLM()
+    files = {k: f"{condition_part(spec)}_vs_scripted.jsonl" for k, spec in (("old", V2), ("new", v3))}
+    old = games.run(files["old"][:-6], factory(V2, llm=llm), factory("scripted"), 2, 42,
+                    recorded / files["old"], log=quiet)
+    versions_series(V2, v3, 3, 42, out, llm, recorded=recorded, log=quiet)
+    rows = {k: winrate.load(out / f) for k, f in files.items()}
+    assert rows["old"][:2] == old and [r["game"] for r in rows["new"]] == [0, 1, 2]
+    rep = versions_report(V2, v3, out, new_from=2, log=quiet)
+    assert rep["new"]["wins"] - rep["old"]["wins"] == rep["new"]["all"]["only"] - rep["new"]["all"]["only_old"]
+    assert rep["p"] == winrate.paired_test(rows["new"], rows["old"])["mcnemar_p"]
+    f = out / files["old"]
+    f.write_text("".join(f.read_text(encoding="utf-8").splitlines(True)[:2]), encoding="utf-8")
+    with pytest.raises(SystemExit, match="new version has played 3 games and the old one 2"):
+        versions_report(V2, v3, out, log=quiet)

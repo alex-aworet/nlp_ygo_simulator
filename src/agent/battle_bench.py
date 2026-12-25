@@ -453,6 +453,8 @@ def main(argv=None):
             p.add_argument("--outcomes", action="store_true", help="agent v2: attack results in the moves")
             p.add_argument("--verdict", action="store_true", help="each result starts with its verdict")
             p.add_argument("--mask", action="store_true", help="attacks that can only lose are not offered")
+            p.add_argument("--spec", help="any version of the agent by its spec (players.py), e.g. agent v3")
+            p.add_argument("--low-memory", action="store_true", help="3.6 GB instead of 6 (src/agent/llm.py)")
             p.add_argument("--tag", default="")
     cp = sub.add_parser("compare")
     cp.add_argument("run_a")
@@ -480,12 +482,17 @@ def main(argv=None):
             return
         from .agent import AgentConfig, LLMAgent
         from .llm import LocalLLM
-        from .players import FINAL_MODEL
+        from .players import FINAL_MODEL, condition_part, make_agent
         model = a.model or FINAL_MODEL
+        if a.spec:
+            agent = make_agent(a.spec, llm=LocalLLM(model, low_memory=a.low_memory))
+            run = f"{condition_part(a.spec, model)}{shuf}{a.tag}_{a.split}"
+            save(run, agent.describe(), run_policy(agent, positions, a.shuffle))
+            return
         if a.verdict and not a.outcomes:
             ap.error("--verdict is a wording of the results: it needs --outcomes")
-        agent = LLMAgent(LocalLLM(model), AgentConfig(outcomes=a.outcomes, verdict=a.verdict,
-                                                      mask=a.mask))
+        agent = LLMAgent(LocalLLM(model, low_memory=a.low_memory),
+                         AgentConfig(outcomes=a.outcomes, verdict=a.verdict, mask=a.mask))
         variant = ("_outcomes" if a.outcomes else "") + ("_verdict" if a.verdict else "") \
             + ("_mask" if a.mask else "")
         run = f"{model.split('/')[-1]}_fs{variant}{shuf}{a.tag}_{a.split}"
