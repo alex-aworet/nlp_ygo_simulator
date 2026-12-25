@@ -39,7 +39,7 @@ def test_player_specs():
     for alone in ("llm:verdict", "llm:odds", "llm:facts,mask"):
         with pytest.raises(ValueError):
             parse(alone)                        # they are about the results: they need them
-    for two in ("llm:orders,tools", "llm:judge,letters", "llm:judge,orders"):
+    for two in ("llm:orders,tools", "llm:judge,tools", "llm:judge,orders"):
         with pytest.raises(ValueError):
             parse(two)
     v3 = parse("llm:outcomes,verdict,mask,odds,facts,letters")
@@ -64,6 +64,7 @@ def test_condition_names_match_the_runner_and_keep_models_apart():
     assert condition_part("llm:letters,outcomes,facts,odds") == (
         "llm_tools-off_outcomes-on_odds-on_facts-on_letters-on")
     assert condition_part("llm:orders") == "llm_tools-off_orders-on"
+    assert condition_part("llm:judge,letters,examples") == "llm_tools-off_examples-on_letters-on_judge-on"
 
 
 @pytest.mark.parametrize("game", [0, 2])     # the runner gives the agent Yugi in game 0, Kaiba in game 2

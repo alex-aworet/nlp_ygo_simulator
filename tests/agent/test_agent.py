@@ -417,12 +417,34 @@ def test_v3_judges_each_move_alone():
             LLMAgent(FakeLLM(), AgentConfig(judge=True, **bad))
 
 
-@pytest.mark.parametrize("way", ["orders", "judge"])
-def test_full_game_of_the_two_other_ways_to_ask(way):
+def test_v3_reads_a_list_in_the_battles_and_judges_the_other_moves():
+    """letters and judge together: a list in the Battle Phases, a question for each move everywhere else,
+    also in a window that opens during the opponent's Battle Phase."""
+    from src.agent.positions import build
+
+    llm = FakeLLM()
+    agent = LLMAgent(llm, AgentConfig(**V3, judge=True))
+    assert agent.prefixes == [agent.prefix, agent.judge_prefix]
+    assert "Legal moves" in agent.prefix and "Legal moves" not in agent.judge_prefix
+    battle = {"id": "t", "seat": 0, "turn": 3, "phase": "battle", "opp": {"monsters": [["Ryu-Kishin", "atk"]]},
+              "me": {"monsters": [["Celtic Guardian", "atk"]], "st": ["Waboku"]}}
+    window = {**battle, "before": {"type": "attack"}}
+    for eng, alone in ((main_phase(), True), (build(battle), False), (build(window), True)):
+        view, moves = eng.view(0), eng.moves_for(0)
+        agent.choose(view, moves)
+        assert agent.asks_alone(view) == alone == ("yes" in agent.records[-1])
+        assert ("Legal moves" in llm.sessions[-1].texts[-1]) != alone
+    judge_only = LLMAgent(llm, AgentConfig(judge=True))
+    assert judge_only.prefixes == [judge_only.judge_prefix]              # the list is not read for nothing
+    assert LLMAgent(llm, AgentConfig()).prefixes == [build_prefix(True)]
+
+
+@pytest.mark.parametrize("way", ["orders", "judge", "letters judge"])
+def test_full_game_of_the_other_ways_to_ask(way):
     decks = [load_deck("data/decks/yugi_playable.json"), load_deck("data/decks/kaiba_playable.json")]
     llm = FakeLLM(policy=lambda texts, opts: [float(len(opts) - i) for i in range(len(opts))])
     agent = LLMAgent(llm, AgentConfig(outcomes=True, verdict=True, mask=True, odds=True, facts=True,
-                                      **{way: True}))
+                                      **{w: True for w in way.split()}))
     res = play_game(Engine(*decks, seed=8, first=0), [agent, RandomBot(seed=8)])
     assert res["winner"] in (0, 1) and res["invalid"][0] == 0 and res["defaults"][0] == 0
     asked = [r for r in agent.records if r["mode"] == "llm"]

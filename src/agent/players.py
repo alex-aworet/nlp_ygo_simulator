@@ -13,11 +13,12 @@ evaluation) and src.agent.duel (one game in the terminal, for the demo):
     llm:outcomes,verdict the result starts with its verdict ("you lose this battle: ...")
     llm:outcomes,mask    attacks that can only lose are not offered to the model (docs/agent.md 9.4)
     llm:outcomes,odds    agent v3: the monsters that may lie face-down are counted (docs/agent.md 9.10)
-    llm:outcomes,facts   each Main Phase move ends with what it does (src/agent/facts.py)
+    llm:outcomes,facts   Main Phase moves and traps end with what they do (src/agent/facts.py)
     llm:examples         three more solved examples, taken from real games (docs/agent.md 9.10)
     llm:letters          the options are labelled A, B, C... instead of 0, 1, 2...
     llm:orders           the list of moves is read in two orders and the probabilities are averaged
     llm:judge            no list: each move is judged alone, the most probable "yes" is played
+    llm:letters,judge    a list with letters in the Battle Phases, each move judged alone elsewhere
     scripted, random     Alex's bots (src/engine/bots.py)
     human                you, in the terminal (src.agent.duel only)
 
@@ -42,7 +43,7 @@ V3_OPTIONS = ("odds", "facts", "examples", "letters", "orders", "judge")
 SWITCHES = ("outcomes", "verdict", "mask") + V3_OPTIONS      # the options that AgentConfig has by name
 MODIFIERS = {"tools", "no-rules", *SWITCHES}
 NEED_OUTCOMES = {"verdict": "a wording of the results", "odds": "the results of the attacks on face-down monsters",
-                 "facts": "the results of the Main Phase moves"}
+                 "facts": "the results of the other moves"}
 BOTS = {"random", "scripted"}
 
 
@@ -77,7 +78,7 @@ def parse(spec: str) -> Spec:
     for flag, what in NEED_OUTCOMES.items():
         if flag in flags and "outcomes" not in flags:
             raise ValueError(f"{spec!r}: {flag} is {what}, it needs outcomes")
-    for way, no in (("orders", {"tools"}), ("judge", {"tools", "letters", "orders"})):
+    for way, no in (("orders", {"tools"}), ("judge", {"tools", "orders"})):
         if way in flags and flags & no:
             raise ValueError(f"{spec!r}: {way} does not go with {' or '.join(sorted(flags & no))}")
     return Spec(kind, tools="tools" in flags, rules="no-rules" not in flags,

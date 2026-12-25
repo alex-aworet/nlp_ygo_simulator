@@ -15,9 +15,10 @@ from what the agent sees (outcomes.py): a calculator for the comparison the mode
 lose before anything else (outcomes.losing): the model is offered the other moves, numbered again
 from 0, and its answer is turned back into the engine's index.
 Agent v3 adds options to v2: `odds` counts what may lie face-down instead of "unknown", `facts` ends the
-Main Phase moves with what they do (facts.py), `examples` adds three solved decisions of real games to
-the prompt, `letters` labels the options A, B, C..., `orders` has the list read in two orders, and `judge`
-asks of each move alone, without a list, whether it is the best one.
+Main Phase moves and the traps with what they do (facts.py), `examples` adds three solved decisions of
+real games to the prompt, `letters` labels the options A, B, C..., `orders` has the list read in two
+orders, and `judge` asks of each move alone, without a list, whether it is the best one. `letters` and
+`judge` together: a list in the Battle Phases, a question for each move everywhere else.
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -57,11 +58,12 @@ class AgentConfig:
     verdict: bool = False          # agent v2: the result starts with its verdict
     mask: bool = False             # agent v2: attacks that can only lose are not offered
     odds: bool = False             # agent v3: what may lie face-down is counted (outcomes.py)
-    facts: bool = False            # agent v3: each Main Phase move ends with what it does (facts.py)
+    facts: bool = False            # agent v3: Main Phase moves and traps end with what they do (facts.py)
     examples: bool = False         # agent v3: three more solved examples, from real games (prompts.py)
     letters: bool = False          # agent v3: the options are labelled A, B, C..., not 0, 1, 2...
     orders: bool = False           # agent v3: the list is read in two orders (see _in_two_orders)
-    judge: bool = False            # agent v3: no list, each move is judged alone (see _judge)
+    judge: bool = False            # agent v3: each move is judged alone (see _judge); with letters too,
+                                   # the Battle Phases keep their list
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -158,11 +160,23 @@ class LLMAgent:
         c = self.config
         if (c.orders or c.judge) and (c.tools or c.choice != "score" or c.orders == c.judge):
             raise ValueError("orders and judge work on scores, one or the other: no lookups, no generation")
-        self.prefix = judge_prefix(c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.examples) \
-            if c.judge else build_prefix(c.few_shot, c.rules, c.outcomes, c.verdict, c.odds, c.facts,
-                                         c.letters, c.examples)
+        # What the model reads before every decision: once for the lists, once for the questions.
+        self.prefix = build_prefix(c.few_shot, c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.letters,
+                                   c.examples) if c.letters or not c.judge else None
+        self.judge_prefix = judge_prefix(c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.examples) \
+            if c.judge else None
         if self.log_path:
             Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
+
+    @property
+    def prefixes(self) -> list[str]:
+        """The texts read once and kept in memory (one, or two when both ways of asking are used)."""
+        return [p for p in (self.prefix, self.judge_prefix) if p]
+
+    def asks_alone(self, view: dict) -> bool:
+        """True if each move is judged alone in this decision, False if the model reads a list."""
+        battle = view["phase"] == "battle" and not view.get("window")
+        return self.config.judge and not (self.config.letters and battle)
 
     def pools(self, view: dict) -> dict:
         """check_card pool for each owner: the two decks, or "all" while the deck is unknown."""
@@ -196,7 +210,7 @@ class LLMAgent:
                        answer=next(m["index"] for m in offered if m["type"] == "next_phase"))
         elif self.config.orders:
             rec.update(mode="llm", **self._in_two_orders(view, offered))
-        elif self.config.judge:
+        elif self.asks_alone(view):
             rec.update(mode="llm", **self._judge(view, offered))
         else:
             rec.update(mode="llm", **self._decide(view, offered, rec["tool_calls"]))
@@ -270,7 +284,7 @@ class LLMAgent:
         is the best one. The move whose "yes" is the most probable against "no" is played, so no move has
         a place before the others. The probabilities are a softmax of the differences."""
         cfg = self.config
-        sess = self.llm.session(self.prefix)
+        sess = self.llm.session(self.judge_prefix)
         board = render_board(view, cfg.log_lines) + (
             f"\nYour previous answer was refused: {view['error']}" if view.get("error") else "")
         opening = chat_block("user", board + "\n")
