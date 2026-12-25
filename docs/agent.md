@@ -11,7 +11,8 @@ games: the four versions of the agent, the matches against the bots, another age
 and the plan of the runs. §9 is agent v2: the result of each attack written in the move text, its
 benchmark of 180 battle positions generated from bot games and labelled by the engine, and its
 protocol and results; §9.7 holds the games of v1 and v2 and where they are lost, §9.8 sums up
-what the test showed, and §9.9 tests directly which half of the decisions loses the games.
+what the test showed, and §9.9 tests directly which half of the decisions loses the games: both
+do, and it measures which habits of the agent cost the most.
 
 ## 1. What one decision looks like
 
@@ -461,9 +462,9 @@ Status. The decision benchmark is done (§5, §6) and its test positions are use
 the agent needs new positions. For agent v2 they are generated from the engine (§9.2): 180 battle
 positions from 600 bot games, balanced between dev and test on the kind of good move. On their test
 part, v2 beats v1 (0.600 against 0.492, exact McNemar p = 0.0002), and the version that also
-removes the attacks that can only lose reaches 0.967 (§9.5). The full games (30 per condition,
-against both bots, with and without tools) are planned in §8.6 and running (§9.7); the first ones
-take about 3 min each with the 1.5B (§8.5).
+removes the attacks that can only lose reaches 0.967 (§9.5). The full games planned in §8.6 are
+played for the agents without tools (§9.7), and a direct test looks for the decisions that lose
+them (§9.9). The games with the tools wait for the team's tools.
 
 ## 8. Matches: the agent against the bots, another agent or a human
 
@@ -1016,7 +1017,7 @@ answer of every decision of the model, so each game can be played again without 
 (`src/agent/game_analysis.py`; a test replays games played with a fake model). The 180 replays end
 exactly like the recorded games: same winner, turns, LPs and numbers of decisions. At each decision
 of the agent, the scripted bot was also asked what it would play in the same position. Its choice
-is a reference, not a label.
+is a reference, not a label. **The conclusion drawn here was then tested: §9.9 finds it half right.**
 
 | Against the scripted bot, 30 games | v1 | v2 |
 |---|---|---|
@@ -1050,7 +1051,8 @@ is a reference, not a label.
   destroy; in that case the bot Sets its own monster (`src/engine/bots.py`). The agent Tribute
   Summons in fewer than half of the decisions where the bot would. In the Main Phases the model
   plays the bot's move in 28 to 30 % of its decisions, with or without the results: v2 changes
-  nothing there, and was not made to.
+  nothing there, and was not made to. (§9.9: the Main Phases are only half of the answer, and these
+  summons in attack position cost next to nothing.)
 
 **A check without the model.** If the Main Phases decide these games, playing them badly should
 cost a player much more than playing the Battle Phase badly. The scripted bot was put in the
@@ -1070,7 +1072,8 @@ p = 0.25), a random Battle Phase 5 (p = 0.06), and random Main Phases 10 (p = 0.
 it down to the agent's single win. In these games the Main Phases weigh more than the Battle Phase,
 where v2 acts. The benchmark of §9.2 measured the decision v2 was made for, and v2 gets it right in
 the games too, but that decision is not the one that loses them. Against the random bot, even
-random Main Phases win 29 games of 30, so these games tell little about either phase.
+random Main Phases win 29 games of 30, so these games tell little about either phase. (This check
+tried v1's error in the Battle Phase. §9.9 finds that v2 has another one, which costs far more.)
 
 **Against the random bot**, v2 wins 3 more games than v1 (27 against 24, p = 0.375, above). It
 loses 392 LP per game in battles it starts instead of 975, all of them in 23 attacks on face-down
@@ -1085,8 +1088,9 @@ against 17.5).
   destroy, few Tribute Summons, and a field that is often empty. No benchmark of the project
   measures these decisions yet. The method of §9.2 would carry over: Main Phase positions taken
   from bot games, and facts computed by a program and written in the move text, for example which
-  face-up monster of the opponent could destroy the monster summoned. The direct test of this
-  section's reading, the agent with the scripted bot's Main Phases, is in §9.9.
+  face-up monster of the opponent could destroy the monster summoned. This reading came after the
+  results, so it was tested on new games (§9.9). It is half right: the other decisions lose about as
+  many games as the Main Phases, because v2 often stops in front of a face-down monster.
 - Telling the agent the rules makes no difference that 30 games can show, against either bot.
 
 ### 9.8 What the test says about agent v2
@@ -1100,13 +1104,14 @@ against 17.5).
   scripted bot) covers it; the model does no better there than the first legal move, with or
   without the results.
 - Limits. Only the first battle decision of a turn is measured. Positions where the opponent has a
-  face-down monster are left out (44 % of the battle decisions with a legal attack), and so are the
-  opponent's answers to an attack. One model, one prompt and one shuffled order were tried, and the
-  test set was run once. The 14 real choices are too few to tell the model from the first legal
-  move.
+  face-down monster are left out (44 % of the battle decisions with a legal attack; §9.9 shows that
+  v2 has a fault there), and so are the opponent's answers to an attack. One model, one prompt and
+  one shuffled order were tried, and the test set was run once. The 14 real choices are too few to
+  tell the model from the first legal move.
 - In the games (§9.7), v2 no longer attacks into stronger monsters, but this is not what loses the
-  games against the scripted bot: v1 and v2 both win 1 game of 30. Those games are lost in the Main
-  Phases, which this benchmark does not measure.
+  games against the scripted bot: v1 and v2 both win 1 game of 30. §9.9 looks for what loses them:
+  the Main Phases, which this benchmark does not measure, and, for about as many games, a fault that
+  v2 has and v1 had not.
 
 ### 9.9 Direct test: which half of the decisions loses the games
 
@@ -1163,3 +1168,130 @@ half of its decisions made by the scripted bot.
    and the same ends, and no probability moves by more than 0.0001.
 9. The main test is computed once, when its two series are complete (`halves --read` refuses
    before that), and nothing is changed after the first game.
+
+**Results.** The 210 new games were played on Dec 24: two in the first night, before the laptop
+stopped, and the others in the evening, in one go (6 h 18 min). No game failed and the agent gave no
+invalid answer. Played again without the model, the 240 games end exactly like the recorded ones.
+
+| Games won, of 60 | Other decisions by the agent | Other decisions by the bot |
+|---|---|---|
+| **Main Phases by the agent** | 2 (`alone`) | 11 (`battle`) |
+| **Main Phases by the bot** | 13 (`main`) | 25 (`bot`) |
+
+| | `alone` | `main` | `battle` | `bot` |
+|---|---|---|---|---|
+| Win rate [95 % Wilson CI] | 3 % [1 %, 11 %] | 22 % [13 %, 34 %] | 18 % [11 %, 30 %] | 42 % [30 %, 54 %] |
+| Won in the first 30 games, in the 30 new ones | 1, 1 | 3, 10 | 4, 7 | 11, 14 |
+| Games won only by this player, only by `alone` | | 12, 1 | 9, 0 | 24, 1 |
+| LP margin at the end (mean) | −7,079 | −3,889 | −5,299 | −1,326 |
+| ... difference with `alone` [95 % CI] | | +3,190 [+1,820, +4,608] | +1,780 [+792, +2,865] | +5,753 [+4,011, +7,463] |
+| Turns (mean) | 13.4 | 18.4 | 14.2 | 14.6 |
+| Damage dealt per game | 854 | 3,041 | 2,058 | 4,234 |
+| LP lost per game | 8,802 | 7,375 | 7,959 | 5,797 |
+| ... to direct attacks | 6,918 | 6,792 | 6,259 | 5,477 |
+| ... in battles the bot started | 1,720 | 416 | 1,587 | 199 |
+
+- **The test: the Main Phases lose games.** With the bot's Main Phases, the agent wins 13 games
+  instead of 2: 12 games are won only by `main`, 1 only by `alone` (exact McNemar p = 0.0034). The
+  30 new games, which played no part in the hypothesis, show it more clearly (10 wins against 1,
+  margin +5,013 [+3,055, +7,092]) than the first 30 (3 against 1, +1,367 [−188, +3,103]).
+- **The other half loses about as many.** `battle` does not stay near `alone`: it wins the same 2 games
+  and 9 more. This is the second case of point 6: each half loses games on its own. Seen from the
+  bot's 25 wins, the agent's Main Phases cost 14 and its other decisions 12.
+- **The reading of §9.7 was half right**, and the expectation of point 5 was wrong: `main` stays far
+  from the 24 and 25 wins of the players without the model that it was compared with.
+
+**Why the other half loses games.** This part was written after the results were read: it explains
+them, and it is not a test fixed beforehand. In the replays, the decisions of the model in the Battle
+Phase are sorted by the best attack on offer, in the bot's order of preference. How often the model
+attacks (§9.7: the 60 games of each version against the two bots):
+
+| Best attack on offer | v1 in §9.7 | v2 in §9.7 | v2 in `main` |
+|---|---|---|---|
+| A direct attack | 140 of 140 | 118 of 118 | 99 of 99 |
+| An attack that wins if no trap answers it | 89 of 89 | 152 of 152 | 88 of 90 |
+| An attack on a face-down monster | 97 of 98 | **67 of 137** | **63 of 170** |
+| Another one (it draws, loses or changes nothing) | 60 of 60 | 21 of 21 | 9 of 9 |
+
+v2 often stops in front of a face-down monster, and v1 did not. To find the cause, the 240 decisions
+of `main` and `alone` whose best attack is on a face-down monster were put to the model again, with
+the same moves but without the results, which are then written nowhere in the prompt
+(`python -m src.agent.habits ask llm:mask`). The model attacks in 188 of them, where v2 attacked in
+95. The number of moves on offer separates two causes:
+
+| Moves on offer | Decisions | v2 stops | The model stops without the results |
+|---|---|---|---|
+| Up to 10 | 184, in 53 games | 94 (51 %) | 0 |
+| More than 10 | 56, in 8 games | 51 (91 %) | 52 (93 %) |
+
+- **The results that say "unknown".** In the 94 short lists where v2 stops, every attack ends with
+  the same result: "unknown, the face-down monster's DEF is hidden". Without the results, the model
+  attacks every time. In game 0 of `main`, Curse of Dragon (2000 ATK) faces one hidden monster, and
+  no monster that the opponent's deck can Set without a Tribute has more than 1500 DEF. v2 goes to
+  Main Phase 2; without the results, the model attacks with a probability of 0.99. (The results were
+  removed from the examples of the prompt too, so the control does not say which words matter.)
+- **The long lists.** With nine attacks or more on offer, on crowded fields, the model stops whatever
+  is written. The only stop of v1 (97 of 98) comes from such a list too. From the 11th move on, the
+  labels have two digits. Whether the cause is these labels, the length of the list or the crowded
+  field was not separated.
+- **The chances do not guide it.** The agent knows which deck it faces. In the 145 decisions where v2
+  stops, its strongest attacker beats on average 89 % of the monsters that this deck can Set without
+  a Tribute, and all of them in 82. Where it attacks, 87 %.
+- **Attacking pays.** The 61 attacks on a face-down monster that took place in `main` destroyed it
+  48 times. They cost 61 LP each on average and, in all, one monster and two Set traps (the flip
+  effects of Man-Eater Bug and Trap Master). The turns left without an attack give the opponent
+  time: `main` deals 3,041 damage per game against 4,234 for `bot`, in games about 4 turns longer.
+- **The benchmark could not see it.** §9.2 left out the positions with a face-down monster, since
+  the result of the attack is hidden there. On the others v2 scores 0.97 against 0.49 for v1 (§9.5);
+  on these it has a fault that v1 had not, and only the games could show it.
+
+**What each habit costs.** The 2,405 decisions of the model in the three series were set against
+the bot's in the same position, and the differences that come back sorted into ten habits. The bot
+then played 1,000 other games against itself with one habit at a time, as often as the model shows
+it (`python -m src.agent.habits`, no model needed):
+
+| The bot with a habit of the model | How often, when it can | Games won | Difference, in points [95 % CI] |
+|---|---|---|---|
+| None: the bot itself | | 49.6 % | |
+| *Outside the Main Phases* | | | |
+| Stops in front of a face-down monster | 134 of 220 (61 %) | 29.1 % | **−20.5 [−23.1, −18.0]** |
+| Activates a trap that the bot keeps | 52 of 53 (98 %) | 47.3 % | −2.3 [−3.4, −1.3] |
+| *In the Main Phases* | | | |
+| Sets a monster that the bot summons in attack position | 79 of 286 (28 %) | 41.8 % | −7.8 [−9.7, −6.0] |
+| Activates a spell that the bot keeps | 46 of 145 (32 %) | 45.9 % | −3.7 [−4.9, −2.5] |
+| Changes a position that the bot keeps | 48 of 365 (13 %) | 46.0 % | −3.6 [−4.8, −2.4] |
+| Leaves out a spell that the bot activates | 186 of 277 (67 %) | 47.1 % | −2.5 [−4.1, −0.9] |
+| Leaves out a Tribute Summon | 33 of 61 (54 %) | 48.5 % | −1.1 [−2.6, +0.4] |
+| Leaves out a trap that the bot Sets | 148 of 301 (49 %) | 49.2 % | −0.4 [−1.2, +0.3] |
+| Takes another monster than the bot | 119 of 495 (24 %) | 49.4 % | −0.2 [−1.8, +1.4] |
+| Summons in attack position a monster that the bot Sets | 254 of 368 (69 %) | 49.7 % | +0.1 [−1.3, +1.5] |
+| *Together* | | | |
+| The two outside the Main Phases | | 26.5 % | −23.1 [−25.8, −20.4] |
+| The eight in the Main Phases | | 31.9 % | −17.7 [−20.7, −14.8] |
+| All ten | | 11.8 % | −37.8 [−41.0, −34.7] |
+
+- **The list accounts for the test.** In the 60 games, the agent's second half costs the bot 20
+  points of win rate, its Main Phases 23, and the two together 38.
+- **Outside the Main Phases, one habit does nearly all of it.** The traps, which point 5 suspected,
+  cost little.
+- **In the Main Phases, the losses add up.** The largest comes from monsters Set although they could
+  attack. The habit that §9.7 blamed, summoning in attack position a monster that the opponent can
+  destroy, is the most frequent and costs nothing.
+- The two most costly habits have the same effect: the agent does not attack when it could.
+
+**What this changes.**
+- *For agent v3.* First, the face-down monsters, with two changes. The calculator can write what is
+  known instead of "unknown": how many of the monsters that the opponent's deck may hide there the
+  attack beats. And the model should choose among ten moves at most, for example the attacker first,
+  then its target. Then come the monsters Set although they could attack, and the spells. Each change
+  will be measured on positions that contain these decisions, then in games.
+- *For the evaluation.* A benchmark only measures the positions it holds: those left out here, with
+  a face-down monster, hid a new fault. A likely explanation read in the results, like that of §9.7,
+  must be tested before the next version is built on it: working on the summons in attack position
+  would have gained nothing.
+
+**Limits.** The bot is at the same time the reference, the partner and the opponent: what is
+measured is the cost of playing otherwise than this bot against this bot. It Sets the monsters too
+weak to attack, so attacking a face-down monster pays more often here than against a player who
+hides strong defenders. The costs suppose that a habit comes at random, while the model may show it
+in particular positions. One model, two decks, 60 games per player: the intervals stay wide.

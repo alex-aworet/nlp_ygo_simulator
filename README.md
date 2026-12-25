@@ -172,6 +172,7 @@ python -m src.eval.winrate report                                              #
 python -m src.agent.game_analysis replay llm_tools-off_vs_scripted             # where the games are lost
 python -m src.agent.game_analysis phases                                       # the bot with one phase changed
 python -m src.agent.game_analysis halves --n 60 --low-memory                   # the agent with half of its decisions made by the bot
+python -m src.agent.habits                                                     # the agent's habits, and what each one costs
 ```
 
 Results go to `results/games/<condition>.jsonl`, for example `llm_tools-on_vs_scripted.jsonl`,
@@ -379,11 +380,28 @@ agent gave no invalid answer.
 - No difference between the versions is significant (exact McNemar, v2 against v1: p = 1 against
   the scripted bot, p = 0.375 against the random bot).
 - In the games, v2 no longer attacks into stronger monsters (51 such attacks by v1 in its 30 games
-  against the scripted bot, none by v2), but that is not what loses them. About 80 % of the LP the
-  agent loses go to direct attacks, and most of its Normal Summons put in attack position a
-  monster weaker than the bot's: the games are lost in the Main Phases, which no benchmark of the
-  project measures yet. Played by the scripted bot itself, random Main Phases bring it from 11 wins
-  to 1, and attacking whenever it can, to 8.
+  against the scripted bot, none by v2), yet it wins no more of them.
+
+**Which decisions lose these games?** A direct test, whose protocol was written and pushed before
+its games: v2 and the scripted bot share the decisions of one player, on 60 games against the
+scripted bot (`docs/agent.md` §9.9).
+
+| Games won, of 60 | Battle Phases and traps played by v2 | ... by the scripted bot |
+|---|---|---|
+| **Main Phases played by v2** | 2 | 11 |
+| **Main Phases played by the scripted bot** | 13 | 25 |
+
+- Both halves of the decisions lose games. The test itself compares 13 wins with 2 (exact McNemar
+  p = 0.0034). After the first games, only the Main Phases were blamed: this was half right.
+- In the Battle Phase, one habit is enough to explain the loss: v2 stops in front of a face-down
+  monster in 107 decisions of 170, where v1 attacked 97 times of 98. The scripted bot itself, with
+  this habit alone, goes from 50 % of games won to 29 %. The benchmark could not show it, since it
+  left these positions out.
+- This habit has two causes. With up to ten moves on offer, it comes from the results that v2 writes,
+  which can only say "unknown" for such an attack: asked again without them, the model attacks every
+  time. With more than ten moves, it stops either way.
+- In the Main Phases, several smaller losses add up. The largest comes from monsters Set face-down
+  although they could attack.
 
 ### Where things are
 
@@ -405,6 +423,7 @@ src/agent/
   battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
   game_analysis.py where the games are won and lost: recorded games played again without the
                   model, and players that share their decisions with the scripted bot
+  habits.py       what the model does where the scripted bot does otherwise, and what it costs
 app/demo.py       the demo page's server: the positions, the duel and the model's queue
 app/demo.html     the demo page, with app/demo.css (its look), app/scene.js (the table in 3D) and
                   app/demo.js (what happens on it, in both languages)
