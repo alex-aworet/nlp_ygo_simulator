@@ -1472,3 +1472,59 @@ Then, as planned: v3 without `odds`, without `facts` and without `examples`, eac
 (`facts` is now about `main` and `window`). The second wording is kept if the moves of `main`, `long` and
 `window` win more games on average than with the first (56.0). A control is added: the 60 dev positions of
 §9.2, to see whether the list with letters loses something in the simple battles.
+
+**Second dev runs** (Dec 25, after `e524714`). Games won, out of 100, after the chosen move:
+
+| Dev, 160 positions | All | `hidden` | `main` | `long` | `window` | s / decision |
+|---|---|---|---|---|---|---|
+| v2 | 56.4 | 64.2 | 52.1 | 55.7 | 53.6 | 11.4 |
+| v3: `odds`, `facts`, `examples`, `letters`, `judge`, second wording | **60.7** | 72.5 | 54.9 | 57.5 | 57.8 | 17.7 |
+| the same without `odds` | | 72.6 | | | | |
+| the same without `facts` | | | 51.7 | | 54.9 | |
+| the same without `examples` | | 72.5 | 53.0 | | | |
+| The scripted bot's move | 61.0 | 72.2 | 55.4 | 57.6 | 58.7 | |
+
+- v3 wins 4.3 games more than v2 (95 % interval: 2.7 to 6.1), and as many as the scripted bot (-0.3, from
+  -0.7 to +0.2).
+- *The second wording is kept*: 56.7 against 56.0 on `main`, `long` and `window`. All the gain is in the
+  response windows, where nothing was written before (57.8 against 55.5). The Main Phases do not move.
+- *`facts` and `examples` are kept.* Without the first, the moves win 3.1 games less on `main` and `window`
+  (0.9 to 5.9); without the second, 1.0 less on `hidden` and `main` (-0.2 to 2.3).
+- *`odds` is left out*, as the rule asks. With it or without it, the model attacks the face-down monster in the
+  40 positions. The letters and one solved example are enough; the count of what may be hidden there, the
+  most elaborate of the changes, brings nothing more.
+- *Control*: on the 60 dev positions of §9.2, the list with letters gives 58 right answers, as v2, with the same two
+  errors. Nothing is lost in the simple battles.
+
+**What these runs do not see.** In 56 of these positions, a monster of the hand can be played in Main Phase 1. v3
+goes to the next phase or ends its turn in 23 of them, v2 in 11, the bot never. In position 4157-9, the agent has no
+monster on the field and five in its hand, and it ends its turn. The benchmark hardly counts this fault: it is
+its limit no. 4, the bot plays the monster a moment later. In a game, nobody does.
+
+The prompt explains it. In the solved decisions shown as questions, the only answer about going to the next phase is
+a "yes" (a battle where the only attack loses). And the text of these moves does not say what the player gives up.
+
+**A measure of whole turns** (`src/agent/turn_bench.py`, positions in `data/agent_bench/turn_positions.json`). From the
+first decision of a turn, the player makes all the decisions of this turn. The value is the share of 200 simulated
+games won from the position that it leaves, as in `value_bench.py`. There are 60 turns for dev and 60 for the test,
+from the same games. On dev, the turn of the scripted bot is worth 57.5 and a turn where nothing is played 39.5.
+
+**Three corrections**, to be judged on these turns:
+
+1. In the questions of the two solved Main Phases, a third one: go to the next phase, "no".
+2. The phase moves say what the player gives up:
+
+   | Move | Before | After |
+   |---|---|---|
+   | Go to the Battle Phase, with a monster to play | "you have no monster that can attack" | "you have no monster that can attack; a monster you play after that cannot attack this turn" |
+   | Go to Main Phase 2, on the first turn | "there is no Battle Phase on the first turn" | "nothing happens, there is no Battle Phase on the first turn" |
+   | End your turn | "the opponent plays" | "you are in danger: you have no monster and the opponent's Judge Man (ATK 2200) can attack you directly; you give up your Normal Summon of this turn" |
+
+3. Option `stay`: "End your turn" is offered in Main Phase 2 only. Before it, going to the next phase leaves this
+   choice open, and all the others. v1 already skips the question for this reason when only the phase moves are left.
+
+*Rule, written before the runs.* Four players play the 60 dev turns: v2; v3 as the runs above left it (without
+`odds`); v3 with the three corrections; and the same with a list in the Main Phases too, since this way of asking
+stopped less often (13 of the 56 positions). v3 is the one whose turns win the most games. It then goes through the
+160 positions again, for the record: its texts are no longer those measured above. The protocol of the test does not
+change; the 60 test turns are added to it as a secondary result.
