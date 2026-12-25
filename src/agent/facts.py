@@ -1,8 +1,8 @@
 """Agent v3: what a Main Phase move does, written after the move as v2 does for an attack.
 
-The calculator of agent v2 (outcomes.py) covers the attacks only. In the Main Phases the model reads the
-names and the numbers and compares nothing: in 95 % of its summons it takes the first monster of the
-list (docs/agent.md, 9.10). Here each Main Phase move ends with what it does by the rules:
+The calculator of agent v2 (outcomes.py) covers the attacks only. In the Main Phases the model hardly
+compares the moves: with several monsters to summon or Set, it takes the first of the list 91 % of the
+time (docs/agent.md, 9.10). Here each Main Phase move ends with what it does by the rules:
 - a monster in attack position: what it can attack this turn, and which monster can destroy it;
 - a monster in defense position: that it does not attack, and which monster can destroy it;
 - a spell: what it destroys, brings back or gives (R-EFF-01 to 08);
