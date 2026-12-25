@@ -193,8 +193,9 @@ def run_policy(player, positions: list[dict], out: Path | None = None, log=print
         rec = records[-1] if records else {}
         rows.append({"id": pos["id"], "split": pos["split"], "kind": pos["kind"], "answer": answer,
                      "type": moves[answer]["type"], "move": moves[answer]["description"],
+                     "first": answer == offered(view, moves)[0]["index"],
                      "value": pos["won"][answer] / pos["draws"], **worth(pos),
-                     "p": (rec.get("probs") or {}).get(answer), "mode": rec.get("mode", "policy"),
+                     "all_probs": rec.get("all_probs"), "mode": rec.get("mode", "policy"),
                      "prompt_tokens": rec.get("prompt_tokens"), "latency_s": round(seconds, 2)})
         if f:
             f.write(json.dumps(rows[-1]) + "\n")
@@ -219,24 +220,27 @@ def by_kind(rows: list[dict]) -> dict[str, list[dict]]:
 
 
 def summary(rows: list[dict]) -> dict:
-    """Mean value of the chosen moves, over all the positions and by kind, with the references."""
+    """Mean value of the chosen moves, over all the positions and by kind, with the references; how
+    often the first move on offer is taken, and how often the player stops (passes, next phase, end)."""
     out = {}
     for name, rs in {"all": rows, **by_kind(rows)}.items():
         mean = lambda key: round(statistics.mean(r[key] for r in rs), 4)
         lo, hi = bootstrap_ci([r["value"] - r["bot"] for r in rs])
         out[name] = {"n": len(rs), "value": mean("value"), **{k: mean(k) for k in ("bot", "best", "random", "stop")},
                      "minus_bot": [round(mean("value") - mean("bot"), 4), round(lo, 4), round(hi, 4)],
+                     "first": round(sum(r["first"] for r in rs) / len(rs), 3),
                      "stops": round(sum(r["type"] in PRUNABLE | {"pass"} for r in rs) / len(rs), 3),
                      "latency_s": mean("latency_s")}
     return out
 
 
 def table(rows: list[dict]) -> str:
-    lines = ["kind       n  value    bot   best  random   stop   value - bot, in points   stops  s"]
+    lines = ["kind       n  value    bot   best  random   stop   value - bot, in points   first  stops  s"]
     for name, s in summary(rows).items():
         d, lo, hi = (100 * x for x in s["minus_bot"])
         lines.append(f"{name:<8}{s['n']:>4}  {s['value']:.3f}  {s['bot']:.3f}  {s['best']:.3f}   {s['random']:.3f}"
-                     f"  {s['stop']:.3f}   {d:+5.1f} [{lo:+5.1f}, {hi:+5.1f}]     {s['stops']:>4.0%}  {s['latency_s']:.1f}")
+                     f"  {s['stop']:.3f}   {d:+5.1f} [{lo:+5.1f}, {hi:+5.1f}]     {s['first']:>4.0%}   {s['stops']:>4.0%}"
+                     f"  {s['latency_s']:.1f}")
     return "\n".join(lines)
 
 

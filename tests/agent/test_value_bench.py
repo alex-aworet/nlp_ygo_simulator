@@ -81,7 +81,8 @@ def test_what_a_position_is_worth():
 
 def rows(values, kind="hidden"):
     return [{"id": f"{i}", "kind": kind, "value": v, "bot": 0.6, "best": 0.7, "random": 0.4, "stop": 0.3,
-             "type": "attack" if v > 0.3 else "next_phase", "latency_s": 1.0} for i, v in enumerate(values)]
+             "type": "attack" if v > 0.3 else "next_phase", "first": i == 0, "latency_s": 1.0}
+            for i, v in enumerate(values)]
 
 
 def test_compare_is_paired():
@@ -93,7 +94,8 @@ def test_compare_is_paired():
     with pytest.raises(ValueError):
         vb.compare(a, b[:-1])
     s = vb.summary(a)["hidden"]
-    assert s["n"] == 4 and s["stops"] == 0.5 and s["minus_bot"][0] == pytest.approx(statistics.mean([0.3, 0.3, 0.5, 0.6]) - 0.6)
+    assert s["n"] == 4 and s["stops"] == 0.5 and s["first"] == 0.25
+    assert s["minus_bot"][0] == pytest.approx(statistics.mean([0.3, 0.3, 0.5, 0.6]) - 0.6)
     assert "hidden" in vb.table(a) and "4 positions" in vb.compare_text("a", "b", r)
 
 
@@ -107,4 +109,6 @@ def test_a_run_stores_the_value_of_each_move_and_goes_on_where_it_stopped(small,
     assert everything[2]["value"] == everything[2]["stop"] and vb.read(out) == everything
     agent = make_agent("llm:outcomes,verdict,mask,odds,facts,letters", llm=FakeLLM())
     for r, p in zip(vb.run_policy(agent, ps, log=quiet), ps):
-        assert r["value"] == p["won"][r["answer"]] / 2 and r["mode"] == "llm" and r["p"] is not None
+        assert r["value"] == p["won"][r["answer"]] / 2 and r["mode"] == "llm"
+        assert len(r["all_probs"]) == len(p["moves"]) and max(r["all_probs"]) == r["all_probs"][r["answer"]]
+        assert r["first"] == (r["answer"] == 0)          # the fake model takes the first label
