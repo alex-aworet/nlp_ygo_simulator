@@ -14,6 +14,8 @@ from what the agent sees (outcomes.py): a calculator for the comparison the mode
 `verdict=True` starts each result with its verdict; `mask=True` removes the attacks that can only
 lose before anything else (outcomes.losing): the model is offered the other moves, numbered again
 from 0, and its answer is turned back into the engine's index.
+Agent v3 adds three options to v2: `odds` counts what may lie face-down instead of "unknown", `facts`
+ends the Main Phase moves with what they do (facts.py), `letters` labels the options A, B, C...
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -26,8 +28,8 @@ from pathlib import Path
 from . import lookup
 from .llm import END, assistant_start, chat_block
 from .outcomes import losing
-from .prompts import ASK_MOVE, ASK_RULE_QUESTION, build_prefix, tool_menu_text
-from .render import LOG_LINES, move_labels, render_content_free, render_turn
+from .prompts import ASK_RULE_QUESTION, ask_move, build_prefix, tool_menu_text
+from .render import LOG_LINES, move_labels, option_labels, render_content_free, render_turn
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
 PRUNABLE = {"next_phase", "end_turn"}
@@ -50,6 +52,9 @@ class AgentConfig:
     outcomes: bool = False         # agent v2: each attack shows its result (outcomes.py)
     verdict: bool = False          # agent v2: the result starts with its verdict
     mask: bool = False             # agent v2: attacks that can only lose are not offered
+    odds: bool = False             # agent v3: what may lie face-down is counted (outcomes.py)
+    facts: bool = False            # agent v3: each Main Phase move ends with what it does (facts.py)
+    letters: bool = False          # agent v3: the options are labelled A, B, C..., not 0, 1, 2...
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -63,6 +68,12 @@ def parse_index(text: str) -> int:
     """First integer in a generated answer, -1 if there is none (engine contract)."""
     m = re.search(r"\d+", text)
     return int(m.group()) if m else -1
+
+
+def parse_label(text: str, labels: list[str]) -> int:
+    """Place of the first label found in a generated answer (letters), -1 if there is none."""
+    found = next((c for c in text if c in labels), None)
+    return labels.index(found) if found else -1
 
 
 def clip_words(text: str, n: int) -> str:
@@ -137,8 +148,8 @@ class LLMAgent:
     _priors: dict = field(default_factory=dict, repr=False)   # calibration, per label list
 
     def __post_init__(self):
-        self.prefix = build_prefix(self.config.few_shot, self.config.rules, self.config.outcomes,
-                                   self.config.verdict)
+        c = self.config
+        self.prefix = build_prefix(c.few_shot, c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.letters)
         if self.log_path:
             Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
 
@@ -149,13 +160,19 @@ class LLMAgent:
             return {"me": "all", "opponent": "all"}
         return {"me": me, "opponent": lookup.other_deck(me)}
 
+    def faced(self, view: dict) -> str | None:
+        """The opponent's deck, for the results of agent v3; None for v1 and v2, or if not known yet."""
+        deck = self.pools(view)["opponent"] if self.config.odds else "all"
+        return None if deck == "all" else deck
+
     # ------------------------------------------------------------------ Player
     def choose(self, view: dict, moves: list[dict]) -> int:
         t0 = time.perf_counter()
         rec = {"game": self.game_id, "turn": view["turn"], "phase": view["phase"],
                "seat": view["you_are"], "window": (view.get("window") or {}).get("event"),
                "n_moves": len(moves), "retry": bool(view.get("error")), "tool_calls": []}
-        kept = [m for m in moves if not losing(view, m)] if self.config.mask else moves
+        deck = self.faced(view)
+        kept = [m for m in moves if not losing(view, m, deck)] if self.config.mask else moves
         if len(kept) < len(moves):
             rec["masked"] = [m["index"] for m in moves if m not in kept]
             offered = [{**m, "index": j} for j, m in enumerate(kept)]
@@ -195,21 +212,23 @@ class LLMAgent:
     def _decide(self, view, moves, tool_calls) -> dict:
         cfg = self.config
         sess = self.llm.session(self.prefix)
-        board = render_turn(view, moves, cfg.log_lines, cfg.outcomes, cfg.verdict)
+        board = render_turn(view, moves, cfg.log_lines, cfg.outcomes, cfg.verdict, self.faced(view),
+                            cfg.facts, cfg.letters)
+        ask, labels = ask_move(cfg.letters), move_labels(moves, cfg.letters)
         key = any(m["type"] not in PHASE_MOVES for m in moves)
         if cfg.tools and key:
             pending = self._lookups(sess, view, moves, board, tool_calls)
-            sess.append(chat_block("user", (pending + "\n" if pending else "") + ASK_MOVE)
+            sess.append(chat_block("user", (pending + "\n" if pending else "") + ask)
                         + assistant_start())
         else:
-            sess.append(chat_block("user", board + "\n" + ASK_MOVE) + assistant_start())
+            sess.append(chat_block("user", board + "\n" + ask) + assistant_start())
 
         out = {"prompt_tokens": None}
         if cfg.choice == "generate":
             raw = sess.generate(max_new_tokens=6)
-            out.update(raw=raw, answer=parse_index(raw), generated_tokens=self.llm.count_tokens(raw))
+            out.update(raw=raw, answer=parse_label(raw, labels) if cfg.letters else parse_index(raw),
+                       generated_tokens=self.llm.count_tokens(raw))
         else:
-            labels = move_labels(moves)
             logp = sess.score(labels)
             if cfg.calibrate:
                 logp = [a - b for a, b in zip(logp, self._label_prior(labels))]
@@ -235,7 +254,7 @@ class LLMAgent:
         key = tuple(labels)
         if key not in self._priors:
             cf = self.llm.session(self.prefix)
-            cf.append(chat_block("user", render_content_free(labels) + "\n" + ASK_MOVE)
+            cf.append(chat_block("user", render_content_free(labels) + "\n" + ask_move(self.config.letters))
                       + assistant_start())
             self._priors[key] = cf.score(labels)
         return self._priors[key]
@@ -248,17 +267,18 @@ class LLMAgent:
         pending = board
         for _ in range(cfg.max_tool_calls):
             options = [NO_LOOKUP] + [f'check_card("{n}")' for n, _ in cards] + [RULES_OPTION]
-            sess.append(chat_block("user", pending + "\n" + tool_menu_text(options))
+            sess.append(chat_block("user", pending + "\n" + tool_menu_text(options, cfg.letters))
                         + assistant_start())
-            scores = sess.score([str(i) for i in range(len(options))], end=len(options) > 10)
+            labels = option_labels(len(options), cfg.letters)
+            scores = sess.score(labels)
             pick = max(range(len(options)), key=lambda i: scores[i])
             t0 = time.perf_counter()
             if pick == 0:
-                sess.append(f"0{END}\n")
+                sess.append(f"{labels[0]}{END}\n")
                 tool_calls.append({"tool": None})
                 return ""
             if options[pick] == RULES_OPTION:
-                sess.append(f"{pick}{END}\n" + chat_block("user", ASK_RULE_QUESTION)
+                sess.append(f"{labels[pick]}{END}\n" + chat_block("user", ASK_RULE_QUESTION)
                             + assistant_start())
                 question = sess.generate(max_new_tokens=30) or "rules"
                 res = lookup.check_rules(question)
@@ -272,7 +292,7 @@ class LLMAgent:
                 res = lookup.check_card(name, pool=pools[owner])
                 if res["match"] != "exact":   # a card outside its owner's decklist (a test
                     res = lookup.check_card(name)  # position can mix decks): its name is public
-                sess.append(f"{pick}{END}\n")
+                sess.append(f"{labels[pick]}{END}\n")
                 pending = "Result:\n" + card_note(res, cfg.rule_words)
                 call = {"tool": "check_card", "query": name, "pool": res["pool"],
                         "results": [r["name"] for r in res["results"]]}

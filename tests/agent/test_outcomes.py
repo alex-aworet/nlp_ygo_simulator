@@ -3,8 +3,11 @@ and in agreement with the engine on every attack of real games."""
 import pytest
 
 from src.agent.battle_bench import Search, decisions, eligible
-from src.agent.outcomes import battle_result, losing, result_text, with_results
+from src.agent.lookup import SEAT_DECK, decklist
+from src.agent.outcomes import (SET_LEVEL, battle_result, hidden_monsters, hidden_result, losing, result_text,
+                                with_results)
 from src.agent.positions import build
+from src.engine.cards import Kind
 
 
 def battle(me, opp, opp_lp=8000, my_lp=8000):
@@ -153,3 +156,60 @@ def test_the_calculator_agrees_with_the_engine_on_every_attack_of_real_games():
                 assert won == ("you win the duel" in result_text(view, d))
                 checked += 1
     assert checked > 50
+
+
+# --------------------------------------------------------------------------- agent v3: face-down targets
+def small_monsters(deck):
+    return [c for c in decklist(deck) if c.kind == Kind.MONSTER and c.level <= SET_LEVEL]
+
+
+def test_what_may_be_hidden_is_the_opponents_deck_less_what_is_seen():
+    kaiba = small_monsters("kaiba")
+    _eng, view, _moves = battle([["Dark Magician", "atk"]], [["Rude Kaiser", "set"]])
+    assert sorted(hidden_monsters(view, "kaiba")) == sorted(c.defense for c in kaiba)
+    seen = kaiba[0]                                                 # one copy in the graveyard
+    gone = {**view, "opponent": {**view["opponent"], "graveyard": [seen.name]}}
+    assert sorted(hidden_monsters(gone, "kaiba") + [seen.defense]) == sorted(c.defense for c in kaiba)
+    tributed = {**view, "log": ["The opponent Set a monster face-down by tributing the opponent's X"]}
+    assert len(hidden_monsters(tributed, "kaiba")) == sum(c.kind == Kind.MONSTER for c in decklist("kaiba"))
+
+
+def test_the_result_on_a_face_down_monster_counts_what_may_be_there():
+    _eng, view, moves = battle([["Dark Magician", "atk"]], [["Rude Kaiser", "set"]])          # ATK 2500
+    m, n = first_attack(moves), len(small_monsters("kaiba"))
+    assert hidden_result(view, m, "kaiba") == {"of": n, "destroyed": n, "taken": 0, "duel": False}
+    assert result_text(view, m, True, "kaiba") == (
+        "you win this battle: any monster that may be hidden there is destroyed")
+    _eng, view, moves = battle([["Celtic Guardian", "atk"]], [["Rude Kaiser", "set"]])         # ATK 1400
+    m, defs = first_attack(moves), [c.defense for c in small_monsters("kaiba")]
+    k, most = sum(d < 1400 for d in defs), max(defs) - 1400
+    words = f"{k} of the {n} monsters that may be hidden there are destroyed, the others cost you at most {most} LP"
+    assert 2 * k >= n and result_text(view, m, False, "kaiba") == words
+    assert result_text(view, m, True, "kaiba") == "you probably win this battle: " + words
+    poor = {**view, "you": {**view["you"], "lp": most}}
+    assert result_text(poor, m, True, "kaiba").endswith(f"{most} LP, so you may lose the duel")
+    assert "unknown" in result_text(view, m, True)                  # agent v2, or a deck not known yet
+    assert not losing(view, m, "kaiba")
+
+
+def test_an_attack_that_destroys_nothing_that_may_be_hidden_is_a_losing_one():
+    _eng, view, moves = battle([["Celtic Guardian", "atk"]], [["Rude Kaiser", "set"]])
+    weak = {**first_attack(moves), "atk": 0}
+    assert losing(view, weak, "kaiba") and not losing(view, weak)
+    assert result_text(view, weak, True, "kaiba").startswith(
+        "you lose this battle: no monster that may be hidden there is destroyed and you lose up to")
+
+
+def test_the_hidden_monster_is_always_one_of_those_counted():
+    """In real games, the monster that lies there is in the list, and an attack that destroys all of
+    the list, or none, does so in the engine."""
+    met = 0
+    for seed in range(4920, 4936):
+        for _k, eng, seat in decisions(seed):
+            view = eng.view(seat)
+            there = [m.defense for m in eng.s.players[1 - seat].field_monsters() if not m.face_up]
+            if not there:
+                continue
+            may_be, met = hidden_monsters(view, SEAT_DECK[1 - seat]), met + 1
+            assert all(d in may_be for d in there), (seed, _k)
+    assert met > 100

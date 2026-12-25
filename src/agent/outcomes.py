@@ -21,7 +21,19 @@ Two variants were added after the first dev run of v2 (docs/agent.md, 9.4):
 - `losing`: an attack that can only lose (it destroys nothing of the opponent's and deals no
   damage, but destroys the attacker or costs LP) is never better than not attacking. The agent's
   option `mask` removes such attacks from the moves it is offered (action masking).
+
+Agent v3 (docs/agent.md, 9.10). "Unknown" made v2 stop in front of face-down monsters. The agent
+knows which deck it faces, so more can be said: `hidden_monsters` lists what may lie there, and the
+result counts how many of them the attack destroys. `deck` is the name of the opponent's deck; without
+it (agent v2, or a deck not known yet), the result stays "unknown".
 """
+from collections import Counter
+
+from src.engine.cards import Kind
+
+from . import lookup
+
+SET_LEVEL = 4            # highest level of a monster that is Set without a Tribute (R-SUM-02)
 
 
 def opponent_waboku(view: dict) -> bool:
@@ -68,6 +80,41 @@ def battle_result(view: dict, move: dict) -> dict | None:
     return r
 
 
+def hidden_monsters(view: dict, deck: str) -> list[int]:
+    """DEF of every monster that a face-down monster of the opponent may be, as the agent can work
+    it out: the monsters of the opponent's deck that are Set without a Tribute, less the copies in
+    sight (its graveyard, the face-up monsters). If the log shows that the opponent Set a monster
+    with a Tribute, the higher levels count too."""
+    tribute = any(line.startswith("The opponent Set a monster face-down by tributing")
+                  for line in view.get("log") or [])
+    mine = {c.name for c in lookup.decklist(lookup.other_deck(deck))}
+    seen = Counter(view["opponent"]["graveyard"])
+    seen.update(c["name"] for c in view["opponent"]["monsters"] if c and not c.get("face_down"))
+    seen.update(c["name"] for c in view["you"]["monsters"] if c and c["name"] not in mine)
+    out = []
+    for c in lookup.decklist(deck):
+        if c.kind == Kind.MONSTER and (tribute or c.level <= SET_LEVEL):
+            if seen[c.name]:
+                seen[c.name] -= 1
+            else:
+                out.append(c.defense)
+    return out
+
+
+def hidden_result(view: dict, move: dict, deck: str | None) -> dict | None:
+    """What an attack on a face-down monster may do: {"of": monsters that may be there, "destroyed":
+    how many of them it destroys, "taken": the most LP it can cost, "duel": True if that is all the
+    player has}. None without a deck, or if the move is not such an attack."""
+    if deck is None or battle_result(view, move) != {"known": False}:
+        return None
+    a, there = move["atk"], hidden_monsters(view, deck)
+    if not there:
+        return None
+    taken = max(0, max(there) - a)
+    return {"of": len(there), "taken": taken, "duel": taken >= view["you"]["lp"],
+            "destroyed": 0 if opponent_waboku(view) else sum(d < a for d in there)}
+
+
 def verdict_of(r: dict, won: bool, lost: bool) -> str:
     """One verdict for a known result: the end of the duel first, then gains against losses."""
     if won:
@@ -81,23 +128,48 @@ def verdict_of(r: dict, won: bool, lost: bool) -> str:
     return "you win this battle" if gain else "you lose this battle" if loss else "nothing happens"
 
 
-def losing(view: dict, move: dict) -> bool:
+def losing(view: dict, move: dict, deck: str | None = None) -> bool:
     """True for an attack that can only lose: nothing of the opponent's is destroyed and no
-    damage is dealt, but the attacker is destroyed or LP are lost."""
+    damage is dealt, but the attacker is destroyed or LP are lost. With the opponent's deck (agent
+    v3), also an attack on a face-down monster that destroys none of those that may be there."""
+    h = hidden_result(view, move, deck)
+    if h is not None:
+        return h["destroyed"] == 0 and h["taken"] > 0
     r = battle_result(view, move)
     return bool(r and r["known"] and (r["own_destroyed"] or r["taken"] > 0)
                 and not (r["opp_destroyed"] or r["dealt"] > 0))
 
 
-def result_text(view: dict, move: dict, verdict: bool = False) -> str | None:
+def hidden_text(h: dict, verdict: bool) -> str:
+    """The result of an attack on a face-down monster in words (hidden_result)."""
+    n, k, most = h["of"], h["destroyed"], f"{h['taken']} LP" if h["taken"] else ""
+    if h["duel"]:
+        most += ", so you may lose the duel"
+    if k == n:
+        details = "any monster that may be hidden there is destroyed"
+    elif k:
+        details = (f"{k} of the {n} monsters that may be hidden there are destroyed"
+                   + (f", the others cost you at most {most}" if most else ""))
+    else:
+        details = "no monster that may be hidden there is destroyed" \
+            + (f" and you lose up to {most}" if most else "")
+    if not verdict:
+        return details
+    sure = "" if k in (0, n) else "probably "
+    return (f"you {sure}win this battle: " if 2 * k >= n else f"you {sure}lose this battle: ") + details
+
+
+def result_text(view: dict, move: dict, verdict: bool = False, deck: str | None = None) -> str | None:
     """The result of an attack in words, or None for a move that is not an attack.
     With verdict, the words start with the verdict (verdict_of) and the end of the duel is said
-    there instead of after the LP."""
+    there instead of after the LP. With the opponent's deck (agent v3), the result of an attack on
+    a face-down monster says how many of the monsters that may be there it destroys."""
     r = battle_result(view, move)
     if r is None:
         return None
     if not r["known"]:
-        return "unknown, the face-down monster's DEF is hidden"
+        h = hidden_result(view, move, deck)
+        return hidden_text(h, verdict) if h else "unknown, the face-down monster's DEF is hidden"
     mine = move["card_name"]
     theirs = move["target_cards"][0]["name"] if move["target_cards"] else None
     if r["opp_destroyed"] and r["own_destroyed"]:
@@ -117,10 +189,11 @@ def result_text(view: dict, move: dict, verdict: bool = False) -> str | None:
     return f"{verdict_of(r, won, lost)}: {details}" if verdict else details
 
 
-def with_results(view: dict, moves: list[dict], verdict: bool = False) -> list[dict]:
+def with_results(view: dict, moves: list[dict], verdict: bool = False,
+                 deck: str | None = None) -> list[dict]:
     """The moves, each attack's description followed by its result (the moves are not changed)."""
     out = []
     for m in moves:
-        text = result_text(view, m, verdict)
+        text = result_text(view, m, verdict, deck)
         out.append(m if text is None else {**m, "description": f"{m['description']}. Result: {text}."})
     return out

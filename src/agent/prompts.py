@@ -5,8 +5,9 @@ but every token of the per-decision message is read at every decision.
 The system prompt gives the rules the model needs to compare moves, not a strategy: the
 comparison zero-shot / few-shot / tools must measure the model, not hand-written advice.
 """
+from .lookup import SEAT_DECK
 from .positions import build, good_indices, load_positions
-from .render import move_labels, render_turn
+from .render import move_labels, option_labels, render_turn
 
 GOAL = "You play a simplified Yu-Gi-Oh! duel. You win when the opponent's LP reach 0."
 RULES = """Key rules:
@@ -22,12 +23,24 @@ RESULTS_LINE = ("Each attack move ends with its result if the opponent does not 
                 "trap, computed by the rules from the ATK and DEF you see.")
 
 
-def system_prompt(rules: bool = True, outcomes: bool = False) -> str:
+# Agent v3: what the results say beyond the attacks on face-up monsters.
+FACTS_LINE = ("Attacks and Main Phase moves end with their result, computed by the rules from the cards "
+              "you see, if the opponent does not answer with a trap.")
+ODDS_LINE = ("When the monster is face-down, the result counts the monsters of the opponent's deck "
+             "that may be hidden there.")
+
+
+def system_prompt(rules: bool = True, outcomes: bool = False, odds: bool = False,
+                  facts: bool = False, letters: bool = False) -> str:
     """With rules=False the agent is not told the rules: only the goal and the answer format stay.
     The few-shot examples are kept, so it still sees 3 solved decisions.
-    With outcomes=True (agent v2), one line says what the result written after each attack is."""
+    With outcomes=True (agent v2), one line says what the result written after each attack is;
+    agent v3 says it for every move (facts) and for the face-down monsters (odds)."""
     text = SYSTEM if rules else f"{GOAL}\n{INTERFACE}"
-    return text.replace(ANSWER_LINE, f"{RESULTS_LINE}\n{ANSWER_LINE}") if outcomes else text
+    lines = ([FACTS_LINE] if facts else [RESULTS_LINE] if outcomes else []) + ([ODDS_LINE] if odds else [])
+    text = text.replace(ANSWER_LINE, "\n".join([*lines, ANSWER_LINE]))
+    return in_letters(text) if letters else text
+
 
 ASK_MOVE = "Which move do you play? Answer with its number only."
 
@@ -35,8 +48,19 @@ TOOL_MENU_INTRO = ("Before choosing, you may look up a card effect or a rule. "
                    "Answer with the number of one option only.")
 
 
-def tool_menu_text(options: list[str]) -> str:
-    return TOOL_MENU_INTRO + "\n" + "\n".join(f"{i}: {o}" for i, o in enumerate(options))
+def in_letters(text: str) -> str:
+    """The same instruction when the options have letters: the only numbers it asks for are labels."""
+    return text.replace("with the number of", "with the letter of").replace("with its number", "with its letter")
+
+
+def ask_move(letters: bool = False) -> str:
+    return in_letters(ASK_MOVE) if letters else ASK_MOVE
+
+
+def tool_menu_text(options: list[str], letters: bool = False) -> str:
+    intro = in_letters(TOOL_MENU_INTRO) if letters else TOOL_MENU_INTRO
+    labels = option_labels(len(options), letters)
+    return intro + "\n" + "\n".join(f"{lab}: {o}" for lab, o in zip(labels, options))
 
 
 ASK_RULE_QUESTION = "Write your rules question in one short sentence."
@@ -46,7 +70,8 @@ ASK_RULE_QUESTION = "Write your rules question in one short sentence."
 # The examples are the "train" positions of data/agent_bench/positions.json: built with the real
 # engine from the real decks and rendered by the same renderer as live decisions, so they cannot
 # drift from what the model sees in a game, and they never appear in the dev or test positions.
-def _examples(outcomes: bool = False, verdict: bool = False) -> list[tuple[str, str, str]]:
+def _examples(outcomes: bool = False, verdict: bool = False, odds: bool = False, facts: bool = False,
+              letters: bool = False) -> list[tuple[str, str, str]]:
     """(user message, answer label, why) for each training position."""
     out = []
     for spec in load_positions("train"):
@@ -54,22 +79,25 @@ def _examples(outcomes: bool = False, verdict: bool = False) -> list[tuple[str, 
         moves = eng.moves_for(spec["seat"])
         good = good_indices(spec, eng, moves)
         assert len(good) == 1, f"{spec['id']}: a few-shot example needs exactly one good move"
-        answer = move_labels(moves)[good.pop()]
-        out.append((render_turn(eng.view(spec["seat"]), moves, outcomes=outcomes, verdict=verdict),
-                    answer, spec["why"]))
+        answer = move_labels(moves, letters)[good.pop()]
+        deck = SEAT_DECK[1 - spec["seat"]] if odds else None
+        out.append((render_turn(eng.view(spec["seat"]), moves, outcomes=outcomes, verdict=verdict,
+                                deck=deck, facts=facts, letters=letters), answer, spec["why"]))
     return out
 
 
 def build_prefix(few_shot: bool, rules: bool = True, outcomes: bool = False,
-                 verdict: bool = False) -> str:
+                 verdict: bool = False, odds: bool = False, facts: bool = False,
+                 letters: bool = False) -> str:
     """System prompt, then (few-shot) the examples as earlier turns of the conversation.
     With outcomes (agent v2) the examples show the attack results too, as live decisions do, in
-    the same wording (verdict or not)."""
+    the same wording (verdict or not); the options of agent v3 (odds, facts, letters) apply to them
+    in the same way."""
     from .llm import assistant_start, chat_block, END
 
-    text = chat_block("system", system_prompt(rules, outcomes))
+    text = chat_block("system", system_prompt(rules, outcomes, odds, facts, letters))
     if few_shot:
-        for user, answer, _why in _examples(outcomes, verdict):
-            text += chat_block("user", user + "\n" + ASK_MOVE)
+        for user, answer, _why in _examples(outcomes, verdict, odds, facts, letters):
+            text += chat_block("user", user + "\n" + ask_move(letters))
             text += assistant_start() + f"{answer}{END}\n"
     return text

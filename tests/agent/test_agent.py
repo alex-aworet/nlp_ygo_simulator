@@ -271,3 +271,71 @@ def test_v2_writes_the_attack_results_in_the_examples_and_the_decisions():
     assert "Result: your Celtic Guardian is destroyed and you lose 400 LP." in seen[True]
     assert seen[True].count("Result:") == 1                         # attacks only, not phase moves
     assert LLMAgent(FakeLLM(), AgentConfig(outcomes=True)).describe()["outcomes"] is True
+
+
+# --------------------------------------------------------------------------- agent v3
+V3 = dict(outcomes=True, verdict=True, mask=True, odds=True, facts=True, letters=True)
+
+
+def test_v3_letters_change_the_labels_and_the_question_only():
+    from src.agent.prompts import ask_move, tool_menu_text
+
+    eng = main_phase()
+    view, moves = eng.view(0), eng.moves_for(0)
+    llm = FakeLLM(policy=lambda texts, opts: [1.0 if o == "B" else 0.0 for o in opts])
+    agent = LLMAgent(llm, AgentConfig(letters=True))
+    assert agent.choose(view, moves) == 1                            # B is the second move
+    assert llm.score_calls == [[chr(65 + i) for i in range(len(moves))]]
+    asked = llm.sessions[-1].texts[-1]
+    assert "Legal moves:\nA: " in asked and "Answer with its letter only." in asked
+    v1, v3 = build_prefix(True), build_prefix(True, letters=True)
+    assert "with the letter of exactly one legal move" in v3 and "number" not in v3.split("Key rules")[0]
+    assert ask_move() == "Which move do you play? Answer with its number only."
+    assert tool_menu_text(["x", "y"], letters=True).endswith("the letter of one option only.\nA: x\nB: y")
+    assert [a for _, a, _ in _examples(letters=True)] == ["B", "C", "A"]       # the same three answers
+    assert len(v1.splitlines()) == len(v3.splitlines())
+
+
+def test_v3_letters_in_a_generated_answer_and_in_the_lookup_menu():
+    view, moves = main_phase().view(0), main_phase().moves_for(0)
+    agent = LLMAgent(FakeLLM(reply=" B."), AgentConfig(letters=True, choice="generate"))
+    assert agent.choose(view, moves) == 1
+    assert LLMAgent(FakeLLM(reply="?"), AgentConfig(letters=True, choice="generate")).choose(view, moves) == -1
+    first = lambda texts, opts: [1.0 if o == ("B" if "Before choosing" in texts[-1] else "A") else 0.0 for o in opts]
+    agent = LLMAgent(FakeLLM(policy=first), AgentConfig(letters=True, tools=True))
+    assert agent.choose(view, moves) == 0
+    assert agent.records[0]["tool_calls"][0]["tool"] == "check_card"
+
+
+def test_v3_says_what_every_move_does_and_what_may_be_hidden():
+    from src.agent.positions import build
+    from src.agent.prompts import FACTS_LINE, ODDS_LINE, RESULTS_LINE
+
+    v2, v3 = build_prefix(True, outcomes=True), build_prefix(True, outcomes=True, odds=True, facts=True)
+    assert FACTS_LINE in v3 and ODDS_LINE in v3 and RESULTS_LINE not in v3
+    assert FACTS_LINE not in v2 and ODDS_LINE not in v2
+    eng = build({"id": "t", "seat": 0, "turn": 3, "phase": "battle",
+                 "me": {"hand": ["Feral Imp"], "monsters": [["Celtic Guardian", "atk"]]},
+                 "opp": {"monsters": [["Rude Kaiser", "set"]]}})
+    view, moves = eng.view(0), eng.moves_for(0)
+    for odds, words in ((False, "Result: unknown"), (True, "monsters that may be hidden there are destroyed")):
+        llm = FakeLLM()
+        agent = LLMAgent(llm, AgentConfig(outcomes=True, odds=odds))
+        agent.choose(view, moves)                                    # its hand says it plays Yugi's deck
+        assert words in llm.sessions[-1].texts[-1] and agent.faced(view) == ("kaiba" if odds else None)
+    eng = main_phase()
+    llm = FakeLLM()
+    LLMAgent(llm, AgentConfig(outcomes=True, facts=True)).choose(eng.view(0), eng.moves_for(0))
+    assert llm.sessions[-1].texts[-1].count(". Result: ") == len(eng.moves_for(0))
+
+
+@pytest.mark.parametrize("seed", [6, 7])
+def test_full_games_of_agent_v3(seed):
+    decks = [load_deck("data/decks/yugi_playable.json"), load_deck("data/decks/kaiba_playable.json")]
+    llm = FakeLLM(policy=lambda texts, opts: [float(len(opts) - i) for i in range(len(opts))])
+    agent = LLMAgent(llm, AgentConfig(**V3))
+    seat = seed % 2
+    players = [agent, RandomBot(seed=seed)] if seat == 0 else [RandomBot(seed=seed), agent]
+    res = play_game(Engine(*decks, seed=seed, first=0), players)
+    assert res["winner"] in (0, 1) and res["invalid"][seat] == 0 and res["defaults"][seat] == 0
+    assert all(len(o) == 1 for call in llm.score_calls for o in call)          # one letter per option

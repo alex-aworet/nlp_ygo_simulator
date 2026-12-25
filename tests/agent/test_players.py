@@ -36,8 +36,12 @@ def test_player_specs():
     m = parse("llm:outcomes,verdict,mask")
     assert m.outcomes and m.verdict and m.mask and not parse("llm:outcomes").mask
     assert label("llm:outcomes,mask") == "agent v2 without tools, no losing attacks"
-    with pytest.raises(ValueError):
-        parse("llm:verdict")                    # a wording of the results needs the results
+    for alone in ("llm:verdict", "llm:odds", "llm:facts,mask"):
+        with pytest.raises(ValueError):
+            parse(alone)                        # they are about the results: they need them
+    v3 = parse("llm:outcomes,verdict,mask,odds,facts,letters")
+    assert v3.odds and v3.facts and v3.letters and v3.mask and not m.odds
+    assert label("llm:outcomes,odds") == "agent v3 without tools"
 
 
 def test_condition_names_match_the_runner_and_keep_models_apart():
@@ -54,6 +58,8 @@ def test_condition_names_match_the_runner_and_keep_models_apart():
     assert condition_part("llm:tools,no-rules,outcomes") == "llm_tools-on_rules-off_outcomes-on"
     assert winrate.default_pairs(["llm_tools-off_outcomes-on_vs_random", "llm_tools-off_vs_random"]) == []
     assert condition_part("llm:outcomes,verdict,mask") == "llm_tools-off_outcomes-on_verdict-on_mask-on"
+    assert condition_part("llm:letters,outcomes,facts,odds") == (
+        "llm_tools-off_outcomes-on_odds-on_facts-on_letters-on")
 
 
 @pytest.mark.parametrize("game", [0, 2])     # the runner gives the agent Yugi in game 0, Kaiba in game 2

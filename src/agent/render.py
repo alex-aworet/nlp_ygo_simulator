@@ -7,6 +7,7 @@ only uses what the view contains, so it cannot leak hidden information.
 """
 SEATS = {0: "Yugi", 1: "Kaiba"}
 LOG_LINES = 8          # recent events shown to the LLM (the view holds up to 30)
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"     # one token each for Qwen2.5
 
 
 def card_text(c: dict) -> str:
@@ -62,24 +63,41 @@ def render_board(view: dict, log_lines: int = LOG_LINES) -> str:
     return "\n".join(lines)
 
 
-def move_labels(moves: list[dict]) -> list[str]:
-    """Index labels padded to the same width ("0".."9", or "00".."15" from 10 moves on).
+def option_labels(n: int, letters: bool = False) -> list[str]:
+    """Labels of n options: numbers padded to the same width ("0".."9", or "00".."15" with more than
+    ten options). With letters (agent v3): A to Z, then a to z, one token each whatever the length of
+    the list; numbers again beyond 52 options.
 
     Equal-length labels are prefix-free ("1" is not the start of "12"), so the model's answer can
     be scored token by token without an end-of-answer token (see llm.Session.score).
     """
-    width = len(str(max(len(moves) - 1, 0)))
-    return [f"{m['index']:0{width}d}" for m in moves]
+    if letters and n <= len(LETTERS):
+        return list(LETTERS[:n])
+    width = len(str(max(n - 1, 0)))
+    return [f"{i:0{width}d}" for i in range(n)]
+
+
+def move_labels(moves: list[dict], letters: bool = False) -> list[str]:
+    """The label of each move: its index, or its letter."""
+    labels = option_labels(len(moves), letters)
+    return [labels[m["index"]] for m in moves]
 
 
 def render_moves(moves: list[dict], view: dict | None = None, outcomes: bool = False,
-                 verdict: bool = False) -> str:
+                 verdict: bool = False, deck: str | None = None, facts: bool = False,
+                 letters: bool = False) -> str:
     """One line per legal move. With outcomes (agent v2), each attack ends with its result,
-    computed from the view (outcomes.py); with verdict, the result starts with its verdict."""
+    computed from the view (outcomes.py); with verdict, the result starts with its verdict.
+    Agent v3: with the opponent's deck, the result of an attack on a face-down monster counts what
+    may be there; with facts, a Main Phase move ends with what it does (facts.py)."""
+    labels = move_labels(moves, letters)
     if outcomes:
         from .outcomes import with_results
-        moves = with_results(view, moves, verdict)
-    return "\n".join(f"{lab}: {m['description']}" for lab, m in zip(move_labels(moves), moves))
+        moves = with_results(view, moves, verdict, deck)
+    if facts:
+        from .facts import with_facts
+        moves = with_facts(view, moves, deck)
+    return "\n".join(f"{lab}: {m['description']}" for lab, m in zip(labels, moves))
 
 
 def render_content_free(labels: list[str]) -> str:
@@ -92,10 +110,11 @@ def render_content_free(labels: list[str]) -> str:
 
 
 def render_turn(view: dict, moves: list[dict], log_lines: int = LOG_LINES,
-                outcomes: bool = False, verdict: bool = False) -> str:
+                outcomes: bool = False, verdict: bool = False, deck: str | None = None,
+                facts: bool = False, letters: bool = False) -> str:
     """Board, then legal moves: the user message of one decision."""
     text = (render_board(view, log_lines) + "\nLegal moves:\n"
-            + render_moves(moves, view, outcomes, verdict))
+            + render_moves(moves, view, outcomes, verdict, deck, facts, letters))
     if view.get("error"):
         text += f"\nYour previous answer was refused: {view['error']}"
     return text
