@@ -1528,3 +1528,22 @@ from the same games. On dev, the turn of the scripted bot is worth 57.5 and a tu
 stopped less often (13 of the 56 positions). v3 is the one whose turns win the most games. It then goes through the
 160 positions again, for the record: its texts are no longer those measured above. The protocol of the test does not
 change; the 60 test turns are added to it as a secondary result.
+
+**Dev turns** (Dec 25, after `095675c`). Games won, out of 100, after the whole turn:
+
+| Dev, 60 turns | Value | Against the bot (95 % interval) | Turns that end with a monster left to play |
+|---|---|---|---|
+| The scripted bot's turn | 57.5 | | |
+| v3 with the three corrections, questions in the Main Phases | **55.9** | -1.5 [-4.0, +1.1] | 0 of 60 |
+| v3 before the corrections | 54.0 | -3.5 [-6.1, -0.8] | 11 of 60 |
+| v3 with the corrections, a list in the Main Phases | 50.6 | -6.9 [-11.8, -2.3] | 0 of 60 |
+| v2 | 46.3 | -11.2 [-16.1, -6.5] | 3 of 60 |
+| Nothing played | 39.5 | -17.9 [-22.3, -13.7] | |
+
+- By the rule, v3 is `llm:outcomes,verdict,mask,facts,examples,letters,judge,stay`. Its turns win 9.7 games more
+  than those of v2 (5.8 to 13.8): 39 are worth more, 13 less.
+- *One fault is left.* In Main Phase 1, v3 turned a monster to defense 14 times, the bot never in the same
+  decisions. Each time costs 4.9 points against the bot's move, 1.1 point per turn: the largest loss of all its types
+  of moves. Another text was tried on these decisions ("it gives up its attack of this turn", said first). The model
+  still turned a monster to defense every time, so this text is not kept.
+- The test has not been run. It waits until this fault is corrected, or accepted as it is.
