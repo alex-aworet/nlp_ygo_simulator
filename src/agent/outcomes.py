@@ -36,14 +36,15 @@ from . import lookup
 SET_LEVEL = 4            # highest level of a monster that is Set without a Tribute (R-SUM-02)
 
 
-def opponent_waboku(view: dict) -> bool:
-    """True if the opponent activated Waboku during the current turn (seen in the log)."""
+def waboku_played(view: dict, who: str = "The opponent") -> bool:
+    """True if the opponent (or the player, who="You") activated Waboku during the current turn (seen
+    in the log)."""
     log = view.get("log") or []
     start = max((i for i, line in enumerate(log) if line.startswith(f"--- Turn {view['turn']}:")),
                 default=None)
     if start is None:
         return False
-    return any(line.startswith("The opponent activated the trap Waboku") for line in log[start:])
+    return any(line.startswith(f"{who} activated the trap Waboku") for line in log[start:])
 
 
 def battle_result(view: dict, move: dict) -> dict | None:
@@ -75,7 +76,7 @@ def battle_result(view: dict, move: dict) -> dict | None:
             r["opp_destroyed"] = True
         elif a < v:
             r["taken"] = v - a
-    if opponent_waboku(view):                                        # R-EFF-13
+    if waboku_played(view):                                        # R-EFF-13
         r.update(opp_destroyed=False, dealt=0)
     return r
 
@@ -112,7 +113,7 @@ def hidden_result(view: dict, move: dict, deck: str | None) -> dict | None:
         return None
     taken = max(0, max(there) - a)
     return {"of": len(there), "taken": taken, "duel": taken >= view["you"]["lp"],
-            "destroyed": 0 if opponent_waboku(view) else sum(d < a for d in there)}
+            "destroyed": 0 if waboku_played(view) else sum(d < a for d in there)}
 
 
 def verdict_of(r: dict, won: bool, lost: bool) -> str:
@@ -170,8 +171,12 @@ def result_text(view: dict, move: dict, verdict: bool = False, deck: str | None 
     if not r["known"]:
         h = hidden_result(view, move, deck)
         return hidden_text(h, verdict) if h else "unknown, the face-down monster's DEF is hidden"
-    mine = move["card_name"]
-    theirs = move["target_cards"][0]["name"] if move["target_cards"] else None
+    return in_words(view, r, move["card_name"], move["target_cards"][0]["name"] if move["target_cards"] else None,
+                    verdict)
+
+
+def in_words(view: dict, r: dict, mine: str, theirs: str | None, verdict: bool) -> str:
+    """A known result in words: `mine` and `theirs` are the names of the two monsters."""
     if r["opp_destroyed"] and r["own_destroyed"]:
         parts = ["both monsters are destroyed"]
     else:

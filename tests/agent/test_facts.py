@@ -1,5 +1,5 @@
-"""Agent v3's Main Phase facts (src/agent/facts.py): the right words on chosen boards, and in agreement
-with the engine on every Main Phase move of real games."""
+"""Agent v3's facts (src/agent/facts.py): the right words on chosen boards, and in agreement with the
+engine on every Main Phase move and every answer in a response window of real games."""
 import re
 
 import pytest
@@ -15,13 +15,15 @@ from src.engine.engine import Engine
 from src.engine.state import Phase, Pos
 
 
-def board(hand=(), mine=(), theirs=(), my_st=(), opp_st=(), turn=3, phase="main1", grave=()):
-    """The agent plays Yugi's deck (seat 0) in a Main Phase; the opponent plays Kaiba's."""
-    eng = build({"id": "t", "seat": 0, "turn": turn, "phase": phase,
-                 "me": {"hand": list(hand), "monsters": list(mine), "spells_traps": list(my_st),
-                        "graveyard": list(grave)},
-                 "opp": {"monsters": list(theirs), "spells_traps": list(opp_st)}})
-    return eng.view(0), eng.moves_for(0)
+def board(hand=(), mine=(), theirs=(), my_st=(), opp_st=(), turn=3, phase="main1", grave=(), before=None,
+          opp_hand=(), seat=0):
+    """The agent plays Yugi's deck (seat 0) in a Main Phase; the opponent plays Kaiba's. With `before`, it
+    is the opponent's turn and this move opens a response window."""
+    eng = build({"id": "t", "seat": seat, "turn": turn, "phase": phase,
+                 "me": {"hand": list(hand), "monsters": list(mine), "st": list(my_st), "gy": list(grave)},
+                 "opp": {"monsters": list(theirs), "st": list(opp_st), "hand": list(opp_hand)},
+                 **({"before": before} if before else {})})
+    return eng.view(seat), eng.moves_for(seat)
 
 
 def said(view, moves, kind, name=None, deck="kaiba"):
@@ -29,13 +31,16 @@ def said(view, moves, kind, name=None, deck="kaiba"):
 
 
 @pytest.mark.parametrize("theirs, summon, set_", [
-    ([], "it can attack directly this turn, for 1400 LP", "it cannot attack this turn"),
+    ([], "it is safe for now: the opponent has no face-up monster; it can attack directly this turn, for 1400 LP",
+     "it is safe for now: the opponent has no face-up monster; it cannot attack this turn"),
     ([["Ryu-Kishin", "atk"]],                                                    # ATK 1000
-     "it can destroy the opponent's Ryu-Kishin this turn; no face-up monster of the opponent can destroy it",
-     "it cannot attack this turn; no face-up monster of the opponent can destroy it"),
+     "it is safe for now: no face-up monster of the opponent can destroy it; "
+     "it can destroy the opponent's Ryu-Kishin this turn",
+     "it is safe for now: no face-up monster of the opponent can destroy it; it cannot attack this turn"),
     ([["Rude Kaiser", "atk"]],                                                   # ATK 1800
-     "it can destroy no monster of the opponent this turn; the opponent's Rude Kaiser (ATK 1800) can destroy it",
-     "it cannot attack this turn; the opponent's Rude Kaiser (ATK 1800) can destroy it"),
+     "it is in danger: the opponent's Rude Kaiser (ATK 1800) can destroy it; "
+     "it can destroy no monster of the opponent this turn",
+     "it is in danger: the opponent's Rude Kaiser (ATK 1800) can destroy it; it cannot attack this turn"),
 ])
 def test_a_monster_from_the_hand(theirs, summon, set_):
     view, moves = board(hand=["Celtic Guardian"], theirs=theirs)                 # ATK 1400, DEF 1200
@@ -48,13 +53,13 @@ def test_a_face_down_monster_is_counted_in_the_opponents_deck():
     text = said(view, moves, "normal_summon")
     k, n = map(int, re.search(r"destroys (\d+) of the (\d+) that may be hidden there", text).groups())
     assert 0 < k < n
-    assert said(view, moves, "normal_summon", deck=None) == "it can attack a face-down monster this turn"
+    assert said(view, moves, "normal_summon", deck=None).endswith("; it can attack a face-down monster this turn")
 
 
 def test_no_battle_on_the_first_turn_nor_in_main_phase_2():
     for turn, phase in ((1, "main1"), (3, "main2")):
         view, moves = board(hand=["Celtic Guardian"], turn=turn, phase=phase)
-        assert said(view, moves, "normal_summon") == "it cannot attack this turn"
+        assert said(view, moves, "normal_summon").endswith("; it cannot attack this turn")
     view, moves = board(mine=[["Celtic Guardian", "atk"]], turn=1)
     assert said(view, moves, "next_phase") == "there is no Battle Phase on the first turn"
 
@@ -76,7 +81,68 @@ def test_the_spells():
     assert said(view, moves, "set_spell_trap", "Dark Hole") == "a Spell does nothing while it is face-down"
 
 
-def test_only_main_phase_moves_get_a_fact_and_the_moves_are_not_changed():
+def test_the_answers_to_an_attack():
+    """The result of the battle after each answer, seen by the player who is attacked."""
+    on = lambda trap: {m["target_cards"][0]["name"]: fact(view, m) for m in moves if m["card_name"] == trap}
+    view, moves = board(mine=[["Celtic Guardian", "atk"], ["Feral Imp", "def"]],        # ATK 1400, DEF 1400
+                        my_st=["Waboku", "Castle Walls", "Two-Pronged Attack"],
+                        theirs=[["Rude Kaiser", "atk"]],                                # ATK 1800
+                        phase="battle", before={"type": "attack", "target": "Feral Imp"})
+    lost = "you lose this battle: your Feral Imp is destroyed"
+    assert said(view, moves, "pass") == lost
+    assert said(view, moves, "respond", "Waboku") == (
+        "your monsters are not destroyed by battle and you lose no LP in battle this turn")
+    assert said(view, moves, "respond", "Two-Pronged Attack") == (
+        "it destroys 2 of your monsters and 1 of the opponent's; the attack stops")
+    assert on("Castle Walls") == {
+        "Feral Imp": "you win this battle: the opponent loses 100 LP",                  # DEF 1900
+        "Celtic Guardian": f"it does not change this battle: {lost}",
+        "Rude Kaiser": f"it does not change this battle: {lost}"}
+
+    view, moves = board(mine=[["Uraby", "atk"]], my_st=["Reinforcements", "Just Desserts"], theirs=[["Great White", "atk"]],
+                        phase="battle", before={"type": "attack", "target": "Uraby"}, seat=1)      # 1500, 1600
+    lost = "you lose this battle: your Uraby is destroyed and you lose 100 LP"
+    assert said(view, moves, "pass") == lost
+    assert said(view, moves, "respond", "Just Desserts") == (
+        f"the opponent loses 500 LP; it does not change this battle: {lost}")
+    assert on("Reinforcements") == {
+        "Uraby": "you win this battle: the opponent's Great White is destroyed and the opponent loses 400 LP",
+        "Great White": "you lose this battle: your Uraby is destroyed and you lose 600 LP"}
+
+
+def test_a_set_man_eater_bug_is_flipped_before_the_battle():
+    view, moves = board(mine=[["Man-Eater Bug", "set"]], my_st=["Waboku"], theirs=[["Rude Kaiser", "atk"]],
+                        phase="battle", before={"type": "attack", "target": "Man-Eater Bug"})
+    assert said(view, moves, "pass") == (
+        "your Man-Eater Bug is flipped face-up and its effect destroys the opponent's strongest monster")
+
+
+@pytest.mark.parametrize("mine, hand, best", [
+    ([["Celtic Guardian", "atk"]], ["Winged Dragon, Guardian of the Fortress #1"], "none of your monsters"),
+    ([["Celtic Guardian", "atk"]], ["Great White"], "your Great White (ATK 1600)"),      # Summoned next turn
+    ([["Celtic Guardian", "atk"]], ["Curse of Dragon"], "none of your monsters"),        # needs a Tribute
+    ([["Curse of Dragon", "def"]], [], "your Curse of Dragon (ATK 2000)"),
+])
+def test_the_answers_to_a_summon(mine, hand, best):
+    view, moves = board(mine=mine, hand=hand, my_st=["Trap Hole", "Castle Walls"], opp_hand=["Uraby"],
+                        before={"type": "normal_summon", "card": "Uraby"})                        # ATK 1500
+    assert said(view, moves, "pass") == (
+        f"the opponent's Uraby (ATK 1500) stays on the field; {best} can destroy it in battle")
+    assert said(view, moves, "respond", "Trap Hole") == (
+        f"it destroys the opponent's Uraby (ATK 1500), which {best} can destroy in battle")
+    boosts = {m["target_cards"][0]["name"]: fact(view, m) for m in moves if m["card_name"] == "Castle Walls"}
+    assert boosts.pop("Uraby") == "the opponent's monster has 500 more DEF until the end of the turn"
+    assert set(boosts.values()) == {"there is no battle now, and the 500 more DEF end with this turn"}
+
+
+def test_after_waboku_the_player_loses_nothing():
+    view, moves = board(mine=[["Celtic Guardian", "atk"]], my_st=["Waboku", "Castle Walls"],
+                        theirs=[["Rude Kaiser", "atk"]], phase="battle", before={"type": "attack", "target": "Celtic Guardian"})
+    view = {**view, "log": ["--- Turn 3: the opponent's turn ---", "You activated the trap Waboku"]}
+    assert said(view, moves, "pass") == "nothing happens: no monster is destroyed and no LP are lost"
+
+
+def test_only_the_moves_of_a_battle_phase_get_no_fact_and_the_moves_are_not_changed():
     view, moves = board(hand=["Celtic Guardian"])
     before = [dict(m) for m in moves]
     shown = with_facts(view, moves, "kaiba")
@@ -154,10 +220,11 @@ def check(eng, seat, move, text):
     # a monster: who can destroy it, then what it can attack this turn
     foes = [f for f in foe.field_monsters() if f.face_up]
     killers = [f.data.name for f in foes if destroyed_by(after, seat, uid, f.uid)]
-    if m := re.search(r"; the opponent's ([^;]+) \(ATK \d+\) can destroy it", text):
+    if m := re.search(r"it is in danger: the opponent's ([^;]+) \(ATK \d+\) can destroy it", text):
         assert m[1] in killers
     else:
-        assert not killers and ("can destroy it" in text) == bool(foes)
+        assert "it is safe for now" in text and not killers
+        assert ("the opponent has no face-up monster" in text) == (not foes)
     attacks = []
     if s.phase == Phase.MAIN1 and s.turn > 1:
         after.next_phase()
@@ -178,6 +245,57 @@ def check(eng, seat, move, text):
         assert "it can destroy no monster of the opponent this turn" in text
         assert results and not any(r["opp_destroyed"] for r in results.values() if r["known"])
     return kind
+
+
+def check_answer(eng, seat, move, text):
+    """Play the answer on a copy: the window closes, and a declared attack is resolved at once. Compare the
+    monsters destroyed and the LP lost with the text."""
+    s, w = clone(eng.s), eng.s.window
+    me, foe = s.players[seat], s.players[1 - seat]
+    count = lambda: [len(p.field_monsters()) for p in (me, foe)] + [p.lp for p in (me, foe)]
+    before = count()
+    after = Engine.from_state(s, effects={**eng.effects})
+    after.step(after.legal_moves()[move["index"]])
+    lost = [a - b for a, b in zip(before, count())]
+
+    if "is flipped face-up and its effect" in text:                   # Man-Eater Bug: then the battle goes on
+        assert lost[1] >= 1
+        return "bug attacked"
+    two = "it destroys 2 of your monsters and 1 of the opponent's" in text
+    hole = text.startswith("it destroys the opponent's")
+    both = "both monsters are destroyed" in text
+    told = [2 * two + both + bool(re.search(r"your [^:;]+ is destroyed", text)),
+            two + hole + both + bool(re.search(r"the opponent's [^:;]+ is destroyed", text)),
+            sum(map(int, re.findall(r"you lose (\d+) LP", text))),
+            sum(map(int, re.findall(r"the opponent loses (\d+) LP", text)))]
+    assert lost == told, text
+    if m := re.search(r"(your (.+) \(ATK (\d+)\)|none of your monsters) can destroy(?: it)? in battle", text):
+        source = eng.s.find(w.source_uid)
+        assert source.pos == Pos.ATK
+        mine = eng.s.players[seat]
+        ready = [(c.data.name, c.atk) for c in mine.field_monsters()] + [
+            (c.data.name, c.data.atk) for c in mine.hand if c.data.kind.value == "monster" and c.data.level <= 4]
+        strong = [c for c in ready if c[1] > source.atk]
+        assert ((m[2], int(m[3])) in strong) if m[2] else not strong
+    return f"{w.event}: {move['card_name'] or 'no answer'}"
+
+
+def test_the_answers_agree_with_the_engine_in_every_window_of_real_games():
+    checked = {}
+    for seed in range(4900, 4936):
+        for _k, eng, seat in decisions(seed):
+            if eng.s.window is None:
+                continue
+            view = eng.view(seat)
+            for move in eng.moves_for(seat):
+                text = fact(view, move)
+                assert text, move["description"]
+                what = check_answer(eng, seat, move, text)
+                checked[what] = checked.get(what, 0) + 1
+    print(checked)
+    traps = ("Just Desserts", "Reinforcements", "Castle Walls", "Two-Pronged Attack", "no answer")
+    assert set(checked) >= {f"{e}: {t}" for e in ("attack", "summon") for t in traps} | {
+        "attack: Waboku", "summon: Trap Hole"}, checked
 
 
 def test_the_facts_agree_with_the_engine_on_every_main_phase_move_of_real_games():

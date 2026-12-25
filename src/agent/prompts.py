@@ -27,8 +27,8 @@ RESULTS_LINE = ("Each attack move ends with its result if the opponent does not 
 
 
 # Agent v3: what the results say beyond the attacks on face-up monsters.
-FACTS_LINE = ("Attacks and Main Phase moves end with their result, computed by the rules from the cards "
-              "you see, if the opponent does not answer with a trap.")
+FACTS_LINE = ("Attacks, Main Phase moves and traps end with their result, computed by the rules from the "
+              "cards you see, if the opponent does not answer with a trap.")
 ODDS_LINE = ("When the monster is face-down, the result counts the monsters of the opponent's deck "
              "that may be hidden there.")
 
