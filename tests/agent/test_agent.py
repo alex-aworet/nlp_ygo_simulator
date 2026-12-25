@@ -339,3 +339,45 @@ def test_full_games_of_agent_v3(seed):
     res = play_game(Engine(*decks, seed=seed, first=0), players)
     assert res["winner"] in (0, 1) and res["invalid"][seat] == 0 and res["defaults"][seat] == 0
     assert all(len(o) == 1 for call in llm.score_calls for o in call)          # one letter per option
+
+
+def test_v3_reads_the_list_in_two_orders():
+    """A model that always answers the first label takes the first move, then the last one before the
+    phase moves; what it says of a move in both orders decides."""
+    eng = main_phase()
+    view, moves = eng.view(0), eng.moves_for(0)
+    acts = [m["index"] for m in moves if m["type"] not in ("next_phase", "end_turn")]
+    first = FakeLLM(policy=lambda texts, opts: [3.0 if o == "0" else 0.0 for o in opts])
+    agent = LLMAgent(first, AgentConfig(orders=True))
+    agent.choose(view, moves)
+    rec = agent.records[-1]
+    assert rec["answers"] == [acts[0], acts[-1]] and len(acts) > 2
+    assert rec["all_probs"][acts[0]] == rec["all_probs"][acts[-1]] > max(rec["all_probs"][i] for i in acts[1:-1])
+    assert abs(sum(rec["all_probs"]) - 1) < 0.01
+    a, b = (s.texts[-1].split("Legal moves:\n")[1].splitlines() for s in first.sessions)
+    strip = lambda lines: [x.split(": ", 1)[1] for x in lines if x[:1].isdigit()]
+    assert strip(b)[:len(acts)] == strip(a)[:len(acts)][::-1] and strip(b)[-2:] == strip(a)[-2:]
+
+    def likes(texts, opts):                                          # one move, wherever it stands
+        line = next(x for x in texts[-1].splitlines() if moves[1]["description"] in x)
+        return [2.0 if line.startswith(f"{o}: ") else 2.5 if o == "0" else 0.0 for o in opts]
+
+    agent = LLMAgent(FakeLLM(policy=likes), AgentConfig(orders=True))
+    assert agent.choose(view, moves) == 1 and agent.records[-1]["answers"][0] == 0
+    with pytest.raises(ValueError):
+        LLMAgent(FakeLLM(), AgentConfig(orders=True, tools=True))
+
+
+def test_v3_two_orders_with_the_mask():
+    """The answers of the two readings are given in the engine's numbers."""
+    from src.agent.positions import build
+
+    eng = build({"id": "t", "seat": 0, "turn": 3, "phase": "battle",
+                 "me": {"monsters": [["Celtic Guardian", "atk"], ["Dark Magician", "atk"]]},
+                 "opp": {"monsters": [["Rude Kaiser", "atk"]]}})
+    view, moves = eng.view(0), eng.moves_for(0)
+    agent = LLMAgent(FakeLLM(policy=lambda texts, opts: [3.0 if o == "A" else 0.0 for o in opts]),
+                     AgentConfig(orders=True, letters=True, mask=True))
+    assert agent.choose(view, moves) == 1
+    rec = agent.records[-1]
+    assert rec["masked"] == [0] and rec["answers"] == [1, 1] and rec["all_probs"][0] == 0.0

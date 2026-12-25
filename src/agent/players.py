@@ -15,6 +15,7 @@ evaluation) and src.agent.duel (one game in the terminal, for the demo):
     llm:outcomes,odds    agent v3: the monsters that may lie face-down are counted (docs/agent.md 9.10)
     llm:outcomes,facts   each Main Phase move ends with what it does (src/agent/facts.py)
     llm:letters          the options are labelled A, B, C... instead of 0, 1, 2...
+    llm:orders           the list of moves is read in two orders and the probabilities are averaged
     scripted, random     Alex's bots (src/engine/bots.py)
     human                you, in the terminal (src.agent.duel only)
 
@@ -35,7 +36,9 @@ from dataclasses import dataclass
 from .agent import AgentConfig, LLMAgent
 
 FINAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"     # the final configuration, docs/agent.md 6.1
-MODIFIERS = {"tools", "no-rules", "outcomes", "verdict", "mask", "odds", "facts", "letters"}
+V3_OPTIONS = ("odds", "facts", "letters", "orders")
+SWITCHES = ("outcomes", "verdict", "mask") + V3_OPTIONS      # the options that AgentConfig has by name
+MODIFIERS = {"tools", "no-rules", *SWITCHES}
 NEED_OUTCOMES = {"verdict": "a wording of the results", "odds": "the results of the attacks on face-down monsters",
                  "facts": "the results of the Main Phase moves"}
 BOTS = {"random", "scripted"}
@@ -52,6 +55,7 @@ class Spec:
     odds: bool = False         # agent v3
     facts: bool = False
     letters: bool = False
+    orders: bool = False
 
 
 def parse(spec: str) -> Spec:
@@ -69,8 +73,10 @@ def parse(spec: str) -> Spec:
     for flag, what in NEED_OUTCOMES.items():
         if flag in flags and "outcomes" not in flags:
             raise ValueError(f"{spec!r}: {flag} is {what}, it needs outcomes")
+    if {"orders", "tools"} <= flags:
+        raise ValueError(f"{spec!r}: orders is for the agent without lookups")
     return Spec(kind, tools="tools" in flags, rules="no-rules" not in flags,
-                **{f: f in flags for f in ("outcomes", "verdict", "mask", "odds", "facts", "letters")})
+                **{f: f in flags for f in SWITCHES})
 
 
 def model_tag(model_id: str) -> str:
@@ -86,9 +92,9 @@ def condition_part(spec: str, model_id: str = FINAL_MODEL) -> str:
 
     llm -> llm_tools-off and llm:tools -> llm_tools-on, the names src/eval/games.py gives the agent,
     so `winrate report` pairs them on its own (McNemar). Not telling the rules adds _rules-off,
-    agent v2 adds _outcomes-on (and _verdict-on, _mask-on), agent v3 _odds-on, _facts-on and _letters-on;
-    another model than the final one adds its size (llm-0.5b_tools-off): results of two models never
-    share a file.
+    agent v2 adds _outcomes-on (and _verdict-on, _mask-on), agent v3 _odds-on, _facts-on, _letters-on and
+    _orders-on; another model than the final one adds its size (llm-0.5b_tools-off): results of two
+    models never share a file.
     """
     s = parse(spec)
     if s.kind != "llm":
@@ -96,8 +102,7 @@ def condition_part(spec: str, model_id: str = FINAL_MODEL) -> str:
     tag = model_tag(model_id)
     return (f"llm{'-' + tag if tag else ''}_tools-{'on' if s.tools else 'off'}"
             + ("" if s.rules else "_rules-off")
-            + "".join(f"_{f}-on" for f in ("outcomes", "verdict", "mask", "odds", "facts", "letters")
-                      if getattr(s, f)))
+            + "".join(f"_{f}-on" for f in SWITCHES if getattr(s, f)))
 
 
 def label(spec: str) -> str:
@@ -106,7 +111,8 @@ def label(spec: str) -> str:
     if s.kind != "llm":
         return {"random": "random bot", "scripted": "scripted bot", "human": "you"}[s.kind]
     told = "" if s.rules else ", not told the rules"
-    name = "agent v3" if s.odds or s.facts or s.letters else "agent v2" if s.outcomes or s.mask else "agent"
+    name = "agent v3" if any(getattr(s, f) for f in V3_OPTIONS) \
+        else "agent v2" if s.outcomes or s.mask else "agent"
     masked = ", no losing attacks" if s.mask else ""
     return f"{name} {'with' if s.tools else 'without'} tools{told}{masked}"
 
@@ -173,8 +179,7 @@ def make_agent(spec: str, llm=None, model_id: str = FINAL_MODEL, log_path=None,
     if s.kind != "llm":
         raise ValueError(f"{spec!r} is not an agent")
     return LLMAgent(llm if llm is not None else shared_llm(model_id),
-                    AgentConfig(tools=s.tools, rules=s.rules, outcomes=s.outcomes, verdict=s.verdict,
-                                mask=s.mask, odds=s.odds, facts=s.facts, letters=s.letters),
+                    AgentConfig(tools=s.tools, rules=s.rules, **{f: getattr(s, f) for f in SWITCHES}),
                     log_path=log_path, name=spec, decks=decks)
 
 

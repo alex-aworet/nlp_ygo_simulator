@@ -14,8 +14,9 @@ from what the agent sees (outcomes.py): a calculator for the comparison the mode
 `verdict=True` starts each result with its verdict; `mask=True` removes the attacks that can only
 lose before anything else (outcomes.losing): the model is offered the other moves, numbered again
 from 0, and its answer is turned back into the engine's index.
-Agent v3 adds three options to v2: `odds` counts what may lie face-down instead of "unknown", `facts`
-ends the Main Phase moves with what they do (facts.py), `letters` labels the options A, B, C...
+Agent v3 adds options to v2: `odds` counts what may lie face-down instead of "unknown", `facts` ends the
+Main Phase moves with what they do (facts.py), `letters` labels the options A, B, C..., and `orders` has
+the list read in two orders.
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -55,6 +56,7 @@ class AgentConfig:
     odds: bool = False             # agent v3: what may lie face-down is counted (outcomes.py)
     facts: bool = False            # agent v3: each Main Phase move ends with what it does (facts.py)
     letters: bool = False          # agent v3: the options are labelled A, B, C..., not 0, 1, 2...
+    orders: bool = False           # agent v3: the list is read in two orders (see _in_two_orders)
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -149,6 +151,8 @@ class LLMAgent:
 
     def __post_init__(self):
         c = self.config
+        if c.orders and (c.tools or c.choice != "score"):
+            raise ValueError("orders averages the scores of the moves: no lookups, no generation")
         self.prefix = build_prefix(c.few_shot, c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.letters)
         if self.log_path:
             Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
@@ -183,6 +187,8 @@ class LLMAgent:
         elif self.config.prune and {m["type"] for m in offered} <= PRUNABLE:
             rec.update(mode="pruned",
                        answer=next(m["index"] for m in offered if m["type"] == "next_phase"))
+        elif self.config.orders:
+            rec.update(mode="llm", **self._in_two_orders(view, offered))
         else:
             rec.update(mode="llm", **self._decide(view, offered, rec["tool_calls"]))
         if offered is not moves:
@@ -200,6 +206,8 @@ class LLMAgent:
         (a move that was not offered has probability 0)."""
         if 0 <= rec["answer"] < len(kept):
             rec["answer"] = kept[rec["answer"]]["index"]
+        if rec.get("answers"):
+            rec["answers"] = [kept[j]["index"] for j in rec["answers"]]
         if rec.get("probs") is not None:
             rec["probs"] = {kept[j]["index"]: p for j, p in rec["probs"].items()}
         if rec.get("all_probs") is not None:
@@ -207,6 +215,22 @@ class LLMAgent:
             for j, p in enumerate(rec["all_probs"]):
                 full[kept[j]["index"]] = p
             rec["all_probs"] = full
+
+    def _in_two_orders(self, view, moves) -> dict:
+        """The decision without a preference for a place in the list: the model reads the moves in the
+        engine's order, then backwards (the phase moves stay last), and the two probabilities of each
+        move are averaged."""
+        phase = [m for m in moves if m["type"] in PHASE_MOVES]
+        back = [m for m in moves if m["type"] not in PHASE_MOVES][::-1] + phase
+        one = self._decide(view, moves, [])
+        two = self._decide(view, [{**m, "index": j} for j, m in enumerate(back)], [])
+        place = {m["index"]: j for j, m in enumerate(back)}
+        probs = [(p + two["all_probs"][place[m["index"]]]) / 2 for m, p in zip(moves, one["all_probs"])]
+        top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
+        return {**one, "answer": moves[top[0]]["index"], "all_probs": [round(p, 4) for p in probs],
+                "probs": {moves[i]["index"]: round(probs[i], 4) for i in top},
+                "answers": [one["answer"], back[two["answer"]]["index"]],
+                "prompt_tokens": one["prompt_tokens"] + two["prompt_tokens"]}
 
     # ------------------------------------------------------------------ steps
     def _decide(self, view, moves, tool_calls) -> dict:
