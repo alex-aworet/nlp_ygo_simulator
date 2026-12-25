@@ -1295,3 +1295,129 @@ measured is the cost of playing otherwise than this bot against this bot. It Set
 weak to attack, so attacking a face-down monster pays more often here than against a player who
 hides strong defenders. The costs suppose that a habit comes at random, while the model may show it
 in particular positions. One model, two decks, 60 games per player: the intervals stay wide.
+
+### 9.10 Agent v3: protocol, fixed before the dev results
+
+**What v3 starts from.** §9.9 leaves two faults of v2 (the stops in front of a face-down monster and
+the Main Phases) and one question: why does the model stop on long lists of moves?
+
+*The long lists.* In the control of §9.9 (`llm:mask`, no result written), the model stopped on 52 of the
+56 lists of more than ten moves. 11 of the long lists of attacks met by v2 (11 to 27 moves, in
+9 games, drawn at random) were put to it again in the same way, with one thing changed each time:
+
+| What the model reads | It stops | Probability of stopping (mean) |
+|---|---|---|
+| The list numbered 00, 01, 02..., as in the games | 11 of 11 | 0.62 |
+| The same list, labelled A, B, C... | 0 of 11 | 0.02 |
+| The same numbers, with the phase moves first in the list | 0 of 11 | 0.02 |
+| The list cut to ten moves, numbered 0 to 9 | 0 of 11 | 0.07 |
+
+So the cause is neither the length of the list nor the crowded field: the same moves on the same board
+get an attack as soon as each label is one letter. The two-digit numbers are enough to bring the fault on
+short lists too: on 20 positions with a face-down monster and 3 to 10 moves, where the model never
+stopped with one digit (§9.9), it stops 4 times when the same moves are numbered 00, 01, 02..., and
+never with letters. The phase moves are the last ones of the list. With two digits, the model seems to lose
+the link between its answer and a move, and goes to the end of the list.
+
+*The first move.* With the letters, the model answers A on 10 of the 11 long lists and on the 20 short
+ones. The first move is always an attack, so it no longer stops, but it does not choose either.
+
+The Main Phases show the same thing: in the series of §9.9, v2 summoned or Set a monster in 558 decisions
+where it had several to choose from, and took the first of the list 507 times (91 %). The scripted bot takes
+the first one in 43 % of the same decisions. The list follows the order of the hand: the model hardly
+compares.
+
+**What changes.** Each change is an option of its own, added to v2 (`llm:outcomes,verdict,mask`). The first
+three tell the model more, the three others change the way it is asked:
+
+| Option | What it changes | Example |
+|---|---|---|
+| `odds` | The result of an attack on a face-down monster counts what may lie there: the monsters of the opponent's deck that can be Set without a Tribute, less the copies already seen | "you probably win this battle: 15 of the 17 monsters that may be hidden there are destroyed, the others cost you at most 600 LP" |
+| `facts` | Each Main Phase move ends with what it does by the rules (`src/agent/facts.py`) | "it can destroy the opponent's Ryu-Kishin this turn; no face-up monster of the opponent can destroy it" |
+| `examples` | Three more solved examples in the prompt. Those of v1 are two Battle Phases and a trap; these are an attack on a face-down monster and two Main Phases, taken from real games | On the first turn, Set Man-Eater Bug; on the second, summon the monster that is just strong enough to destroy the opponent's |
+| `letters` | The options are labelled A to Z, then a to z: one token each, whatever the length of the list | "A: Attack the opponent directly with..." |
+| `orders` | The model reads the list twice, in the engine's order and backwards (the phase moves stay last), and the two probabilities of each move are averaged: a preference for a place in the list no longer favours one move | |
+| `judge` | No list: after the board, the model is asked of each move alone whether it is the best one, and the move with the most probable "yes" is played. No move has a place before the others, but the model does not see them side by side | "Move: Activate Fissure. Result: it destroys the opponent's Rogue Doll (ATK 1600). Is it the best move now? Answer yes or no." |
+
+- They use only what the agent sees: the board, the log, the rules and the two decklists, which both
+  players know (§8.2). They describe a move and never say which one is better.
+- *Checked against the engine* (`tests/agent/test_facts.py`, `test_outcomes.py`): on every Main Phase move
+  of 8 bot games, playing the move gives what the text says; in 16 games, the hidden monster is always
+  one of those counted.
+- *Are the odds right?* In 80 other bot games, 453 attacks on a face-down monster were on offer. They
+  destroy the monster in 80 % of the cases according to the text, and in 76 % in fact. The opponent Sets
+  its weaker monsters, and those with a high DEF: the count, which treats them all alike, is a little
+  optimistic.
+- What the count leaves out: the flip effects (Man-Eater Bug, Trap Master), and the traps.
+- *The three examples* are chosen by a rule (`choose_examples`) among 140 decisions of games used for
+  nothing else (seeds 4200 to 4399), valued like the positions below. An example needs one good answer:
+  they are the positions whose best move wins the most games above the second best. On 480 other draws it
+  still does: 49 % of the games against 22 %, 84 against 66, and 79 against 70.
+- The prompts of v1 and v2 do not change by a byte (`test_the_prompts_of_v1_are_unchanged_by_v2`).
+
+**A benchmark for these decisions** (`src/agent/value_bench.py`, positions in
+`data/agent_bench/value_positions.json`). The one of §9.2 has no face-down monster and no Main Phase, and
+its labels come from the battle alone. Here, a move is worth the games it wins
+(`src/agent/move_values.py`):
+
+1. *Value of a move.* The cards that the player does not see (the opponent's hand and face-down cards, the
+   order of the two decks) are drawn again at random among those that are possible; the move is played;
+   then the scripted bot finishes the game on both sides. This is done 100 times, with the same draws
+   for all the moves of a position. The value is the share of these games that the player wins.
+2. *Positions.* Decisions of games between the scripted bot and the random one, on seeds used nowhere
+   else, at most one per game and kind, drawn at random. Games already decided are left out: a first
+   simulation, with other draws, must give the player between 10 % and 90 % of the games. No model plays
+   any part in the choice.
+
+   | Kind | Decision | dev | test |
+   |---|---|---|---|
+   | `hidden` | Battle Phase, ten moves at most, the best attack is on a face-down monster | 40 | 60 |
+   | `main` | Main Phase with a monster to play or to turn, or a spell to activate, ten moves at most | 40 | 60 |
+   | `long` | More than ten moves (in these games, nearly always a Main Phase) | 40 | 60 |
+   | `window` | Response window: activate a trap or not. Nothing in v3 is about the traps, but another way of asking changes these decisions too | 40 | 60 |
+
+   The Main Phases where the only question is to Set a trap or not are left out: §9.9 found that it costs
+   nothing either way.
+3. *What is at stake.* The points (games won out of 100) that each way of choosing loses against the best
+   move, on average (dev, then test):
+
+   | Kind | Moves on offer (median) | Games won after the bot's move | Lost by the bot | by a random move | by stopping | by the worst move |
+   |---|---|---|---|---|---|---|
+   | `hidden` | 4 | 72 %, 76 % | 0.5, 0.3 | 7.9, 7.8 | 14.7, 14.2 | 14.7, 14.8 |
+   | `main` | 5 | 55 %, 60 % | 1.6, 2.8 | 6.7, 7.7 | 2.6, 5.5 | 19.4, 21.9 |
+   | `long` | 12 | 58 %, 57 % | 5.9, 6.0 | 9.5, 11.5 | 8.9, 9.5 | 26.4, 30.0 |
+   | `window` | 2 | 59 %, 60 % | 2.3, 2.9 | 7.0, 7.6 | 5.7, 4.4 | 13.7, 15.0 |
+
+   "Stopping" is to go to the next phase, or not to activate the trap. The best move is the highest of
+   several measured values, so it is a little overestimated, above all on the long lists: a part of what
+   the bot "loses" there is chance.
+4. *What it cannot say.* A move is worth what it brings when the scripted bot plays the rest of the game,
+   the end of the same turn included. A move put off costs nothing, since the bot plays it next: only what
+   cannot be taken back counts, a Normal Summon used, a card spent, a phase ended. And this bot is not
+   perfect.
+
+**Protocol.** Written on Dec 25, after the positions were built and before any model was run on them.
+
+1. **Dev** (160 positions): v2, then v2 with `odds`, `facts` and `examples`, asked in three ways: a list
+   with letters (`letters`), the same list in two orders (`letters,orders`), each move alone (`judge`).
+2. **Choice of v3.** The way of asking with the highest mean value of the chosen moves; `orders`, which
+   takes longer, must beat the single list by at least one point. Then `odds`,
+   `facts` and `examples` are taken away in turn, on the positions that they are about (`hidden`, `main`,
+   both): an option that does not raise the mean value is left out. One other wording of the facts may be
+   tried on dev. Nothing else is tuned.
+3. **Test** (240 positions), run once: v2 and v3, with the scripted bot, the first move of the list, a
+   random move and stopping as references.
+4. **Main result**: the mean value of the moves chosen by v3 minus that of v2 on the 240 test positions,
+   with a 95 % paired bootstrap interval (10,000 resamples of the positions, seed 0). v3 is better if the
+   interval is above 0.
+5. **Secondary**, described but not tested: the same by kind; the positions where one of the two chooses a
+   move that is worth more (exact sign test); how often each one stops; tokens and seconds per decision.
+6. **Regression check**: v3 on the 120 test positions of §9.2 (battles without a face-down monster), where
+   v2 scored 0.967. They played no part in the design of v3.
+7. **Games**: v2 and v3 against the scripted bot on 90 games (seeds 42 to 131): the 60 of §9.9, already
+   played by v2 (2 wins), and 30 new ones. The test is the exact McNemar on the 90 games, two-sided,
+   α = 0.05. The faults that v3 corrects were found in the first 60, so the new ones are also described
+   apart, with the LP margin at the end of the games. If v3 wins as often as the player who had the bot's
+   battles and traps (11 of 60), this test finds the difference 9 times out of 10; if it wins 8 of 60, 6
+   times out of 10.
+8. Nothing is changed after the test run.
