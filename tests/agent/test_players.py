@@ -39,8 +39,9 @@ def test_player_specs():
     for alone in ("llm:verdict", "llm:odds", "llm:facts,mask"):
         with pytest.raises(ValueError):
             parse(alone)                        # they are about the results: they need them
-    with pytest.raises(ValueError):
-        parse("llm:orders,tools")
+    for two in ("llm:orders,tools", "llm:judge,letters", "llm:judge,orders"):
+        with pytest.raises(ValueError):
+            parse(two)
     v3 = parse("llm:outcomes,verdict,mask,odds,facts,letters")
     assert v3.odds and v3.facts and v3.letters and v3.mask and not m.odds
     assert label("llm:outcomes,odds") == "agent v3 without tools"

@@ -91,14 +91,20 @@ def render_moves(moves: list[dict], view: dict | None = None, outcomes: bool = F
     computed from the view (outcomes.py); with verdict, the result starts with its verdict.
     Agent v3: with the opponent's deck, the result of an attack on a face-down monster counts what
     may be there; with facts, a Main Phase move ends with what it does (facts.py)."""
-    labels = move_labels(moves, letters)
+    return "\n".join(f"{lab}: {m['description']}" for lab, m in zip(
+        move_labels(moves, letters), described(moves, view, outcomes, verdict, deck, facts)))
+
+
+def described(moves: list[dict], view: dict | None, outcomes: bool = False, verdict: bool = False,
+              deck: str | None = None, facts: bool = False) -> list[dict]:
+    """The moves with their results written after them (copies), as the options ask."""
     if outcomes:
         from .outcomes import with_results
         moves = with_results(view, moves, verdict, deck)
     if facts:
         from .facts import with_facts
         moves = with_facts(view, moves, deck)
-    return "\n".join(f"{lab}: {m['description']}" for lab, m in zip(labels, moves))
+    return moves
 
 
 def render_content_free(labels: list[str]) -> str:

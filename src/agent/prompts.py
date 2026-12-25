@@ -7,7 +7,7 @@ comparison zero-shot / few-shot / tools must measure the model, not hand-written
 """
 from .lookup import SEAT_DECK
 from .positions import build, good_indices, load_positions
-from .render import move_labels, option_labels, render_turn
+from .render import described, move_labels, option_labels, render_board, render_turn
 
 GOAL = "You play a simplified Yu-Gi-Oh! duel. You win when the opponent's LP reach 0."
 RULES = """Key rules:
@@ -57,6 +57,15 @@ def ask_move(letters: bool = False) -> str:
     return in_letters(ASK_MOVE) if letters else ASK_MOVE
 
 
+# Agent v3, option `judge`: no list, the model says of each move whether it is the one to play.
+JUDGE_LINE = "You are shown one legal move at a time. Answer yes if it is the best move now, no if it is not."
+ASK_JUDGE = "Is it the best move now? Answer yes or no."
+
+
+def judge_question(description: str) -> str:
+    return f"Move: {description}\n{ASK_JUDGE}"
+
+
 def tool_menu_text(options: list[str], letters: bool = False) -> str:
     intro = in_letters(TOOL_MENU_INTRO) if letters else TOOL_MENU_INTRO
     labels = option_labels(len(options), letters)
@@ -84,6 +93,34 @@ def _examples(outcomes: bool = False, verdict: bool = False, odds: bool = False,
         out.append((render_turn(eng.view(spec["seat"]), moves, outcomes=outcomes, verdict=verdict,
                                 deck=deck, facts=facts, letters=letters), answer, spec["why"]))
     return out
+
+
+def _judged_examples(outcomes: bool, verdict: bool, odds: bool, facts: bool) -> list[tuple]:
+    """The same training positions for the option `judge`: (board, [(move, "yes" or "no"), ...]). Each
+    one shows its good move and its first other move, in turn first and second."""
+    out = []
+    for n, spec in enumerate(load_positions("train")):
+        eng = build(spec)
+        view, moves = eng.view(spec["seat"]), eng.moves_for(spec["seat"])
+        good = next(iter(good_indices(spec, eng, moves)))
+        other = next(i for i in range(len(moves)) if i != good)
+        deck = SEAT_DECK[1 - spec["seat"]] if odds else None
+        said = described(moves, view, outcomes, verdict, deck, facts)
+        pair = [(said[good]["description"], "yes"), (said[other]["description"], "no")]
+        out.append((render_board(view), pair if n % 2 else pair[::-1]))
+    return out
+
+
+def judge_prefix(rules: bool, outcomes: bool, verdict: bool, odds: bool, facts: bool) -> str:
+    """System prompt and examples of the option `judge`: a board, then a question for each move."""
+    from .llm import assistant_start, chat_block
+    system = system_prompt(rules, outcomes, odds, facts).replace(ANSWER_LINE, JUDGE_LINE)
+    text = chat_block("system", system)
+    for board, pair in _judged_examples(outcomes, verdict, odds, facts):
+        for n, (move, answer) in enumerate(pair):
+            text += chat_block("user", ("" if n else board + "\n") + judge_question(move))
+            text += assistant_start() + f"{answer}<|im_end|>\n"
+    return text
 
 
 def build_prefix(few_shot: bool, rules: bool = True, outcomes: bool = False,

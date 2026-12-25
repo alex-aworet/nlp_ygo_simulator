@@ -16,6 +16,7 @@ evaluation) and src.agent.duel (one game in the terminal, for the demo):
     llm:outcomes,facts   each Main Phase move ends with what it does (src/agent/facts.py)
     llm:letters          the options are labelled A, B, C... instead of 0, 1, 2...
     llm:orders           the list of moves is read in two orders and the probabilities are averaged
+    llm:judge            no list: each move is judged alone, the most probable "yes" is played
     scripted, random     Alex's bots (src/engine/bots.py)
     human                you, in the terminal (src.agent.duel only)
 
@@ -36,7 +37,7 @@ from dataclasses import dataclass
 from .agent import AgentConfig, LLMAgent
 
 FINAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"     # the final configuration, docs/agent.md 6.1
-V3_OPTIONS = ("odds", "facts", "letters", "orders")
+V3_OPTIONS = ("odds", "facts", "letters", "orders", "judge")
 SWITCHES = ("outcomes", "verdict", "mask") + V3_OPTIONS      # the options that AgentConfig has by name
 MODIFIERS = {"tools", "no-rules", *SWITCHES}
 NEED_OUTCOMES = {"verdict": "a wording of the results", "odds": "the results of the attacks on face-down monsters",
@@ -56,6 +57,7 @@ class Spec:
     facts: bool = False
     letters: bool = False
     orders: bool = False
+    judge: bool = False
 
 
 def parse(spec: str) -> Spec:
@@ -73,8 +75,9 @@ def parse(spec: str) -> Spec:
     for flag, what in NEED_OUTCOMES.items():
         if flag in flags and "outcomes" not in flags:
             raise ValueError(f"{spec!r}: {flag} is {what}, it needs outcomes")
-    if {"orders", "tools"} <= flags:
-        raise ValueError(f"{spec!r}: orders is for the agent without lookups")
+    for way, no in (("orders", {"tools"}), ("judge", {"tools", "letters", "orders"})):
+        if way in flags and flags & no:
+            raise ValueError(f"{spec!r}: {way} does not go with {' or '.join(sorted(flags & no))}")
     return Spec(kind, tools="tools" in flags, rules="no-rules" not in flags,
                 **{f: f in flags for f in SWITCHES})
 
@@ -92,8 +95,8 @@ def condition_part(spec: str, model_id: str = FINAL_MODEL) -> str:
 
     llm -> llm_tools-off and llm:tools -> llm_tools-on, the names src/eval/games.py gives the agent,
     so `winrate report` pairs them on its own (McNemar). Not telling the rules adds _rules-off,
-    agent v2 adds _outcomes-on (and _verdict-on, _mask-on), agent v3 _odds-on, _facts-on, _letters-on and
-    _orders-on; another model than the final one adds its size (llm-0.5b_tools-off): results of two
+    agent v2 adds _outcomes-on (and _verdict-on, _mask-on), agent v3 _odds-on, _facts-on, _letters-on,
+    _orders-on and _judge-on; another model than the final one adds its size (llm-0.5b_tools-off): results of two
     models never share a file.
     """
     s = parse(spec)

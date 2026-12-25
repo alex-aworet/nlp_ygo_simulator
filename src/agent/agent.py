@@ -15,8 +15,8 @@ from what the agent sees (outcomes.py): a calculator for the comparison the mode
 lose before anything else (outcomes.losing): the model is offered the other moves, numbered again
 from 0, and its answer is turned back into the engine's index.
 Agent v3 adds options to v2: `odds` counts what may lie face-down instead of "unknown", `facts` ends the
-Main Phase moves with what they do (facts.py), `letters` labels the options A, B, C..., and `orders` has
-the list read in two orders.
+Main Phase moves with what they do (facts.py), `letters` labels the options A, B, C..., `orders` has the
+list read in two orders, and `judge` asks of each move alone, without a list, whether it is the best one.
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -29,9 +29,10 @@ from pathlib import Path
 from . import lookup
 from .llm import END, assistant_start, chat_block
 from .outcomes import losing
-from .prompts import ASK_RULE_QUESTION, ask_move, build_prefix, tool_menu_text
-from .render import (LIST_TITLE, LOG_LINES, move_labels, option_labels, render_content_free,
-                     render_turn)
+from .prompts import (ASK_RULE_QUESTION, ask_move, build_prefix, judge_prefix, judge_question,
+                      tool_menu_text)
+from .render import (LIST_TITLE, LOG_LINES, described, move_labels, option_labels, render_board,
+                     render_content_free, render_turn)
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
 PRUNABLE = {"next_phase", "end_turn"}
@@ -58,6 +59,7 @@ class AgentConfig:
     facts: bool = False            # agent v3: each Main Phase move ends with what it does (facts.py)
     letters: bool = False          # agent v3: the options are labelled A, B, C..., not 0, 1, 2...
     orders: bool = False           # agent v3: the list is read in two orders (see _in_two_orders)
+    judge: bool = False            # agent v3: no list, each move is judged alone (see _judge)
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -152,9 +154,10 @@ class LLMAgent:
 
     def __post_init__(self):
         c = self.config
-        if c.orders and (c.tools or c.choice != "score"):
-            raise ValueError("orders averages the scores of the moves: no lookups, no generation")
-        self.prefix = build_prefix(c.few_shot, c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.letters)
+        if (c.orders or c.judge) and (c.tools or c.choice != "score" or c.orders == c.judge):
+            raise ValueError("orders and judge work on scores, one or the other: no lookups, no generation")
+        self.prefix = judge_prefix(c.rules, c.outcomes, c.verdict, c.odds, c.facts) if c.judge else \
+            build_prefix(c.few_shot, c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.letters)
         if self.log_path:
             Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
 
@@ -190,6 +193,8 @@ class LLMAgent:
                        answer=next(m["index"] for m in offered if m["type"] == "next_phase"))
         elif self.config.orders:
             rec.update(mode="llm", **self._in_two_orders(view, offered))
+        elif self.config.judge:
+            rec.update(mode="llm", **self._judge(view, offered))
         else:
             rec.update(mode="llm", **self._decide(view, offered, rec["tool_calls"]))
         if offered is not moves:
@@ -207,6 +212,9 @@ class LLMAgent:
         (a move that was not offered has probability 0)."""
         if 0 <= rec["answer"] < len(kept):
             rec["answer"] = kept[rec["answer"]]["index"]
+        if rec.get("yes"):
+            given = dict(zip((m["index"] for m in kept), rec["yes"]))
+            rec["yes"] = [given.get(i, 0.0) for i in range(n_moves)]
         if rec.get("answers"):
             rec["answers"] = [kept[j]["index"] for j in rec["answers"]]
         if rec.get("probs") is not None:
@@ -249,6 +257,29 @@ class LLMAgent:
         return {"answer": moves[top[0]]["index"], "all_probs": [round(p, 4) for p in probs],
                 "probs": {moves[i]["index"]: round(probs[i], 4) for i in top},
                 "answers": [moves[best[0]]["index"], moves[place[best[1]]]["index"]],
+                "prompt_tokens": sess.prefill_tokens}
+
+    def _judge(self, view, moves) -> dict:
+        """The decision without a list: after the board, the model is asked of each move alone whether it
+        is the best one. The move whose "yes" is the most probable against "no" is played, so no move has
+        a place before the others. The probabilities are a softmax of the differences."""
+        cfg = self.config
+        sess = self.llm.session(self.prefix)
+        board = render_board(view, cfg.log_lines) + (
+            f"\nYour previous answer was refused: {view['error']}" if view.get("error") else "")
+        opening = chat_block("user", board + "\n")
+        sess.append(opening[:-len(END) - 1])                         # the message goes on with the question
+        start, scores = sess.length, []
+        for m in described(moves, view, cfg.outcomes, cfg.verdict, self.faced(view), cfg.facts):
+            sess.rewind(start)
+            sess.append(judge_question(m["description"]) + f"{END}\n" + assistant_start())
+            yes, no = sess.score(["yes", "no"])
+            scores.append(yes - no)
+        probs = softmax(scores)
+        top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
+        return {"answer": moves[top[0]]["index"], "all_probs": [round(p, 4) for p in probs],
+                "probs": {moves[i]["index"]: round(probs[i], 4) for i in top},
+                "yes": [round(1 / (1 + math.exp(-s)), 4) for s in scores],
                 "prompt_tokens": sess.prefill_tokens}
 
     def _decide(self, view, moves, tool_calls) -> dict:

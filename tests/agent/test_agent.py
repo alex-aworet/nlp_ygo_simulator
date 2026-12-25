@@ -383,3 +383,45 @@ def test_v3_two_orders_with_the_mask():
     assert agent.choose(view, moves) == 1
     rec = agent.records[-1]
     assert rec["masked"] == [0] and rec["answers"] == [1, 1] and rec["all_probs"][0] == 0.0
+
+
+def test_v3_judges_each_move_alone():
+    """No list: the board is read once, then each move gets its own question; the move whose yes is the
+    most probable is played, wherever it stands."""
+    from src.agent.prompts import ASK_JUDGE, JUDGE_LINE, judge_prefix
+
+    eng = main_phase()
+    view, moves = eng.view(0), eng.moves_for(0)
+
+    def policy(texts, opts):
+        assert opts == ["yes", "no"]
+        return [2.0 if moves[2]["description"] in texts[-1] else -1.0, 0.0]
+
+    llm = FakeLLM(policy=policy)
+    agent = LLMAgent(llm, AgentConfig(judge=True, outcomes=True, facts=True))
+    assert agent.choose(view, moves) == 2
+    rec, texts = agent.records[-1], llm.sessions[-1].texts
+    assert len(texts) == 1 + len(moves) and texts[0].startswith("<|im_start|>user\nTurn 5")
+    assert all(t.startswith(f"Move: {m['description']}. Result: ") for t, m in zip(texts[1:], moves))
+    assert all(t.endswith(f"{ASK_JUDGE}<|im_end|>\n<|im_start|>assistant\n") for t in texts[1:])
+    assert rec["yes"][2] == max(rec["yes"]) and abs(sum(rec["all_probs"]) - 1) < 0.01
+    prefix = judge_prefix(True, True, True, True, True)
+    assert prefix.count("yes<|im_end|>") == 3 and prefix.count("no<|im_end|>") == 3
+    assert JUDGE_LINE in prefix and "Legal moves" not in prefix and "number" not in prefix
+    assert "Result: you win this battle" in prefix and "Result: you lose this battle" in prefix
+    for bad in (dict(orders=True), dict(tools=True), dict(choice="generate")):
+        with pytest.raises(ValueError):
+            LLMAgent(FakeLLM(), AgentConfig(judge=True, **bad))
+
+
+@pytest.mark.parametrize("way", ["orders", "judge"])
+def test_full_game_of_the_two_other_ways_to_ask(way):
+    decks = [load_deck("data/decks/yugi_playable.json"), load_deck("data/decks/kaiba_playable.json")]
+    llm = FakeLLM(policy=lambda texts, opts: [float(len(opts) - i) for i in range(len(opts))])
+    agent = LLMAgent(llm, AgentConfig(outcomes=True, verdict=True, mask=True, odds=True, facts=True,
+                                      **{way: True}))
+    res = play_game(Engine(*decks, seed=8, first=0), [agent, RandomBot(seed=8)])
+    assert res["winner"] in (0, 1) and res["invalid"][0] == 0 and res["defaults"][0] == 0
+    asked = [r for r in agent.records if r["mode"] == "llm"]
+    assert any(r.get("masked") for r in asked)
+    assert all(len(r["all_probs"]) == r["n_moves"] and r["answer"] not in r.get("masked", []) for r in asked)
