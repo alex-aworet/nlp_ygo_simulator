@@ -1421,3 +1421,54 @@ its labels come from the battle alone. Here, a move is worth the games it wins
    battles and traps (11 of 60), this test finds the difference 9 times out of 10; if it wins 8 of 60, 6
    times out of 10.
 8. Nothing is changed after the test run.
+
+**First dev runs** (Dec 25, after `7eae75f`). Games won, out of 100, after the chosen move:
+
+| Dev, 160 positions | All | `hidden` | `main` | `long` | `window` | Stops on `hidden` | s / decision |
+|---|---|---|---|---|---|---|---|
+| v2 | 56.4 | 64.2 | 52.1 | 55.7 | 53.6 | 24 of 40 | 11.4 |
+| `odds`, `facts`, `examples`, a list with letters | 58.4 | 72.5 | 54.6 | 57.4 | 49.2 | 0 | 13.9 |
+| the same, the list read in two orders | 57.9 | 72.6 | 50.1 | 58.2 | 50.6 | 0 | 21.6 |
+| the same, each move alone | **58.7** | 66.5 | 54.8 | 57.8 | 55.5 | 23 of 40 | 16.8 |
+| A random move | 55.8 | 64.8 | 50.3 | 54.0 | 54.0 | | |
+| The scripted bot's move | 61.0 | 72.2 | 55.4 | 57.6 | 58.7 | 3 of 40 | |
+| The best move | 63.5 | 72.7 | 57.0 | 63.5 | 61.0 | | |
+
+- On these decisions v2 hardly does better than a random move.
+- The three ways of asking do better than v2, but not on the same decisions. With a list, the model
+  attacks the face-down monsters as well as the bot. With a question for each move, it still stops in
+  front of them, but it answers better in the response windows. Two readings of the list cost 55 % more
+  time and bring nothing: the condition set above for `orders` is not met.
+- By the rule above, v3 would ask of each move alone (58.7 against 58.4), and would keep the worst fault of v2.
+
+**What is run next** (written after the runs above, before the runs below). Two changes to the plan:
+
+1. *Each way of asking where it is the best* (options `letters` and `judge` together): a list with letters
+   in the Battle Phases, a question for each move in the Main Phases and the response windows. No
+   decision is asked in both ways, so the result of this mix can be read in the table: 60.2. It is
+   chosen on dev, among more combinations than planned; the test will say whether it holds.
+2. *The other wording of the facts.* The errors left on dev have two causes. In the Main Phases, the
+   model reads that a monster can be destroyed and summons it in attack position all the same. The
+   results of the attacks had the same fault until they started with a verdict (§9.4), so the facts now
+   do the same. And in the response windows, nothing was written: the model gave 500 ATK to a monster
+   of the opponent, or destroyed two of its own monsters with Two-Pronged Attack. Now each answer ends
+   with what follows it.
+
+   | Move | First wording | Second wording |
+   |---|---|---|
+   | Normal Summon Giant Soldier of Stone in attack position | "it can destroy no monster of the opponent this turn; the opponent's Ryu-Kishin Powered (ATK 1600) can destroy it" | "**it is in danger:** the opponent's Ryu-Kishin Powered (ATK 1600) can destroy it; it can destroy no monster of the opponent this turn" |
+   | Set Mystical Elf | "it cannot attack this turn; no face-up monster of the opponent can destroy it" | "**it is safe for now:** no face-up monster of the opponent can destroy it; it cannot attack this turn" |
+   | Activate Trap Hole | nothing | "it destroys the opponent's Terra the Terrible (ATK 1200), which your Celtic Guardian (ATK 1400) can destroy in battle" |
+   | Activate Reinforcements on the monster that is attacked | nothing | "you win this battle: the opponent's Baron of the Fiend Sword is destroyed and the opponent loses 450 LP" |
+   | Do not activate a trap | nothing | "you lose this battle: your Mystical Elf is destroyed and you lose 800 LP" |
+
+   What is said of Trap Hole was chosen on the 14 dev windows where it can be used. When the player has
+   a monster that can beat the new one in battle (on the field, or in the hand and without a Tribute),
+   using the trap costs 13 points on average (5 windows, from 2 to 22). When it has none, the trap brings
+   15 points (9 windows, from -13 to +64). `test_facts.py` checks the texts against the engine on every
+   answer in the windows of 36 games.
+
+Then, as planned: v3 without `odds`, without `facts` and without `examples`, each on the kinds it is about
+(`facts` is now about `main` and `window`). The second wording is kept if the moves of `main`, `long` and
+`window` win more games on average than with the first (56.0). A control is added: the 60 dev positions of
+§9.2, to see whether the list with letters loses something in the simple battles.
