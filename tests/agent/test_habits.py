@@ -8,6 +8,7 @@ from src.agent import habits
 from src.agent.game_analysis import V2, best_attack, breakdown, replay_game
 from src.agent.habits import (HABITS, WithHabits, ask, ask_report, chances, costs, frequencies,
                               model_decisions)
+from src.agent.outcomes import losing
 from src.agent.players import factory
 from src.agent.positions import build
 from src.engine.bots import ScriptedBot
@@ -208,6 +209,13 @@ def test_ask_again_and_resume(tmp_path):
     assert [(r["game"], r["call"]) for r in rows] == [(d["game"], d["call"]) for d in decisions]
     assert len(llm.score_calls) == len(decisions)                    # the first one is not asked twice
     assert all(r["type"] in habits.STOPS and 0 <= r["p_attack"] <= 1 for r in rows)
-    both = ask_report(rows, "llm:mask", log=lambda *_: None)
-    assert both == {(True, False): len(rows)}
+    assert [r["offered"] for r in rows] == [
+        sum(not losing(d["view"], m) for m in d["moves"]) for d in decisions]
+    n, played = len(rows), len({r["game"] for r in rows})
+    asked = ask_report(rows, "llm:mask", log=lambda *_: None)
+    assert asked["all"] == [n, played, n, 0]        # decisions, games, attacks before and after
+    long = [{**r, "offered": 11, "type": "attack"} for r in rows[:1]]
+    asked = ask_report(rows[1:] + long, "llm:mask", log=lambda *_: None)
+    assert asked["up to 10 moves offered"][::2] == [n - 1, n - 1]
+    assert asked["more than 10 moves offered"] == [1, 1, 1, 1]
     assert habits.read(tmp_path / "nothing.jsonl") == []

@@ -14,7 +14,8 @@ not a label, and its opponent is the bot too: against another player, a habit ma
 
 ask: the model's decisions whose best attack is on a face-down monster, put again to another
 version of the agent. `llm:mask` is offered the same moves as v2, but the results of the attacks are
-written nowhere (moves, examples, system prompt), so a different answer comes from these words.
+written nowhere (moves, examples, system prompt), so a different answer comes from these words. The
+result is split by the number of moves offered: with more than ten, the labels have two digits.
 
 Written after the results of the test were read: it explains them, it does not test anything.
 """
@@ -22,7 +23,6 @@ import argparse
 import json
 import random
 import statistics
-from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -201,10 +201,13 @@ def ask(decisions: list[dict], spec: str, llm, out: Path, log=print) -> None:
             if tuple(key.values()) in done:
                 continue
             answer = agent.choose(d["view"], d["moves"])
-            probs = agent.records[-1].get("all_probs")
+            rec = agent.records[-1]
+            probs = rec.get("all_probs")
             line = {**key, "recorded": d["moves"][d["answer"]]["type"], "answer": answer,
-                    "type": d["moves"][answer]["type"], "p_attack": probs and round(sum(
-                        p for p, m in zip(probs, d["moves"]) if m["type"] in ATTACKS), 4)}
+                    "type": d["moves"][answer]["type"],
+                    "offered": rec["n_moves"] - len(rec.get("masked", [])),
+                    "p_attack": probs and round(sum(p for p, m in zip(probs, d["moves"])
+                                                    if m["type"] in ATTACKS), 4)}
             f.write(json.dumps(line) + "\n")
             f.flush()
             log(f"{i}/{len(decisions)} game {d['game']}: {line['recorded']} -> {line['type']}")
@@ -217,14 +220,18 @@ def read(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
-def ask_report(rows: list[dict], spec: str, log=print) -> Counter:
-    """(the recorded agent attacked, the other version attacked): number of decisions."""
-    both = Counter((r["recorded"] in ATTACKS, r["type"] in ATTACKS) for r in rows)
-    before, after = (sum(n for k, n in both.items() if k[j]) for j in (0, 1))
-    log(f"{len(rows)} decisions whose best attack is on a face-down monster: the agent of the games "
-        f"attacks in {before}, {spec} in {after}; only {spec} in {both[False, True]}, "
-        f"only the agent of the games in {both[True, False]}")
-    return both
+def ask_report(rows: list[dict], spec: str, log=print) -> dict:
+    """{moves offered: [decisions, games, attacks of the agent of the games, attacks of `spec`]}"""
+    groups = {"all": rows, "up to 10 moves offered": [r for r in rows if r["offered"] <= 10],
+              "more than 10 moves offered": [r for r in rows if r["offered"] > 10]}
+    out = {name: [len(rs), len({(r["condition"], r["game"]) for r in rs}),
+                  *(sum(r[k] in ATTACKS for r in rs) for k in ("recorded", "type"))]
+           for name, rs in groups.items()}
+    log("decisions whose best attack is on a face-down monster:")
+    for name, (n, played, before, after) in out.items():
+        log(f"{name}: {n} in {played} games, the agent of the games attacks in {before}, "
+            f"{spec} in {after}")
+    return out
 
 
 def main(argv=None):
