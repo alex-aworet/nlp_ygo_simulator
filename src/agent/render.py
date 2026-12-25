@@ -8,6 +8,7 @@ only uses what the view contains, so it cannot leak hidden information.
 SEATS = {0: "Yugi", 1: "Kaiba"}
 LOG_LINES = 8          # recent events shown to the LLM (the view holds up to 30)
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"     # one token each for Qwen2.5
+LIST_TITLE = "Legal moves:\n"
 
 
 def card_text(c: dict) -> str:
@@ -113,7 +114,7 @@ def render_turn(view: dict, moves: list[dict], log_lines: int = LOG_LINES,
                 outcomes: bool = False, verdict: bool = False, deck: str | None = None,
                 facts: bool = False, letters: bool = False) -> str:
     """Board, then legal moves: the user message of one decision."""
-    text = (render_board(view, log_lines) + "\nLegal moves:\n"
+    text = (render_board(view, log_lines) + "\n" + LIST_TITLE
             + render_moves(moves, view, outcomes, verdict, deck, facts, letters))
     if view.get("error"):
         text += f"\nYour previous answer was refused: {view['error']}"

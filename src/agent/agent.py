@@ -30,7 +30,8 @@ from . import lookup
 from .llm import END, assistant_start, chat_block
 from .outcomes import losing
 from .prompts import ASK_RULE_QUESTION, ask_move, build_prefix, tool_menu_text
-from .render import LOG_LINES, move_labels, option_labels, render_content_free, render_turn
+from .render import (LIST_TITLE, LOG_LINES, move_labels, option_labels, render_content_free,
+                     render_turn)
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
 PRUNABLE = {"next_phase", "end_turn"}
@@ -216,28 +217,44 @@ class LLMAgent:
                 full[kept[j]["index"]] = p
             rec["all_probs"] = full
 
+    # ------------------------------------------------------------------ steps
+    def _render(self, view, moves) -> str:
+        cfg = self.config
+        return render_turn(view, moves, cfg.log_lines, cfg.outcomes, cfg.verdict, self.faced(view),
+                           cfg.facts, cfg.letters)
+
     def _in_two_orders(self, view, moves) -> dict:
         """The decision without a preference for a place in the list: the model reads the moves in the
         engine's order, then backwards (the phase moves stay last), and the two probabilities of each
-        move are averaged."""
-        phase = [m for m in moves if m["type"] in PHASE_MOVES]
-        back = [m for m in moves if m["type"] not in PHASE_MOVES][::-1] + phase
-        one = self._decide(view, moves, [])
-        two = self._decide(view, [{**m, "index": j} for j, m in enumerate(back)], [])
-        place = {m["index"]: j for j, m in enumerate(back)}
-        probs = [(p + two["all_probs"][place[m["index"]]]) / 2 for m, p in zip(moves, one["all_probs"])]
+        move are averaged. The board is the same text both times, so it is read once."""
+        cfg = self.config
+        ask, labels = ask_move(cfg.letters), option_labels(len(moves), cfg.letters)
+        place = {i: i for i in range(len(moves))}
+        acts = [i for i, m in enumerate(moves) if m["type"] not in PHASE_MOVES]
+        place.update(zip(acts, reversed(acts)))                  # its own inverse
+        sess, start, read = self.llm.session(self.prefix), None, []
+        for order in (range(len(moves)), [place[i] for i in range(len(moves))]):
+            shown = [{**moves[i], "index": j} for j, i in enumerate(order)]
+            text = chat_block("user", self._render(view, shown) + "\n" + ask) + assistant_start()
+            cut = text.index(LIST_TITLE) + len(LIST_TITLE)
+            if start is None:
+                sess.append(text[:cut])
+                start = sess.length
+            sess.rewind(start)
+            sess.append(text[cut:])
+            read.append(softmax(sess.score(labels)))
+        probs = [(read[0][i] + read[1][place[i]]) / 2 for i in range(len(moves))]
         top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
-        return {**one, "answer": moves[top[0]]["index"], "all_probs": [round(p, 4) for p in probs],
+        best = [max(range(len(moves)), key=lambda i: p[i]) for p in read]
+        return {"answer": moves[top[0]]["index"], "all_probs": [round(p, 4) for p in probs],
                 "probs": {moves[i]["index"]: round(probs[i], 4) for i in top},
-                "answers": [one["answer"], back[two["answer"]]["index"]],
-                "prompt_tokens": one["prompt_tokens"] + two["prompt_tokens"]}
+                "answers": [moves[best[0]]["index"], moves[place[best[1]]]["index"]],
+                "prompt_tokens": sess.prefill_tokens}
 
-    # ------------------------------------------------------------------ steps
     def _decide(self, view, moves, tool_calls) -> dict:
         cfg = self.config
         sess = self.llm.session(self.prefix)
-        board = render_turn(view, moves, cfg.log_lines, cfg.outcomes, cfg.verdict, self.faced(view),
-                            cfg.facts, cfg.letters)
+        board = self._render(view, moves)
         ask, labels = ask_move(cfg.letters), move_labels(moves, cfg.letters)
         key = any(m["type"] not in PHASE_MOVES for m in moves)
         if cfg.tools and key:

@@ -354,7 +354,9 @@ def test_v3_reads_the_list_in_two_orders():
     assert rec["answers"] == [acts[0], acts[-1]] and len(acts) > 2
     assert rec["all_probs"][acts[0]] == rec["all_probs"][acts[-1]] > max(rec["all_probs"][i] for i in acts[1:-1])
     assert abs(sum(rec["all_probs"]) - 1) < 0.01
-    a, b = (s.texts[-1].split("Legal moves:\n")[1].splitlines() for s in first.sessions)
+    (board, a, b), = [s.texts for s in first.sessions]               # the board is read once
+    assert board.endswith("Legal moves:\n") and "Battle Ox" in board
+    a, b = a.splitlines(), b.splitlines()
     strip = lambda lines: [x.split(": ", 1)[1] for x in lines if x[:1].isdigit()]
     assert strip(b)[:len(acts)] == strip(a)[:len(acts)][::-1] and strip(b)[-2:] == strip(a)[-2:]
 

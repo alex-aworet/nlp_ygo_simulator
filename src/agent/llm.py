@@ -171,6 +171,11 @@ class Session:
         self.prefill_tokens += len(ids)
         self.prefill_s += time.perf_counter() - t0
 
+    def rewind(self, length: int) -> None:
+        """Forget what was read after the first `length` tokens (a value of self.length seen before):
+        another text can then follow the same beginning without reading it again."""
+        self.length = length
+
     def score(self, options: list[str], end: bool = False) -> list[float]:
         """log P(option | session) for each option, without changing the session.
 
