@@ -14,6 +14,7 @@ evaluation) and src.agent.duel (one game in the terminal, for the demo):
     llm:outcomes,mask    attacks that can only lose are not offered to the model (docs/agent.md 9.4)
     llm:outcomes,odds    agent v3: the monsters that may lie face-down are counted (docs/agent.md 9.10)
     llm:outcomes,facts   each Main Phase move ends with what it does (src/agent/facts.py)
+    llm:examples         three more solved examples, taken from real games (docs/agent.md 9.10)
     llm:letters          the options are labelled A, B, C... instead of 0, 1, 2...
     llm:orders           the list of moves is read in two orders and the probabilities are averaged
     llm:judge            no list: each move is judged alone, the most probable "yes" is played
@@ -37,7 +38,7 @@ from dataclasses import dataclass
 from .agent import AgentConfig, LLMAgent
 
 FINAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"     # the final configuration, docs/agent.md 6.1
-V3_OPTIONS = ("odds", "facts", "letters", "orders", "judge")
+V3_OPTIONS = ("odds", "facts", "examples", "letters", "orders", "judge")
 SWITCHES = ("outcomes", "verdict", "mask") + V3_OPTIONS      # the options that AgentConfig has by name
 MODIFIERS = {"tools", "no-rules", *SWITCHES}
 NEED_OUTCOMES = {"verdict": "a wording of the results", "odds": "the results of the attacks on face-down monsters",
@@ -55,6 +56,7 @@ class Spec:
     mask: bool = False
     odds: bool = False         # agent v3
     facts: bool = False
+    examples: bool = False
     letters: bool = False
     orders: bool = False
     judge: bool = False
@@ -95,8 +97,8 @@ def condition_part(spec: str, model_id: str = FINAL_MODEL) -> str:
 
     llm -> llm_tools-off and llm:tools -> llm_tools-on, the names src/eval/games.py gives the agent,
     so `winrate report` pairs them on its own (McNemar). Not telling the rules adds _rules-off,
-    agent v2 adds _outcomes-on (and _verdict-on, _mask-on), agent v3 _odds-on, _facts-on, _letters-on,
-    _orders-on and _judge-on; another model than the final one adds its size (llm-0.5b_tools-off): results of two
+    agent v2 adds _outcomes-on (and _verdict-on, _mask-on), agent v3 _odds-on, _facts-on, _examples-on,
+    _letters-on, _orders-on and _judge-on; another model than the final one adds its size (llm-0.5b_tools-off): results of two
     models never share a file.
     """
     s = parse(spec)

@@ -2,6 +2,7 @@
 
     python -m src.agent.value_bench build                         # writes data/agent_bench/value_positions.json
     python -m src.agent.value_bench stats                         # what the positions are made of
+    python -m src.agent.value_bench examples                      # the solved examples of agent v3
     python -m src.agent.value_bench show 5012-33                  # one position and what its moves are worth
     python -m src.agent.value_bench baselines --split dev         # without a model
     python -m src.agent.value_bench run llm:outcomes,verdict,mask --split dev --low-memory    # agent v2
@@ -17,7 +18,8 @@ turn orders) on seeds of their own. Four kinds of decision, the first three bein
 made for:
 - hidden: a Battle Phase where the best attack on offer is on a face-down monster (no direct attack, no
           attack that wins for sure), ten moves on offer at most;
-- main:   a Main Phase, ten moves on offer at most;
+- main:   a Main Phase with a monster to play or to turn, or a spell to activate, ten moves on offer at
+          most (Setting a trap or not costs nothing either way, docs/agent.md 9.9);
 - long:   more than ten moves on offer, in a Main Phase or a Battle Phase;
 - window: a response window, to activate a trap or not. Nothing in v3 is about the traps, but a new way
           of asking the model changes these decisions too.
@@ -50,13 +52,16 @@ from .game_analysis import best_attack
 from .move_values import values
 from .outcomes import losing
 from .players import FINAL_MODEL, condition_part, make_agent
+from .prompts import GAME_EXAMPLES
 
 BENCH = Path("data/agent_bench/value_positions.json")
 OUT = Path("results/value_bench")
 SPLIT_SEEDS = {"dev": range(4000, 4200), "test": range(5000, 5400)}     # used nowhere else
+EXAMPLE_SEEDS = range(4200, 4400)                                       # the solved examples of agent v3
 PER_KIND = {"dev": 40, "test": 60}
 KINDS = ("hidden", "main", "long", "window")
 SHORT = 10                               # moves on offer with one-digit labels
+AT_STAKE = {"normal_summon", "tribute_summon", "flip_summon", "set_monster", "change_position", "activate"}
 DRAWS = 100                              # simulated games per move
 QUICK, OPEN = 20, (0.1, 0.9)             # the first simulation, and the games it keeps
 QUICK_SEED = 999                         # its draws are not those of the values
@@ -79,7 +84,7 @@ def kind_of(eng: Engine, seat: int) -> str | None:
     if len(shown) > SHORT:
         return "long"
     if eng.s.phase != Phase.BATTLE:
-        return "main"
+        return "main" if {m["type"] for m in shown} & AT_STAKE else None
     return "hidden" if best_attack(view, shown) == "face-down" else None
 
 
@@ -151,6 +156,27 @@ def merge(old: dict, new: dict) -> dict:
     ps.sort(key=lambda p: (p["split"], KINDS.index(p["kind"]), p["seed"], p["k"]))
     return {"meta": {**new["meta"], "decided": {**old["meta"]["decided"], **new["meta"]["decided"]}},
             "positions": ps}
+
+
+def choose_examples(positions: list[dict]) -> list[dict]:
+    """The solved examples of agent v3 (option `examples`, prompts.py): an attack on a face-down monster,
+    and two Main Phases whose best moves are of two types. An example needs one good answer: these are the
+    positions whose best move wins the most games above the second best. It is not a phase move: to end the
+    turn is sometimes the best only because the bot, which plays the rest, would waste a card."""
+    found = {"hidden": [], "main": []}
+    for pos in positions:
+        _eng, view, moves = rebuild(pos)
+        shown = offered(view, moves)
+        won = [pos["won"][m["index"]] for m in shown]
+        order = sorted(range(len(won)), key=lambda i: -won[i])
+        good, second, bad = order[0], order[1], order[-1]
+        if shown[good]["type"] not in PRUNABLE:
+            found[pos["kind"]].append(
+                {"id": pos["id"], "kind": pos["kind"], "what": shown[good]["type"], "good": good, "bad": bad,
+                 "margin": won[good] - won[second], "won": won, "draws": pos["draws"], "view": view,
+                 "moves": [{**m, "index": j} for j, m in enumerate(shown)]})
+    attack, main = (sorted(found[k], key=lambda e: (-e["margin"], e["id"])) for k in ("hidden", "main"))
+    return [attack[0], main[0], next(e for e in main if e["what"] != main[0]["what"])]
 
 
 def load(*splits: str) -> list[dict]:
@@ -317,6 +343,8 @@ def main(argv=None):
     bd = sub.add_parser("build", help="choose the positions and value their moves (no model)")
     bd.add_argument("--workers", type=int, default=5)
     bd.add_argument("--kinds", nargs="+", choices=KINDS, default=KINDS, help="build these kinds only again")
+    ex = sub.add_parser("examples", help="choose the solved examples of agent v3 (option examples)")
+    ex.add_argument("--workers", type=int, default=5)
     sub.add_parser("stats", help="what the positions are made of")
     sub.add_parser("show", help="one position and the value of its moves").add_argument("id")
     b = sub.add_parser("baselines", help="the scripted bot, the first legal move, stopping")
@@ -339,6 +367,20 @@ def main(argv=None):
             data = merge(json.loads(BENCH.read_text(encoding="utf-8")), data)
         BENCH.write_text(json.dumps(data, indent=1), encoding="utf-8")
         print(stats_text(data))
+    elif args.cmd == "examples":
+        pool = OUT / "example_pool.json"
+        if not pool.exists():
+            parts = [build({"examples": EXAMPLE_SEEDS}, {"examples": n}, workers=args.workers, kinds=(kind,))
+                     for kind, n in (("hidden", 40), ("main", 100))]
+            OUT.mkdir(parents=True, exist_ok=True)
+            pool.write_text(json.dumps({"meta": parts[1]["meta"], "positions": [p for part in parts for p in part["positions"]]}),
+                            encoding="utf-8")
+        data = json.loads(pool.read_text(encoding="utf-8"))
+        chosen = choose_examples(data["positions"])
+        GAME_EXAMPLES.write_text(json.dumps({"meta": data["meta"], "examples": chosen}, indent=1), encoding="utf-8")
+        for e in chosen:
+            print(f"{e['id']} ({e['what']}): {e['won']} games won of {e['draws']}, by move; "
+                  f"best: {e['moves'][e['good']]['description']}")
     elif args.cmd == "stats":
         print(stats_text(json.loads(BENCH.read_text(encoding="utf-8"))))
     elif args.cmd == "show":

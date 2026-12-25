@@ -12,7 +12,7 @@ from src.engine.state import Phase
 from src.agent.agent import AgentConfig, LLMAgent, NO_LOOKUP, parse_index, softmax
 from src.agent.bots import RandomBot
 from src.agent.positions import Position
-from src.agent.prompts import SYSTEM, _examples, build_prefix, system_prompt
+from src.agent.prompts import GAME_EXAMPLES, SYSTEM, _examples, build_prefix, system_prompt
 
 from .fake_llm import FakeLLM
 
@@ -88,7 +88,7 @@ def test_no_lookup_option_stops_the_lookups():
 
 def test_few_shot_examples_are_correct_and_varied():
     ex = _examples()
-    assert [a for _, a, _ in ex] == ["1", "2", "0"]        # not always the same index
+    assert [a for _, a in ex] == ["1", "2", "0"]           # not always the same index
     prefix = build_prefix(few_shot=True)
     assert prefix.count("<|im_start|>user") == 3 and prefix.count("<|im_start|>assistant") == 3
     assert "<|im_start|>user" not in build_prefix(few_shot=False)
@@ -292,7 +292,7 @@ def test_v3_letters_change_the_labels_and_the_question_only():
     assert "with the letter of exactly one legal move" in v3 and "number" not in v3.split("Key rules")[0]
     assert ask_move() == "Which move do you play? Answer with its number only."
     assert tool_menu_text(["x", "y"], letters=True).endswith("the letter of one option only.\nA: x\nB: y")
-    assert [a for _, a, _ in _examples(letters=True)] == ["B", "C", "A"]       # the same three answers
+    assert [a for _, a in _examples(letters=True)] == ["B", "C", "A"]          # the same three answers
     assert len(v1.splitlines()) == len(v3.splitlines())
 
 
@@ -366,6 +366,9 @@ def test_v3_reads_the_list_in_two_orders():
 
     agent = LLMAgent(FakeLLM(policy=likes), AgentConfig(orders=True))
     assert agent.choose(view, moves) == 1 and agent.records[-1]["answers"][0] == 0
+    few = [{**m, "index": j} for j, m in enumerate([moves[1], *moves[len(acts):]])]
+    agent = LLMAgent(llm := FakeLLM(policy=likes), AgentConfig(orders=True))
+    assert agent.choose(view, few) == 0 and len(llm.sessions[0].texts) == 2      # one order: one reading
     with pytest.raises(ValueError):
         LLMAgent(FakeLLM(), AgentConfig(orders=True, tools=True))
 
@@ -425,3 +428,23 @@ def test_full_game_of_the_two_other_ways_to_ask(way):
     asked = [r for r in agent.records if r["mode"] == "llm"]
     assert any(r.get("masked") for r in asked)
     assert all(len(r["all_probs"]) == r["n_moves"] and r["answer"] not in r.get("masked", []) for r in asked)
+
+
+@pytest.mark.skipif(not GAME_EXAMPLES.exists(), reason="the examples are not chosen yet")
+def test_v3_adds_solved_decisions_of_real_games():
+    """After the three examples of v1, with the same renderer and the same options as live decisions."""
+    from src.agent.prompts import judge_prefix
+
+    for letters in (False, True):
+        ex = _examples(True, True, True, True, letters, more=True)
+        assert ex[:3] == _examples(True, True, True, True, letters) and len(ex) == 6
+        attack, *main = (dict(line.split(": ", 1) for line in user.split("Legal moves:\n")[1].splitlines())[answer]
+                         for user, answer in ex[3:])
+        assert attack.startswith("Attack the opponent's face-down monster")
+        assert all(". Result: " in text for text in (attack, *main))
+        assert len({a for _, a in ex}) >= 4                          # not always the same label
+    prefix = build_prefix(True, True, True, True, True, True, True, True)
+    assert prefix.startswith(build_prefix(True, True, True, True, True, True, True))
+    assert prefix.count("<|im_start|>user") == 6
+    judged = judge_prefix(True, True, True, True, True, True)
+    assert judged.count("yes<|im_end|>") == 6 and judged.count("no<|im_end|>") == 6

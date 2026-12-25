@@ -15,8 +15,9 @@ from what the agent sees (outcomes.py): a calculator for the comparison the mode
 lose before anything else (outcomes.losing): the model is offered the other moves, numbered again
 from 0, and its answer is turned back into the engine's index.
 Agent v3 adds options to v2: `odds` counts what may lie face-down instead of "unknown", `facts` ends the
-Main Phase moves with what they do (facts.py), `letters` labels the options A, B, C..., `orders` has the
-list read in two orders, and `judge` asks of each move alone, without a list, whether it is the best one.
+Main Phase moves with what they do (facts.py), `examples` adds three solved decisions of real games to
+the prompt, `letters` labels the options A, B, C..., `orders` has the list read in two orders, and `judge`
+asks of each move alone, without a list, whether it is the best one.
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -57,6 +58,7 @@ class AgentConfig:
     mask: bool = False             # agent v2: attacks that can only lose are not offered
     odds: bool = False             # agent v3: what may lie face-down is counted (outcomes.py)
     facts: bool = False            # agent v3: each Main Phase move ends with what it does (facts.py)
+    examples: bool = False         # agent v3: three more solved examples, from real games (prompts.py)
     letters: bool = False          # agent v3: the options are labelled A, B, C..., not 0, 1, 2...
     orders: bool = False           # agent v3: the list is read in two orders (see _in_two_orders)
     judge: bool = False            # agent v3: no list, each move is judged alone (see _judge)
@@ -156,8 +158,9 @@ class LLMAgent:
         c = self.config
         if (c.orders or c.judge) and (c.tools or c.choice != "score" or c.orders == c.judge):
             raise ValueError("orders and judge work on scores, one or the other: no lookups, no generation")
-        self.prefix = judge_prefix(c.rules, c.outcomes, c.verdict, c.odds, c.facts) if c.judge else \
-            build_prefix(c.few_shot, c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.letters)
+        self.prefix = judge_prefix(c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.examples) \
+            if c.judge else build_prefix(c.few_shot, c.rules, c.outcomes, c.verdict, c.odds, c.facts,
+                                         c.letters, c.examples)
         if self.log_path:
             Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
 
@@ -234,14 +237,16 @@ class LLMAgent:
     def _in_two_orders(self, view, moves) -> dict:
         """The decision without a preference for a place in the list: the model reads the moves in the
         engine's order, then backwards (the phase moves stay last), and the two probabilities of each
-        move are averaged. The board is the same text both times, so it is read once."""
+        move are averaged. The board is the same text both times, so it is read once. With a single move
+        besides the phase moves, the two orders are the same: one reading is enough."""
         cfg = self.config
         ask, labels = ask_move(cfg.letters), option_labels(len(moves), cfg.letters)
         place = {i: i for i in range(len(moves))}
         acts = [i for i, m in enumerate(moves) if m["type"] not in PHASE_MOVES]
         place.update(zip(acts, reversed(acts)))                  # its own inverse
         sess, start, read = self.llm.session(self.prefix), None, []
-        for order in (range(len(moves)), [place[i] for i in range(len(moves))]):
+        there, back = list(range(len(moves))), [place[i] for i in range(len(moves))]
+        for order in [there] if there == back else [there, back]:
             shown = [{**moves[i], "index": j} for j, i in enumerate(order)]
             text = chat_block("user", self._render(view, shown) + "\n" + ask) + assistant_start()
             cut = text.index(LIST_TITLE) + len(LIST_TITLE)
@@ -251,6 +256,7 @@ class LLMAgent:
             sess.rewind(start)
             sess.append(text[cut:])
             read.append(softmax(sess.score(labels)))
+        read = [read[0], read[-1]]
         probs = [(read[0][i] + read[1][place[i]]) / 2 for i in range(len(moves))]
         top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
         best = [max(range(len(moves)), key=lambda i: p[i]) for p in read]

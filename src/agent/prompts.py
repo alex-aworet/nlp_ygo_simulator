@@ -5,6 +5,9 @@ but every token of the per-decision message is read at every decision.
 The system prompt gives the rules the model needs to compare moves, not a strategy: the
 comparison zero-shot / few-shot / tools must measure the model, not hand-written advice.
 """
+import json
+from pathlib import Path
+
 from .lookup import SEAT_DECK
 from .positions import build, good_indices, load_positions
 from .render import described, move_labels, option_labels, render_board, render_turn
@@ -79,44 +82,57 @@ ASK_RULE_QUESTION = "Write your rules question in one short sentence."
 # The examples are the "train" positions of data/agent_bench/positions.json: built with the real
 # engine from the real decks and rendered by the same renderer as live decisions, so they cannot
 # drift from what the model sees in a game, and they never appear in the dev or test positions.
-def _examples(outcomes: bool = False, verdict: bool = False, odds: bool = False, facts: bool = False,
-              letters: bool = False) -> list[tuple[str, str, str]]:
-    """(user message, answer label, why) for each training position."""
+# Agent v3, option `examples`: three more, taken from games, since the training positions have no Main
+# Phase and no face-down monster. value_bench.py chooses them (choose_examples), on seeds of their own.
+GAME_EXAMPLES = Path("data/agent_bench/game_examples.json")
+
+
+def _solved(more: bool = False) -> list[tuple[dict, list[dict], int, int]]:
+    """The solved decisions: (view, moves, the good move, another move that is not good)."""
     out = []
     for spec in load_positions("train"):
         eng = build(spec)
-        moves = eng.moves_for(spec["seat"])
+        view, moves = eng.view(spec["seat"]), eng.moves_for(spec["seat"])
         good = good_indices(spec, eng, moves)
         assert len(good) == 1, f"{spec['id']}: a few-shot example needs exactly one good move"
-        answer = move_labels(moves, letters)[good.pop()]
-        deck = SEAT_DECK[1 - spec["seat"]] if odds else None
-        out.append((render_turn(eng.view(spec["seat"]), moves, outcomes=outcomes, verdict=verdict,
-                                deck=deck, facts=facts, letters=letters), answer, spec["why"]))
+        good = good.pop()
+        out.append((view, moves, good, next(i for i in range(len(moves)) if i != good)))
+    if more:
+        out += [(e["view"], e["moves"], e["good"], e["bad"])
+                for e in json.loads(GAME_EXAMPLES.read_text(encoding="utf-8"))["examples"]]
     return out
 
 
-def _judged_examples(outcomes: bool, verdict: bool, odds: bool, facts: bool) -> list[tuple]:
-    """The same training positions for the option `judge`: (board, [(move, "yes" or "no"), ...]). Each
-    one shows its good move and its first other move, in turn first and second."""
+def _examples(outcomes: bool = False, verdict: bool = False, odds: bool = False, facts: bool = False,
+              letters: bool = False, more: bool = False) -> list[tuple[str, str]]:
+    """(user message, answer label) for each solved decision."""
     out = []
-    for n, spec in enumerate(load_positions("train")):
-        eng = build(spec)
-        view, moves = eng.view(spec["seat"]), eng.moves_for(spec["seat"])
-        good = next(iter(good_indices(spec, eng, moves)))
-        other = next(i for i in range(len(moves)) if i != good)
-        deck = SEAT_DECK[1 - spec["seat"]] if odds else None
+    for view, moves, good, _other in _solved(more):
+        deck = SEAT_DECK[1 - view["you_are"]] if odds else None
+        out.append((render_turn(view, moves, outcomes=outcomes, verdict=verdict, deck=deck, facts=facts,
+                                letters=letters), move_labels(moves, letters)[good]))
+    return out
+
+
+def _judged_examples(outcomes: bool, verdict: bool, odds: bool, facts: bool, more: bool) -> list[tuple]:
+    """The same decisions for the option `judge`: (board, [(move, "yes" or "no"), ...]). Each one shows
+    its good move and one that is not, in turn first and second."""
+    out = []
+    for n, (view, moves, good, other) in enumerate(_solved(more)):
+        deck = SEAT_DECK[1 - view["you_are"]] if odds else None
         said = described(moves, view, outcomes, verdict, deck, facts)
         pair = [(said[good]["description"], "yes"), (said[other]["description"], "no")]
         out.append((render_board(view), pair if n % 2 else pair[::-1]))
     return out
 
 
-def judge_prefix(rules: bool, outcomes: bool, verdict: bool, odds: bool, facts: bool) -> str:
+def judge_prefix(rules: bool, outcomes: bool, verdict: bool, odds: bool, facts: bool,
+                 examples: bool = False) -> str:
     """System prompt and examples of the option `judge`: a board, then a question for each move."""
     from .llm import assistant_start, chat_block
     system = system_prompt(rules, outcomes, odds, facts).replace(ANSWER_LINE, JUDGE_LINE)
     text = chat_block("system", system)
-    for board, pair in _judged_examples(outcomes, verdict, odds, facts):
+    for board, pair in _judged_examples(outcomes, verdict, odds, facts, examples):
         for n, (move, answer) in enumerate(pair):
             text += chat_block("user", ("" if n else board + "\n") + judge_question(move))
             text += assistant_start() + f"{answer}<|im_end|>\n"
@@ -125,16 +141,16 @@ def judge_prefix(rules: bool, outcomes: bool, verdict: bool, odds: bool, facts: 
 
 def build_prefix(few_shot: bool, rules: bool = True, outcomes: bool = False,
                  verdict: bool = False, odds: bool = False, facts: bool = False,
-                 letters: bool = False) -> str:
+                 letters: bool = False, examples: bool = False) -> str:
     """System prompt, then (few-shot) the examples as earlier turns of the conversation.
     With outcomes (agent v2) the examples show the attack results too, as live decisions do, in
     the same wording (verdict or not); the options of agent v3 (odds, facts, letters) apply to them
-    in the same way."""
+    in the same way, and `examples` adds three from real games."""
     from .llm import assistant_start, chat_block, END
 
     text = chat_block("system", system_prompt(rules, outcomes, odds, facts, letters))
     if few_shot:
-        for user, answer, _why in _examples(outcomes, verdict, odds, facts, letters):
+        for user, answer in _examples(outcomes, verdict, odds, facts, letters, examples):
             text += chat_block("user", user + "\n" + ask_move(letters))
             text += assistant_start() + f"{answer}{END}\n"
     return text
