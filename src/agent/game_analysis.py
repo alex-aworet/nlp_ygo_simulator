@@ -1,8 +1,10 @@
-"""Where the agent's games are won and lost: recorded games played again, and the scripted bot
-with one phase played differently.
+"""Where the agent's games are won and lost: recorded games played again, the scripted bot with
+one phase played differently, and the agent with half of its decisions made by the bot.
 
     python -m src.agent.game_analysis replay llm_tools-off_vs_scripted llm_tools-off_outcomes-on_verdict-on_mask-on_vs_scripted
     python -m src.agent.game_analysis phases --n 30
+    python -m src.agent.game_analysis halves --n 60 --low-memory        # hours; restartable
+    python -m src.agent.game_analysis halves --read                     # its results again
 
 replay: the engine and the bots are deterministic, and the runner records the answer of every
 decision of the model (trace "answer" at decision number "call", src/eval/games.py). A recorded
@@ -17,24 +19,35 @@ phases: the scripted bot in the agent's seat, with its Main Phases or its Battle
 a simpler policy (a random choice, or the first legal move, which in a Battle Phase is always an
 attack when one is legal: the error of agent v1), on the same seeded games as the agent, against
 both bots. It measures, without any model, how much each phase is worth in these games.
+
+halves: agent v2 with half of its decisions made by the scripted bot, on the same games as v2
+alone: either its Main Phases, or all the others (Battle Phases and response windows). If the
+games are lost in the Main Phases, the first change wins games and the second does not. Protocol
+and results: docs/agent.md 9.9.
 """
 import argparse
 import copy
 import json
+import shutil
 import statistics
 from collections import Counter
 from pathlib import Path
 
 from src.engine.bots import RandomBot, ScriptedBot
-from src.eval import games
+from src.eval import games, winrate
 
-from .outcomes import losing
-from .players import make_agent
+from .benchmark import paired_diff_ci
+from .outcomes import battle_result, losing, verdict_of
+from .players import FINAL_MODEL, condition_part, factory, make_agent
 
 RESULTS_DIR = games.RESULTS_DIR
 PHASES_DIR = Path("results/phase_mix")
+HALVES_DIR = Path("results/halves")
+V2 = "llm:outcomes,verdict,mask"        # agent v2 as it plays the games (docs/agent.md 9.4)
 AGENT = games.AGENT_SEAT
 SUMMONS = ("normal_summon", "tribute_summon", "set_monster", "flip_summon")
+ATTACKS = ("attack", "direct_attack")
+BEST = ("direct", "winning", "face-down", "other")      # best_attack, in the scripted bot's order
 KEYS = ("winner", "turns", "agent_lp", "opponent_lp", "agent_decisions", "opponent_decisions")
 
 
@@ -76,12 +89,28 @@ def _monsters(side: dict) -> list[dict]:
             for c in side["monsters"] if c is not None]
 
 
+def best_attack(view: dict, moves: list[dict]) -> str | None:
+    """The best kind of attack on offer, in the scripted bot's order: a direct attack, an attack
+    the agent knows it wins, an attack on a face-down monster (result unknown), or another one (it
+    draws, loses or does nothing). None if no attack is legal."""
+    kinds = set()
+    for m in moves:
+        r = battle_result(view, m)
+        if r is not None:
+            kinds.add("direct" if m["type"] == "direct_attack" else "face-down" if not r["known"]
+                      else "winning" if verdict_of(r, False, False) == "you win this battle"
+                      else "other")
+    return next((k for k in BEST if k in kinds), None)
+
+
 class _Logged:
     """A player whose decisions are logged. For the agent: recorded answers, and the scripted
-    bot's choice in the same position."""
+    bot's choice in the same position. A decision that leaves no record in the agent is the bot's
+    (HalfAgent): its mode is "bot". `each`, if given, is called with every decision of the model:
+    what it saw, its answer and the bot's."""
 
-    def __init__(self, player, who: str, log: list, traces=()):
-        self.player, self.who, self.log = player, who, log
+    def __init__(self, player, who: str, log: list, traces=(), each=None):
+        self.player, self.who, self.log, self.each = player, who, log, each
         self.name = getattr(player, "name", who)
         self.traces = {t["call"]: t["answer"] for t in traces}
         self.calls = 0
@@ -92,9 +121,11 @@ class _Logged:
         e = {"who": self.who, "turn": view["turn"], "phase": view["phase"],
              "window": (view.get("window") or {}).get("event"),
              "mons": _monsters(view["you"]), "opp_mons": _monsters(view["opponent"])}
+        records = getattr(self.player, "records", [])
+        n = len(records)
         index = self.player.choose(view, moves)
         if self.who == "agent":
-            rec = self.player.records[-1]
+            rec = records[-1] if len(records) > n else {"mode": "bot"}
             e.update(mode=rec["mode"], masked=len(rec.get("masked", [])))
             if rec["mode"] == "llm":
                 if self.calls not in self.traces:
@@ -103,9 +134,14 @@ class _Logged:
             elif self.calls in self.traces:
                 raise ReplayError(f"decision {self.calls}: an answer of the model was recorded, "
                                   f"but the replay decides it as '{rec['mode']}'")
-            e["bot"] = _move(moves[self.ghost.choose(copy.deepcopy(view), copy.deepcopy(moves))])
+            bot = self.ghost.choose(copy.deepcopy(view), copy.deepcopy(moves))
+            e["bot"] = _move(moves[bot])
             e["losing_offered"] = any(losing(view, m) for m in moves)
             e["losing_chosen"] = losing(view, moves[index])
+            e["best_attack"] = best_attack(view, moves)
+            if self.each and rec["mode"] == "llm":
+                self.each({"call": self.calls, "view": view, "moves": moves, "answer": index,
+                           "bot": bot})
         e["move"] = _move(moves[index])
         self.log.append(e)
         return index
@@ -120,11 +156,24 @@ class _KeepEngine(games.Engine):
         _KeepEngine.last = self
 
 
-def replay_game(row: dict, decks=None) -> dict:
-    """Play a recorded game again (one line of results/games/<condition>.jsonl)."""
+def _agent_of(row: dict):
+    """The agent's seat of a recorded game, with no model: the agent, alone or with the bot's half,
+    or the scripted bot itself (its lines hold no settings)."""
+    cfg = row.get("agent_config")
+    if cfg is None:
+        if row["agent"] != ScriptedBot.name:
+            raise ValueError(f"replay of {row['agent']!r} is not supported")
+        return ScriptedBot()
+    agent = make_agent(cfg["spec"], llm=_NoModel())
+    return HalfAgent(agent, cfg["bot_plays"]) if cfg.get("bot_plays") else agent
+
+
+def replay_game(row: dict, decks=None, each=None) -> dict:
+    """Play a recorded game again (one line of results/games/<condition>.jsonl). `each` is called
+    with every decision of the model (see _Logged)."""
     decks = decks or games.load_decks()
     log: list[dict] = []
-    spec, traces = row["agent_config"]["spec"], row.get("agent_traces", [])
+    traces = row.get("agent_traces", [])
     opponent = {"scripted": lambda seed: ScriptedBot(), "random": lambda seed: RandomBot(seed)}
     if row["opponent"] not in opponent:
         raise ValueError(f"replay of games against {row['opponent']!r} is not supported")
@@ -133,7 +182,7 @@ def replay_game(row: dict, decks=None) -> dict:
     games.Engine = _KeepEngine
     try:
         line = games.play_one(row["game"], row["base_seed"],
-                              lambda seed: _Logged(make_agent(spec, llm=_NoModel()), "agent", log, traces),
+                              lambda seed: _Logged(_agent_of(row), "agent", log, traces, each),
                               lambda seed: _Logged(make_opp(seed), "opponent", log),
                               decks, row["condition"])
     finally:
@@ -206,6 +255,12 @@ def breakdown(replays: list[dict]) -> dict:
                 c["losing_chosen"] += e["losing_chosen"]
                 c["masked"] += e["masked"] > 0
                 c["masked_pruned"] += e["masked"] > 0 and e["mode"] == "pruned"
+                if e["mode"] == "llm":
+                    c[f"best_{e['best_attack']}"] += 1
+                    c[f"best_{e['best_attack']}_attacked"] += move["type"] in ATTACKS
+            if group == "window" and e["mode"] == "llm" and move["type"] == "respond":
+                c["traps"] += 1
+                c["traps_scripted_passes"] += e["bot"]["type"] == "pass"
             if group == "main" and move["type"] == "normal_summon":
                 c["normal_summons"] += 1
                 c["normal_summons_weaker"] += (move["atk"] or 0) < _threat(e["opp_mons"])
@@ -228,6 +283,10 @@ def breakdown(replays: list[dict]) -> dict:
         "battle_decisions_with_a_losing_attack": c["losing_offered"],
         "losing_attacks_chosen": c["losing_chosen"],
         "battle_decisions_masked": c["masked"], "of_which_pruned": c["masked_pruned"],
+        "model_attacks_by_best_on_offer": {k: [c[f"best_{k}_attacked"], c[f"best_{k}"]]
+                                           for k in BEST},
+        "model_traps_activated": c["traps"],
+        "of_which_scripted_passes": c["traps_scripted_passes"],
         "normal_summons": c["normal_summons"],
         "share_weaker_than_threat": ratio("normal_summons_weaker", "normal_summons"),
         "tribute_summons": c["tribute_summons"],
@@ -248,15 +307,20 @@ class FirstMove:
 
 
 class PhaseMix:
-    """Main Phases by `main`, Battle Phases by `battle`, response windows by the scripted bot."""
+    """Main Phases by `main`, Battle Phases by `battle`, response windows by `window` (the
+    scripted bot if none is given)."""
 
-    def __init__(self, main, battle, name: str):
-        self.main, self.battle, self.window, self.name = main, battle, ScriptedBot(), name
+    def __init__(self, main, battle, name: str, window=None):
+        self.main, self.battle, self.window, self.name = main, battle, window or ScriptedBot(), name
+
+    def player(self, view):
+        """The one who decides here."""
+        if view.get("window") is not None:
+            return self.window
+        return self.battle if view["phase"] == "battle" else self.main
 
     def choose(self, view, moves):
-        if view.get("window") is not None:
-            return self.window.choose(view, moves)
-        return (self.battle if view["phase"] == "battle" else self.main).choose(view, moves)
+        return self.player(view).choose(view, moves)
 
 
 MIXES = {
@@ -282,6 +346,109 @@ def phase_series(n: int = 30, base_seed: int = 42, out_dir: Path = PHASES_DIR, l
     return rows
 
 
+# --------------------------------------------------------------------------- halves
+class HalfAgent(PhaseMix):
+    """An agent with half of its decisions made by the scripted bot. `bot_plays` is the bot's half:
+    "main", the Main Phases, or "battle", all the others (Battle Phases and response windows).
+    The game runner reads `trace` and `config` as it does for the agent alone (MatchAgent)."""
+
+    def __init__(self, agent, bot_plays: str):
+        bot = ScriptedBot()
+        main, rest = {"main": (bot, agent), "battle": (agent, bot)}[bot_plays]
+        super().__init__(main, rest, f"{agent.name}+bot-{bot_plays}", window=rest)
+        self.agent, self.bot_plays, self.trace = agent, bot_plays, None
+
+    def choose(self, view, moves):
+        player = self.player(view)
+        index = player.choose(view, moves)
+        self.trace = getattr(player, "trace", None)      # the bot has none
+        return index
+
+    @property
+    def records(self) -> list:
+        return self.agent.records
+
+    @property
+    def config(self) -> dict:
+        return {**self.agent.config, "bot_plays": self.bot_plays}
+
+
+def halves(spec: str = V2, llm=None) -> dict:
+    """The four players of the test, in the order they play: {name: (condition, seed -> player)}.
+    The main comparison ("main" against "alone") comes first."""
+    agent, part = factory(spec, llm=llm), condition_part(spec)
+    return {
+        "main": (f"{part}_bot-main_vs_scripted", lambda seed: HalfAgent(agent(seed), "main")),
+        "alone": (f"{part}_vs_scripted", agent),
+        "battle": (f"{part}_bot-battle_vs_scripted", lambda seed: HalfAgent(agent(seed), "battle")),
+        "bot": ("scripted_vs_scripted", lambda seed: ScriptedBot()),
+    }
+
+
+def halves_series(n: int = 60, base_seed: int = 42, out_dir: Path = HALVES_DIR, llm=None,
+                  spec: str = V2, recorded: Path = RESULTS_DIR, log=print) -> None:
+    """Games 0 to n - 1 of the four players against the scripted bot. The games that the agent
+    alone has already played (`recorded`) are copied, not played again."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, (condition, make) in halves(spec, llm).items():
+        out, old = out_dir / f"{condition}.jsonl", Path(recorded) / f"{condition}.jsonl"
+        if name == "alone" and old.exists() and not out.exists():
+            shutil.copyfile(old, out)
+        games.run(condition, make, OPPONENTS["scripted"], n, base_seed, out, log=log)
+
+
+def lp_margin(row: dict) -> int:
+    """LP of the agent minus LP of its opponent at the end (an LP below 0 counts as 0): -8000 is a
+    game lost without touching the opponent."""
+    return max(row["agent_lp"], 0) - max(row["opponent_lp"], 0)
+
+
+def halves_report(out_dir: Path = HALVES_DIR, spec: str = V2, new_from: int = 30, log=print) -> dict:
+    """Wins and final LP margin of the four players, and what separates each from the agent alone:
+    on all the games, on the first 30 (those of docs/agent.md 9.7) and on the new ones.
+
+    One test only, "main" against "alone". It is read once: the report stops while one of these two
+    has games left to play, so nothing is tested along the way. The two other players are left out
+    until they have played the same games."""
+    rows = {}
+    for name, (condition, _) in halves(spec).items():
+        path = Path(out_dir) / f"{condition}.jsonl"
+        rows[name] = winrate.load(path) if path.exists() else []
+    played = {name: [r["game"] for r in series] for name, series in rows.items()}
+    if not played["main"] or played["main"] != played["alone"]:
+        raise SystemExit(f"main has played {len(played['main'])} games and alone {len(played['alone'])}: "
+                         "run the same command without --read to finish them")
+    for name in ("battle", "bot"):
+        if played[name] != played["main"]:
+            log(f"{name}: left out, {len(played[name])} games of {len(played['main'])} played")
+            del rows[name]
+    out = {}
+    for name, series in rows.items():
+        wins = sum(r["agent_won"] for r in series)
+        _, lo, hi = winrate.wilson(wins, len(series))
+        out[name] = {"wins": wins, "games": len(series), "ci": (lo, hi),
+                     "wins_new": sum(r["agent_won"] for r in series if r["game"] >= new_from),
+                     "margin": statistics.mean(map(lp_margin, series)),
+                     "turns": statistics.mean(r["turns"] for r in series)}
+        log(f"{name:<6} {wins:>2}/{len(series)} [{lo:.0%}, {hi:.0%}], of which {out[name]['wins_new']} "
+            f"in the new games; LP margin {out[name]['margin']:.0f}, turns {out[name]['turns']:.1f}")
+    for name in [k for k in rows if k != "alone"]:
+        for part, keep in (("all", lambda g: True), ("first", lambda g: g < new_from),
+                           ("new", lambda g: g >= new_from)):
+            a, b = ([r for r in rows[k] if keep(r["game"])] for k in (name, "alone"))
+            if a:
+                t = winrate.paired_test(a, b, name, "alone")         # checks that the games match
+                diff, (lo, hi) = paired_diff_ci([*map(lp_margin, b)], [*map(lp_margin, a)])   # a - b
+                out[name][part] = {"only": t["a_only"], "only_alone": t["b_only"],
+                                   "margin_diff": (diff, lo, hi)}
+                log(f"{name} against alone, {part} {len(a)} games: won only by {name} {t['a_only']}, "
+                    f"only by alone {t['b_only']}; LP margin {diff:+.0f} [{lo:+.0f}, {hi:+.0f}]")
+    out["p"] = winrate.paired_test(rows["main"], rows["alone"], "main", "alone")["mcnemar_p"]
+    log(f"main test, main against alone: exact McNemar p = {out['p']:.2g}")
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Where the agent's games are won and lost.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -292,13 +459,25 @@ def main(argv=None):
     p.add_argument("--n", type=int, default=30)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--out", type=Path, default=PHASES_DIR)
+    h = sub.add_parser("halves", help="agent v2 with half of its decisions made by the scripted bot")
+    h.add_argument("--n", type=int, default=60)
+    h.add_argument("--seed", type=int, default=42)
+    h.add_argument("--out", type=Path, default=HALVES_DIR)
+    h.add_argument("--low-memory", action="store_true", help="3.6 GB instead of 6 (src/agent/llm.py)")
+    h.add_argument("--read", action="store_true", help="only print the results of the games played")
     a = ap.parse_args(argv)
     if a.cmd == "replay":
         for cond in a.conditions:
             print(cond)
             print(json.dumps(breakdown(replay_series(cond, a.results)), indent=1))
-    else:
+    elif a.cmd == "phases":
         phase_series(a.n, a.seed, a.out)
+    else:
+        if not a.read:
+            from .llm import LocalLLM
+            llm = LocalLLM(FINAL_MODEL, low_memory=a.low_memory)
+            halves_series(a.n, a.seed, a.out, llm)
+        halves_report(a.out)
 
 
 if __name__ == "__main__":
