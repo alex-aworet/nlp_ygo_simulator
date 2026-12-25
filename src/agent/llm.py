@@ -212,6 +212,38 @@ class Session:
         crop_to(self.cache, self.length)
         return [total[tuple(s)] for s in seqs]
 
+    def score_each(self, texts: list[str], options: list[str]) -> list[list[float]]:
+        """log P(option | session, text) for each text, as if each one alone followed the session, which
+        does not change. The options are one token long.
+
+        The texts are read in a single pass, which is much faster than one pass per text: with the
+        attention mask below, a token sees what the session has read and the beginning of its own text,
+        not the other texts; and every text has the positions that follow the session."""
+        llm, torch = self.llm, self.llm.torch
+        seqs, opts = [llm.encode(t) for t in texts], [llm.encode(o) for o in options]
+        if any(len(o) != 1 for o in opts):
+            raise ValueError("score_each takes options of one token")
+        t0, n = time.perf_counter(), sum(map(len, seqs))
+        mask = torch.zeros(1, 1, n, self.length + n, dtype=torch.bool)
+        mask[..., :self.length] = True
+        ends, at = [], 0
+        for s in seqs:
+            own = slice(self.length + at, self.length + at + len(s))
+            mask[0, 0, at:at + len(s), own] = torch.ones(len(s), len(s), dtype=torch.bool).tril()
+            at += len(s)
+            ends.append(at - 1)
+        crop_to(self.cache, self.length)
+        with torch.inference_mode():
+            out = llm.model(input_ids=torch.tensor([[t for s in seqs for t in s]]), cache=self.cache,
+                            position_ids=torch.cat([torch.arange(len(s)) + self.length for s in seqs])[None],
+                            attention_mask={"full_attention": mask}, use_cache=True,
+                            logits_to_keep=torch.tensor(ends))
+        logp = torch.log_softmax(out.logits[0].float(), dim=-1)
+        crop_to(self.cache, self.length)
+        self.prefill_tokens += n
+        self.prefill_s += time.perf_counter() - t0
+        return [[float(row[o[0]]) for o in opts] for row in logp]
+
     def generate(self, max_new_tokens: int = 16, stop: tuple[str, ...] = ("\n",)) -> str:
         """Greedy decoding; the generated text is NOT appended to the session."""
         llm, torch = self.llm, self.llm.torch

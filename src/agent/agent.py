@@ -269,12 +269,9 @@ class LLMAgent:
             f"\nYour previous answer was refused: {view['error']}" if view.get("error") else "")
         opening = chat_block("user", board + "\n")
         sess.append(opening[:-len(END) - 1])                         # the message goes on with the question
-        start, scores = sess.length, []
-        for m in described(moves, view, cfg.outcomes, cfg.verdict, self.faced(view), cfg.facts):
-            sess.rewind(start)
-            sess.append(judge_question(m["description"]) + f"{END}\n" + assistant_start())
-            yes, no = sess.score(["yes", "no"])
-            scores.append(yes - no)
+        said = described(moves, view, cfg.outcomes, cfg.verdict, self.faced(view), cfg.facts)
+        asked = [judge_question(m["description"]) + f"{END}\n" + assistant_start() for m in said]
+        scores = [yes - no for yes, no in sess.score_each(asked, ["yes", "no"])]
         probs = softmax(scores)
         top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
         return {"answer": moves[top[0]]["index"], "all_probs": [round(p, 4) for p in probs],

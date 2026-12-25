@@ -19,6 +19,13 @@ class FakeSession:
         self.llm.score_calls.append(list(options))
         return self.llm.policy(self.texts, options)
 
+    def score_each(self, texts, options):
+        out = []
+        for t in texts:
+            self.append(t)
+            out.append(self.score(options))
+        return out
+
     def generate(self, max_new_tokens=16, stop=("\n",)):
         return self.llm.reply
 
