@@ -37,7 +37,7 @@ from src.engine.bots import RandomBot, ScriptedBot
 from src.eval import games, winrate
 
 from .benchmark import paired_diff_ci
-from .outcomes import losing
+from .outcomes import battle_result, losing, verdict_of
 from .players import FINAL_MODEL, condition_part, factory, make_agent
 
 RESULTS_DIR = games.RESULTS_DIR
@@ -46,6 +46,8 @@ HALVES_DIR = Path("results/halves")
 V2 = "llm:outcomes,verdict,mask"        # agent v2 as it plays the games (docs/agent.md 9.4)
 AGENT = games.AGENT_SEAT
 SUMMONS = ("normal_summon", "tribute_summon", "set_monster", "flip_summon")
+ATTACKS = ("attack", "direct_attack")
+BEST = ("direct", "winning", "face-down", "other")      # best_attack, in the scripted bot's order
 KEYS = ("winner", "turns", "agent_lp", "opponent_lp", "agent_decisions", "opponent_decisions")
 
 
@@ -87,13 +89,28 @@ def _monsters(side: dict) -> list[dict]:
             for c in side["monsters"] if c is not None]
 
 
+def best_attack(view: dict, moves: list[dict]) -> str | None:
+    """The best kind of attack on offer, in the scripted bot's order: a direct attack, an attack
+    the agent knows it wins, an attack on a face-down monster (result unknown), or another one (it
+    draws, loses or does nothing). None if no attack is legal."""
+    kinds = set()
+    for m in moves:
+        r = battle_result(view, m)
+        if r is not None:
+            kinds.add("direct" if m["type"] == "direct_attack" else "face-down" if not r["known"]
+                      else "winning" if verdict_of(r, False, False) == "you win this battle"
+                      else "other")
+    return next((k for k in BEST if k in kinds), None)
+
+
 class _Logged:
     """A player whose decisions are logged. For the agent: recorded answers, and the scripted
     bot's choice in the same position. A decision that leaves no record in the agent is the bot's
-    (HalfAgent): its mode is "bot"."""
+    (HalfAgent): its mode is "bot". `each`, if given, is called with every decision of the model:
+    what it saw, its answer and the bot's."""
 
-    def __init__(self, player, who: str, log: list, traces=()):
-        self.player, self.who, self.log = player, who, log
+    def __init__(self, player, who: str, log: list, traces=(), each=None):
+        self.player, self.who, self.log, self.each = player, who, log, each
         self.name = getattr(player, "name", who)
         self.traces = {t["call"]: t["answer"] for t in traces}
         self.calls = 0
@@ -117,9 +134,14 @@ class _Logged:
             elif self.calls in self.traces:
                 raise ReplayError(f"decision {self.calls}: an answer of the model was recorded, "
                                   f"but the replay decides it as '{rec['mode']}'")
-            e["bot"] = _move(moves[self.ghost.choose(copy.deepcopy(view), copy.deepcopy(moves))])
+            bot = self.ghost.choose(copy.deepcopy(view), copy.deepcopy(moves))
+            e["bot"] = _move(moves[bot])
             e["losing_offered"] = any(losing(view, m) for m in moves)
             e["losing_chosen"] = losing(view, moves[index])
+            e["best_attack"] = best_attack(view, moves)
+            if self.each and rec["mode"] == "llm":
+                self.each({"call": self.calls, "view": view, "moves": moves, "answer": index,
+                           "bot": bot})
         e["move"] = _move(moves[index])
         self.log.append(e)
         return index
@@ -146,8 +168,9 @@ def _agent_of(row: dict):
     return HalfAgent(agent, cfg["bot_plays"]) if cfg.get("bot_plays") else agent
 
 
-def replay_game(row: dict, decks=None) -> dict:
-    """Play a recorded game again (one line of results/games/<condition>.jsonl)."""
+def replay_game(row: dict, decks=None, each=None) -> dict:
+    """Play a recorded game again (one line of results/games/<condition>.jsonl). `each` is called
+    with every decision of the model (see _Logged)."""
     decks = decks or games.load_decks()
     log: list[dict] = []
     traces = row.get("agent_traces", [])
@@ -159,7 +182,7 @@ def replay_game(row: dict, decks=None) -> dict:
     games.Engine = _KeepEngine
     try:
         line = games.play_one(row["game"], row["base_seed"],
-                              lambda seed: _Logged(_agent_of(row), "agent", log, traces),
+                              lambda seed: _Logged(_agent_of(row), "agent", log, traces, each),
                               lambda seed: _Logged(make_opp(seed), "opponent", log),
                               decks, row["condition"])
     finally:
@@ -232,6 +255,12 @@ def breakdown(replays: list[dict]) -> dict:
                 c["losing_chosen"] += e["losing_chosen"]
                 c["masked"] += e["masked"] > 0
                 c["masked_pruned"] += e["masked"] > 0 and e["mode"] == "pruned"
+                if e["mode"] == "llm":
+                    c[f"best_{e['best_attack']}"] += 1
+                    c[f"best_{e['best_attack']}_attacked"] += move["type"] in ATTACKS
+            if group == "window" and e["mode"] == "llm" and move["type"] == "respond":
+                c["traps"] += 1
+                c["traps_scripted_passes"] += e["bot"]["type"] == "pass"
             if group == "main" and move["type"] == "normal_summon":
                 c["normal_summons"] += 1
                 c["normal_summons_weaker"] += (move["atk"] or 0) < _threat(e["opp_mons"])
@@ -254,6 +283,10 @@ def breakdown(replays: list[dict]) -> dict:
         "battle_decisions_with_a_losing_attack": c["losing_offered"],
         "losing_attacks_chosen": c["losing_chosen"],
         "battle_decisions_masked": c["masked"], "of_which_pruned": c["masked_pruned"],
+        "model_attacks_by_best_on_offer": {k: [c[f"best_{k}_attacked"], c[f"best_{k}"]]
+                                           for k in BEST},
+        "model_traps_activated": c["traps"],
+        "of_which_scripted_passes": c["traps_scripted_passes"],
         "normal_summons": c["normal_summons"],
         "share_weaker_than_threat": ratio("normal_summons_weaker", "normal_summons"),
         "tribute_summons": c["tribute_summons"],
