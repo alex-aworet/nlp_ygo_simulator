@@ -6,7 +6,8 @@ time (docs/agent.md, 9.10). Here each Main Phase move ends with what it does by 
 - a monster in attack position: whether a monster can destroy it, and what it can attack this turn;
 - a monster in defense position: the same, and that it does not attack;
 - a spell: what it destroys, brings back or gives (R-EFF-01 to 08);
-- a trap, a phase move: when it can be used, who can still attack.
+- a trap: when it can be used;
+- a phase move: who can attack, and what the player gives up (its Normal Summon, its defense).
 
 In a response window, each answer (a trap, or none) ends with what follows (R-EFF-09 to 14):
 - to an attack: the result of the battle after this answer, in the words of agent v2;
@@ -18,6 +19,7 @@ which move is better. `deck` is the name of the opponent's deck, as in outcomes.
 """
 from .outcomes import SET_LEVEL, hidden_monsters, in_words, waboku_played
 
+PLAYS = {"normal_summon", "tribute_summon", "set_monster"}       # one of these per turn (R-SUM-01)
 BUG, TRAP_MASTER = "Man-Eater Bug", "Trap Master"
 FLIP = {BUG: "destroys the opponent's strongest monster",                                 # R-EFF-15
         TRAP_MASTER: "destroys a face-down Trap of the opponent, if there is one"}        # R-EFF-16
@@ -113,6 +115,25 @@ def _spell(view: dict, move: dict, deck: str | None) -> str | None:
     return None
 
 
+def _stop(view: dict, kind: str, playable: bool) -> str:
+    """A phase move, from a Main Phase. `playable`: a monster of the hand can still be played this turn."""
+    n = _attackers(view)
+    if kind == "next_phase":                               # from Main Phase 1 only
+        if view["turn"] == 1:
+            return "nothing happens, there is no Battle Phase on the first turn"
+        return (f"{n} of your monsters can attack" if n else "you have no monster that can attack") \
+            + ("; a monster you play after that cannot attack this turn" if playable else "")
+    parts, foes = [], _foes(view)
+    if foes and not _cards(view["you"]["monsters"]):
+        parts.append(f"you are in danger: you have no monster and the opponent's {foes[0]['name']} "
+                     f"(ATK {foes[0]['atk']}) can attack you directly")
+    if playable:
+        parts.append("you give up your Normal Summon of this turn")
+    if n and _battle_left(view):
+        parts.append(f"{n} of your monsters could attack and will not")
+    return "; ".join(parts) or "the opponent plays"
+
+
 # --------------------------------------------------------------------- the answers in a response window
 BONUS = {"Reinforcements": "atk", "Castle Walls": "defense"}                               # R-EFF-11, 12
 
@@ -204,9 +225,9 @@ def _answer(view: dict, move: dict) -> str | None:
     return None
 
 
-def fact(view: dict, move: dict, deck: str | None = None) -> str | None:
+def fact(view: dict, move: dict, deck: str | None = None, playable: bool = False) -> str | None:
     """What a Main Phase move or an answer in a response window does, in one sentence without its full
-    stop; None for a move of the Battle Phase."""
+    stop; None for a move of the Battle Phase. `playable`: a monster of the hand can be played."""
     if view.get("window"):
         return _answer(view, move)
     if view["phase"] not in ("main1", "main2"):
@@ -236,21 +257,13 @@ def fact(view: dict, move: dict, deck: str | None = None) -> str | None:
     if kind == "set_spell_trap":
         return ("you can activate it from the opponent's next turn" if card["kind"] == "trap"
                 else "a Spell does nothing while it is face-down")
-    n = _attackers(view)
-    if kind == "next_phase":                               # from Main Phase 1 only
-        if view["turn"] == 1:
-            return "there is no Battle Phase on the first turn"
-        return f"{n} of your monsters can attack" if n else "you have no monster that can attack"
-    if kind == "end_turn":
-        return (f"{n} of your monsters could attack and will not" if n and _battle_left(view)
-                else "the opponent plays")
-    return None
+    return _stop(view, kind, playable) if kind in ("next_phase", "end_turn") else None
 
 
 def with_facts(view: dict, moves: list[dict], deck: str | None = None) -> list[dict]:
     """The moves, each description followed by what the move does (copies)."""
-    out = []
+    out, playable = [], any(m["type"] in PLAYS for m in moves)
     for m in moves:
-        text = fact(view, m, deck)
+        text = fact(view, m, deck, playable)
         out.append(m if text is None else {**m, "description": f"{m['description']}. Result: {text}."})
     return out

@@ -116,13 +116,17 @@ def _examples(outcomes: bool = False, verdict: bool = False, odds: bool = False,
 
 def _judged_examples(outcomes: bool, verdict: bool, odds: bool, facts: bool, more: bool) -> list[tuple]:
     """The same decisions for the option `judge`: (board, [(move, "yes" or "no"), ...]). Each one shows
-    its good move and one that is not, in turn first and second."""
+    its good move and one that is not, in turn first and second. A Main Phase shows a third move, to go to
+    the next phase: without it, the only answer that the model reads for this move is the "yes" of a Battle
+    Phase, and it goes to the next phase with monsters to play in its hand (docs/agent.md 9.10)."""
     out = []
     for n, (view, moves, good, other) in enumerate(_solved(more)):
         deck = SEAT_DECK[1 - view["you_are"]] if odds else None
         said = described(moves, view, outcomes, verdict, deck, facts)
-        pair = [(said[good]["description"], "yes"), (said[other]["description"], "no")]
-        out.append((render_board(view), pair if n % 2 else pair[::-1]))
+        asked = [(said[good]["description"], "yes"), (said[other]["description"], "no")]
+        if view["phase"] == "main1" and not view.get("window"):
+            asked.append((next(m for m in said if m["type"] == "next_phase")["description"], "no"))
+        out.append((render_board(view), asked if n % 2 else asked[::-1]))
     return out
 
 

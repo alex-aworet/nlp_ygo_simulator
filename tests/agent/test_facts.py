@@ -5,7 +5,7 @@ import re
 import pytest
 
 from src.agent.battle_bench import decisions
-from src.agent.facts import fact, with_facts
+from src.agent.facts import PLAYS, fact, with_facts
 from src.agent.lookup import SEAT_DECK
 from src.agent.move_values import clone
 from src.agent.outcomes import battle_result
@@ -60,17 +60,27 @@ def test_no_battle_on_the_first_turn_nor_in_main_phase_2():
     for turn, phase in ((1, "main1"), (3, "main2")):
         view, moves = board(hand=["Celtic Guardian"], turn=turn, phase=phase)
         assert said(view, moves, "normal_summon").endswith("; it cannot attack this turn")
-    view, moves = board(mine=[["Celtic Guardian", "atk"]], turn=1)
-    assert said(view, moves, "next_phase") == "there is no Battle Phase on the first turn"
 
 
-def test_the_phase_moves():
-    view, moves = board(hand=["Celtic Guardian"], mine=[["Dark Magician", "atk"], ["Celtic Guardian", "def"]])
-    assert said(view, moves, "next_phase") == "1 of your monsters can attack"
-    assert said(view, moves, "end_turn") == "1 of your monsters could attack and will not"
-    view, moves = board(hand=["Celtic Guardian"])
-    assert said(view, moves, "next_phase") == "you have no monster that can attack"
-    assert said(view, moves, "end_turn") == "the opponent plays"
+def test_the_phase_moves_say_what_the_player_gives_up():
+    def stops(**where):
+        view, moves = board(**where)
+        return [m["description"].split(". Result: ")[1] for m in with_facts(view, moves, "kaiba")
+                if m["type"] in ("next_phase", "end_turn")]
+
+    dragon = [["Rude Kaiser", "atk"], ["Ryu-Kishin", "atk"]]                                    # ATK 1800, 1000
+    assert stops(hand=["Celtic Guardian"], mine=[["Dark Magician", "atk"], ["Celtic Guardian", "def"]]) == [
+        "1 of your monsters can attack; a monster you play after that cannot attack this turn.",
+        "you give up your Normal Summon of this turn; 1 of your monsters could attack and will not."]
+    assert stops(hand=["Dark Magician"], theirs=dragon) == [                                     # no Tribute for it
+        "you have no monster that can attack.",
+        "you are in danger: you have no monster and the opponent's Rude Kaiser (ATK 1800) can attack you directly."]
+    assert stops(hand=["Celtic Guardian"], theirs=dragon, phase="main2") == [
+        "you are in danger: you have no monster and the opponent's Rude Kaiser (ATK 1800) can attack you directly; "
+        "you give up your Normal Summon of this turn."]
+    assert stops(hand=["Celtic Guardian"], turn=1)[0] == (
+        "nothing happens, there is no Battle Phase on the first turn.")
+    assert stops(mine=[["Celtic Guardian", "atk"]], phase="main2") == ["the opponent plays."]
 
 
 def test_the_spells():
@@ -210,6 +220,17 @@ def check(eng, seat, move, text):
             assert len(attackers) == int(m[1])
         elif "no monster that can attack" in text:
             assert not any(x.type.value in ("attack", "direct_attack") for x in after.legal_moves())
+        elif "nothing happens" in text:
+            assert (s.turn, s.phase) == (1, Phase.MAIN2)
+        if "a monster you play after that cannot attack" in text:         # it can be played, after the battle
+            after.next_phase()
+            assert s.phase == Phase.MAIN2 and any(x.type.value in PLAYS for x in after.legal_moves())
+        if m := re.search(r"you have no monster and the opponent's (.+) \(ATK (\d+)\) can attack you directly", text):
+            f = next(f for f in foe.field_monsters() if f.data.name == m[1] and f.atk == int(m[2]) and f.face_up)
+            f.pos = Pos.ATK                                                # it may have to turn first
+            after.next_phase()
+            assert any(x.type.value == "direct_attack" and x.card == f.uid for x in after.legal_moves())
+            return "end_turn, empty field"
         return kind
 
     if "if it is attacked, its effect destroys the opponent's strongest monster" in text:
@@ -304,12 +325,13 @@ def test_the_facts_agree_with_the_engine_on_every_main_phase_move_of_real_games(
         for _k, eng, seat in decisions(seed):
             if eng.s.window is not None or eng.s.phase == Phase.BATTLE:
                 continue
-            view, deck = eng.view(seat), SEAT_DECK[1 - seat]
-            for move in eng.moves_for(seat):
-                text = fact(view, move, deck)
+            view, deck, moves = eng.view(seat), SEAT_DECK[1 - seat], eng.moves_for(seat)
+            for move in moves:
+                text = fact(view, move, deck, any(m["type"] in PLAYS for m in moves))
                 assert text, move["description"]
                 what = check(eng, seat, move, text)
                 checked[what] = checked.get(what, 0) + 1
     assert set(checked) >= {"normal_summon", "set_monster", "flip_summon", "change_position", "next_phase",
-                            "end_turn", "set_spell_trap", "dark hole", "fissure", "heal", "spell on cards"}, checked
+                            "end_turn", "end_turn, empty field", "set_spell_trap", "dark hole", "fissure", "heal",
+                            "spell on cards"}, checked
     assert sum(checked.values()) > 1000, checked

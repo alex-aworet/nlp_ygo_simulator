@@ -18,7 +18,8 @@ Agent v3 adds options to v2: `odds` counts what may lie face-down instead of "un
 Main Phase moves and the traps with what they do (facts.py), `examples` adds three solved decisions of
 real games to the prompt, `letters` labels the options A, B, C..., `orders` has the list read in two
 orders, and `judge` asks of each move alone, without a list, whether it is the best one. `letters` and
-`judge` together: a list in the Battle Phases, a question for each move everywhere else.
+`judge` together: a list in the Battle Phases, a question for each move everywhere else. `stay` offers
+"End your turn" in Main Phase 2 only: before it, the next phase still allows it, and all the other moves.
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -38,6 +39,7 @@ from .render import (LIST_TITLE, LOG_LINES, described, move_labels, option_label
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
 PRUNABLE = {"next_phase", "end_turn"}
+EARLY = ("main1", "battle")          # the phases after which another one follows in the same turn
 NO_LOOKUP = "No lookup: choose a move now"
 RULES_OPTION = "check_rules: ask a question about the rules"
 
@@ -64,6 +66,7 @@ class AgentConfig:
     orders: bool = False           # agent v3: the list is read in two orders (see _in_two_orders)
     judge: bool = False            # agent v3: each move is judged alone (see _judge); with letters too,
                                    # the Battle Phases keep their list
+    stay: bool = False             # agent v3: "End your turn" is offered in Main Phase 2 only
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -198,6 +201,8 @@ class LLMAgent:
                "n_moves": len(moves), "retry": bool(view.get("error")), "tool_calls": []}
         deck = self.faced(view)
         kept = [m for m in moves if not losing(view, m, deck)] if self.config.mask else moves
+        if self.config.stay and view["phase"] in EARLY:
+            kept = [m for m in kept if m["type"] != "end_turn"]
         if len(kept) < len(moves):
             rec["masked"] = [m["index"] for m in moves if m not in kept]
             offered = [{**m, "index": j} for j, m in enumerate(kept)]

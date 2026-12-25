@@ -19,6 +19,7 @@ evaluation) and src.agent.duel (one game in the terminal, for the demo):
     llm:orders           the list of moves is read in two orders and the probabilities are averaged
     llm:judge            no list: each move is judged alone, the most probable "yes" is played
     llm:letters,judge    a list with letters in the Battle Phases, each move judged alone elsewhere
+    llm:stay             "End your turn" is offered in Main Phase 2 only: going on leaves every move open
     scripted, random     Alex's bots (src/engine/bots.py)
     human                you, in the terminal (src.agent.duel only)
 
@@ -39,7 +40,7 @@ from dataclasses import dataclass
 from .agent import AgentConfig, LLMAgent
 
 FINAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"     # the final configuration, docs/agent.md 6.1
-V3_OPTIONS = ("odds", "facts", "examples", "letters", "orders", "judge")
+V3_OPTIONS = ("odds", "facts", "examples", "letters", "orders", "judge", "stay")
 SWITCHES = ("outcomes", "verdict", "mask") + V3_OPTIONS      # the options that AgentConfig has by name
 MODIFIERS = {"tools", "no-rules", *SWITCHES}
 NEED_OUTCOMES = {"verdict": "a wording of the results", "odds": "the results of the attacks on face-down monsters",
@@ -61,6 +62,7 @@ class Spec:
     letters: bool = False
     orders: bool = False
     judge: bool = False
+    stay: bool = False
 
 
 def parse(spec: str) -> Spec:
@@ -99,8 +101,8 @@ def condition_part(spec: str, model_id: str = FINAL_MODEL) -> str:
     llm -> llm_tools-off and llm:tools -> llm_tools-on, the names src/eval/games.py gives the agent,
     so `winrate report` pairs them on its own (McNemar). Not telling the rules adds _rules-off,
     agent v2 adds _outcomes-on (and _verdict-on, _mask-on), agent v3 _odds-on, _facts-on, _examples-on,
-    _letters-on, _orders-on and _judge-on; another model than the final one adds its size (llm-0.5b_tools-off): results of two
-    models never share a file.
+    _letters-on, _orders-on, _judge-on and _stay-on; another model than the final one adds its size
+    (llm-0.5b_tools-off): results of two models never share a file.
     """
     s = parse(spec)
     if s.kind != "llm":

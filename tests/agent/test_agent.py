@@ -274,7 +274,7 @@ def test_v2_writes_the_attack_results_in_the_examples_and_the_decisions():
 
 
 # --------------------------------------------------------------------------- agent v3
-V3 = dict(outcomes=True, verdict=True, mask=True, odds=True, facts=True, letters=True)
+V3 = dict(outcomes=True, verdict=True, mask=True, odds=True, facts=True, letters=True, stay=True)
 
 
 def test_v3_letters_change_the_labels_and_the_question_only():
@@ -469,4 +469,30 @@ def test_v3_adds_solved_decisions_of_real_games():
     assert prefix.startswith(build_prefix(True, True, True, True, True, True, True))
     assert prefix.count("<|im_start|>user") == 6
     judged = judge_prefix(True, True, True, True, True, True)
-    assert judged.count("yes<|im_end|>") == 6 and judged.count("no<|im_end|>") == 6
+    assert judged.count("yes<|im_end|>") == 6 and judged.count("no<|im_end|>") == 8
+    asked = re.findall(r"Move: (.+?)\nIs it.+?assistant\n(yes|no)", judged, flags=re.S)
+    stops = [(text.split(".")[0], answer) for text, answer in asked if text.startswith("Go to")]
+    assert stops == [("Go to Main Phase 2", "yes"),                      # a battle where the only attack loses
+                     ("Go to Main Phase 2", "no"), ("Go to the Battle Phase", "no")]     # a monster to play
+
+
+def test_v3_offers_the_end_of_the_turn_in_main_phase_2_only():
+    """Before it, "End your turn" can never be better: the next phase still allows it, and all the rest."""
+    from src.agent.positions import build
+
+    llm = FakeLLM(policy=lambda texts, opts: [float(i) for i in range(len(opts))])          # the last option
+    agent = LLMAgent(llm, AgentConfig(outcomes=True, mask=True, stay=True))
+    spec = {"id": "t", "seat": 0, "turn": 3, "me": {"monsters": [["Celtic Guardian", "atk"]], "hand": ["Feral Imp"],
+                                                    "st": ["Waboku"]}, "opp": {"monsters": [["Ryu-Kishin", "atk"]]}}
+    for phase, last in (("main1", "next_phase"), ("battle", "next_phase"), ("main2", "end_turn")):
+        eng = build({**spec, "phase": phase})
+        view, moves = eng.view(0), eng.moves_for(0)
+        assert moves[-1]["type"] == "end_turn"
+        assert moves[agent.choose(view, moves)]["type"] == last
+        rec = agent.records[-1]
+        assert rec.get("masked", []) == ([] if phase == "main2" else [len(moves) - 1])
+        assert ("End your turn" in llm.sessions[-1].texts[-1]) == (phase == "main2")
+    eng = build({**spec, "phase": "battle", "before": {"type": "attack"}})               # the opponent's turn
+    view, moves = eng.view(0), eng.moves_for(0)
+    agent.choose(view, moves)
+    assert "masked" not in agent.records[-1]
