@@ -19,7 +19,8 @@ evaluation) and src.agent.duel (one game in the terminal, for the demo):
     llm:orders           the list of moves is read in two orders and the probabilities are averaged
     llm:judge            no list: each move is judged alone, the most probable "yes" is played
     llm:letters,judge    a list with letters in the Battle Phases, each move judged alone elsewhere
-    llm:stay             "End your turn" is offered in Main Phase 2 only: going on leaves every move open
+    llm:stay             what can wait for Main Phase 2 is not offered before it: the end of the turn, and
+                         the change to defense of a monster that can still attack (docs/agent.md 9.10)
     scripted, random     Alex's bots (src/engine/bots.py)
     human                you, in the terminal (src.agent.duel only)
 

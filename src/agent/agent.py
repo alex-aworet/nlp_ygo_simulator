@@ -18,8 +18,9 @@ Agent v3 adds options to v2: `odds` counts what may lie face-down instead of "un
 Main Phase moves and the traps with what they do (facts.py), `examples` adds three solved decisions of
 real games to the prompt, `letters` labels the options A, B, C..., `orders` has the list read in two
 orders, and `judge` asks of each move alone, without a list, whether it is the best one. `letters` and
-`judge` together: a list in the Battle Phases, a question for each move everywhere else. `stay` offers
-"End your turn" in Main Phase 2 only: before it, the next phase still allows it, and all the other moves.
+`judge` together: a list in the Battle Phases, a question for each move everywhere else. `stay` offers in
+Main Phase 2 only the two moves that can wait for it and cost something before it: the end of the turn, and
+the change to defense of a monster that can still attack (can_wait).
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -66,7 +67,7 @@ class AgentConfig:
     orders: bool = False           # agent v3: the list is read in two orders (see _in_two_orders)
     judge: bool = False            # agent v3: each move is judged alone (see _judge); with letters too,
                                    # the Battle Phases keep their list
-    stay: bool = False             # agent v3: "End your turn" is offered in Main Phase 2 only
+    stay: bool = False             # agent v3: what can wait for Main Phase 2 is not offered before it (can_wait)
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -91,6 +92,17 @@ def parse_label(text: str, labels: list[str]) -> int:
 def clip_words(text: str, n: int) -> str:
     words = text.split()
     return " ".join(words[:n]) + (" ..." if len(words) > n else "")
+
+
+def can_wait(view: dict, move: dict) -> bool:
+    """True for a move that Main Phase 2 will still allow and that gives something up if it is made now:
+    - the end of the turn, before Main Phase 2: it gives up all the moves of the next phases;
+    - the change of a monster to defense, in Main Phase 1: it gives up its attack. If the monster does not
+      attack, Main Phase 2 allows the same change (R-POS-01)."""
+    if move["type"] == "end_turn":
+        return view["phase"] in EARLY
+    return move["type"] == "change_position" and view["phase"] == "main1" and any(
+        c and c["uid"] == move["card"] and c["position"] == "attack" for c in view["you"]["monsters"])
 
 
 def lookup_candidates(view: dict, moves: list[dict], limit: int) -> list[tuple[str, str]]:
@@ -201,8 +213,8 @@ class LLMAgent:
                "n_moves": len(moves), "retry": bool(view.get("error")), "tool_calls": []}
         deck = self.faced(view)
         kept = [m for m in moves if not losing(view, m, deck)] if self.config.mask else moves
-        if self.config.stay and view["phase"] in EARLY:
-            kept = [m for m in kept if m["type"] != "end_turn"]
+        if self.config.stay:
+            kept = [m for m in kept if not can_wait(view, m)]
         if len(kept) < len(moves):
             rec["masked"] = [m["index"] for m in moves if m not in kept]
             offered = [{**m, "index": j} for j, m in enumerate(kept)]

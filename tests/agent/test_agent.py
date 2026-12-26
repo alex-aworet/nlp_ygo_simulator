@@ -490,9 +490,49 @@ def test_v3_offers_the_end_of_the_turn_in_main_phase_2_only():
         assert moves[-1]["type"] == "end_turn"
         assert moves[agent.choose(view, moves)]["type"] == last
         rec = agent.records[-1]
-        assert rec.get("masked", []) == ([] if phase == "main2" else [len(moves) - 1])
+        assert (len(moves) - 1 in rec.get("masked", [])) == (phase != "main2")
         assert ("End your turn" in llm.sessions[-1].texts[-1]) == (phase == "main2")
     eng = build({**spec, "phase": "battle", "before": {"type": "attack"}})               # the opponent's turn
     view, moves = eng.view(0), eng.moves_for(0)
     agent.choose(view, moves)
     assert "masked" not in agent.records[-1]
+
+
+def test_v3_turns_a_monster_to_defense_after_the_battle_only():
+    """In Main Phase 1 the change gives up the attack of the monster; the change to attack is offered."""
+    from src.agent.positions import build
+
+    mine = [["Celtic Guardian", "atk"], ["Mystical Elf", "def"]]
+    for stay, phase, offered in ((True, "main1", ["Mystical Elf"]), (True, "main2", ["Celtic Guardian", "Mystical Elf"]),
+                                 (False, "main1", ["Celtic Guardian", "Mystical Elf"])):
+        eng = build({"id": "t", "seat": 0, "turn": 3, "phase": phase, "me": {"monsters": mine},
+                     "opp": {"monsters": [["Ryu-Kishin", "atk"]]}})
+        view, moves = eng.view(0), eng.moves_for(0)
+        agent = LLMAgent(FakeLLM(), AgentConfig(outcomes=True, mask=True, stay=stay))
+        agent.choose(view, moves)
+        masked = agent.records[-1].get("masked", [])
+        assert [m["card_name"] for m in moves
+                if m["type"] == "change_position" and m["index"] not in masked] == offered
+
+
+def test_what_waits_is_still_allowed_in_main_phase_2():
+    """In real games: a player that goes on without attacking finds again each move that v3 was not offered."""
+    from collections import Counter
+
+    from src.agent.agent import can_wait
+    from src.agent.battle_bench import decisions
+    from src.agent.move_values import clone
+    from src.engine.engine import Engine
+    from src.engine.state import Phase
+
+    seen = Counter()
+    for seed in range(4500, 4506):
+        for _, eng, seat in decisions(seed):
+            waiting = {(m["type"], m["card"]) for m in eng.moves_for(seat) if can_wait(eng.view(seat), m)}
+            if waiting:
+                later = Engine.from_state(clone(eng.s))
+                while later.s.phase != Phase.MAIN2:
+                    later.next_phase()
+                assert waiting <= {(m["type"], m["card"]) for m in later.moves_for(seat)}
+                seen.update((eng.s.phase.value, kind) for kind, _ in waiting)
+    assert {k[1] for k in seen} == {"end_turn", "change_position"} and min(seen.values()) >= 10, seen

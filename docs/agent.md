@@ -1546,4 +1546,23 @@ change; the 60 test turns are added to it as a secondary result.
   decisions. Each time costs 4.9 points against the bot's move, 1.1 point per turn: the largest loss of all its types
   of moves. Another text was tried on these decisions ("it gives up its attack of this turn", said first). The model
   still turned a monster to defense every time, so this text is not kept.
-- The test has not been run. It waits until this fault is corrected, or accepted as it is.
+
+**The fourth correction** (Dec 26). Before the three corrections, v3 never turned a monster to defense in these
+turns. The fault comes from the third question added to the Main Phase examples: there, going to the next phase
+is always the wrong answer. When everything useful has been played, the model takes what is left. In 11 of the
+14 decisions, only changes to defense and the phase moves were left. In one of them the opponent had no monster
+at all, and Judge Man (ATK 2200) went to defense instead of attacking directly.
+
+A text did not correct it, so a rule does. A change to defense can wait: a monster that does not attack can still
+be turned to defense in Main Phase 2 (R-POS-01), when the battle is over. Before the battle, the change only gives
+up an attack. The option `stay` already kept the end of the turn for Main Phase 2, for the same reason; it now
+keeps the change to defense of a monster that can still attack too (`can_wait` in `src/agent/agent.py`). The change
+to attack position is offered as before. A test checks on real games that each move that waits is still allowed in
+Main Phase 2.
+
+*Rule, written before the runs.* The 60 dev turns are played again, and the correction is kept if they win at least
+as many games as without it (55.9). Then v3 plays 8 full games against the scripted bot, on dev seeds (4000 to
+4007). Each new measure so far has shown a fault that the one before could not see, and neither benchmark shows
+several turns of v3 in a row. These games are not a result: 8 are too few to say which player is better. They are
+read decision by decision, as the dev turns were. The test comes after them, and nothing changes once it has
+started.
