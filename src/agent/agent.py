@@ -4,10 +4,14 @@ One decision:
 1. one legal move only -> play it without calling the model (fast path); only "Go to the next
    phase" and "End your turn" -> go to the next phase (pruning: ending the turn can never be
    better, since the next phase still allows it, so the model is not asked);
-2. optional lookups (`tools=True`): the model picks from a menu "no lookup / check_card(X) /
-   check_rules", at most MAX_TOOL_CALLS times; results are added to the conversation.
-   check_card searches the deck of the card's owner: the agent knows which deck it plays and
-   which deck it faces (its "hat", LLMAgent.decks);
+2. optional lookups (`tools=True`, tools.py): the model picks from a menu, at most
+   max_tool_calls times, and the results are added to the conversation in full:
+   - check_card in the opponent's deck, when the opponent has a face-down card: what could it be?
+   - check_card in its own deck, when the opponent has a monster: what can answer it?
+   - check_rules: a question about the rules;
+   - the text of a card it can name (dictionary lookup, not retrieval).
+   For the three searches the model writes the query itself, in one sentence. check_card searches
+   a deck: the agent knows which deck it plays and which deck it faces (its "hat", LLMAgent.decks);
 3. the model picks a move: scoring over the legal indices (default) or free generation.
 Agent v2 (`outcomes=True`) is the same agent, but each attack move ends with its result, computed
 from what the agent sees (outcomes.py): a calculator for the comparison the model fails to make.
@@ -23,16 +27,19 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import lookup
+from . import lookup, tools
 from .llm import END, assistant_start, chat_block
 from .outcomes import losing
-from .prompts import ASK_MOVE, ASK_RULE_QUESTION, build_prefix, tool_menu_text
+from .prompts import (ASK_MOVE, ASK_MY_CARD_QUERY, ASK_OPP_CARD_QUERY, ASK_RULE_QUESTION,
+                      build_prefix, tool_menu_text)
 from .render import LOG_LINES, move_labels, render_content_free, render_turn
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
 PRUNABLE = {"next_phase", "end_turn"}
 NO_LOOKUP = "No lookup: choose a move now"
 RULES_OPTION = "check_rules: ask a question about the rules"
+OPP_CARD_OPTION = "check_card: search the opponent's deck for what its face-down card could be"
+MY_CARD_OPTION = "check_card: search your deck for a card that can answer the opponent's monsters"
 
 
 @dataclass
@@ -42,9 +49,11 @@ class AgentConfig:
     tools: bool = False            # allow check_card / check_rules before the move
     choice: str = "score"          # "score" (constrained) or "generate" (free answer, parsed)
     max_tool_calls: int = 2        # per decision (docs/tools_contract.md)
-    max_card_options: int = 5      # check_card entries in the menu
+    max_card_options: int = 5      # card texts (dictionary lookups) offered in the menu
     log_lines: int = LOG_LINES     # recent events shown
-    rule_words: int = 70           # words kept from each returned rule / card text
+    card_k: int = 3                # cards returned by a check_card search (tools contract)
+    rules_k: int = 2               # rule sections returned by check_rules (tools contract)
+    query_tokens: int = 30         # most tokens of a query written by the model
     calibrate: bool = False        # contextual calibration of the move labels (see _decide)
     prune: bool = True             # next_phase without the model when only phase moves are legal
     outcomes: bool = False         # agent v2: each attack shows its result (outcomes.py)
@@ -65,18 +74,17 @@ def parse_index(text: str) -> int:
     return int(m.group()) if m else -1
 
 
-def clip_words(text: str, n: int) -> str:
-    words = text.split()
-    return " ".join(words[:n]) + (" ..." if len(words) > n else "")
-
-
 def lookup_candidates(view: dict, moves: list[dict], limit: int) -> list[tuple[str, str]]:
-    """Cards worth a check_card, as (name, owner): cards in the legal moves (always the agent's
-    own), then visible cards in play. owner is "me" or "opponent"."""
+    """Cards whose text is worth reading, as (name, owner): cards in the legal moves (always the
+    agent's own), then visible cards in play. Only cards whose effect the engine plays (scripted):
+    a monster without effect has nothing to read beyond the stats already shown. owner is "me" or
+    "opponent"."""
+    catalogue = lookup.card_catalogue()
     names: list[tuple[str, str]] = []
 
     def add(n, owner):
-        if n and n not in [x for x, _ in names]:
+        if (n and n not in [x for x, _ in names]
+                and catalogue.get(n, {}).get("engine") == "scripted"):
             names.append((n, owner))
 
     for m in moves:
@@ -103,23 +111,40 @@ def own_card_names(view: dict) -> list[str]:
             + list(you["graveyard"]))
 
 
-def card_note(res: dict, n_words: int) -> str:
-    if not res["results"]:
-        return f"check_card({res['query']!r}): no card found."
-    c = res["results"][0]
-    if c["engine"] == "scripted" and c["rules_id"]:
+def card_line(c: dict) -> str:
+    """One card as the agent reads it: what the engine does with it, in full. A scripted card is
+    given by its R-EFF section (the version of the effect this game plays), the others by a note."""
+    if c.get("engine") == "scripted" and c.get("rules_id"):
         sec = next(s for s in lookup.rule_sections() if s["id"] == c["rules_id"])
-        return f"[{c['rules_id']}] {c['name']} ({c['kind']}): {clip_words(sec['text'], n_words)}"
-    if c["engine"] == "vanilla":
+        return f"[{c['rules_id']}] {c['name']} ({c['kind']}): {sec['text']}"
+    if c.get("engine") == "vanilla":
         return f"[R-EFF-20] {c['name']}: its effect is not used in this game, only its stats count."
-    return f"{c['name']} ({c['kind']}): no effect, only its stats count."
+    if c.get("engine") == "normal":
+        return f"{c['name']} ({c['kind']}): no effect, only its stats count."
+    return f"{c['name']} ({c['kind']}): {c['text']}"
 
 
-def rules_note(res: dict, n_words: int) -> str:
+def card_note(res: dict) -> str:
+    if not res["results"]:
+        return f"{res['tool']}({res['query']!r}): no card found."
+    return "\n".join(card_line(c) for c in res["results"])
+
+
+def rules_note(res: dict) -> str:
     if not res["results"]:
         return f"check_rules({res['question']!r}): no rule found."
-    return "\n".join(f"[{r['id']}] {r['title']}: {clip_words(r['text'], n_words)}"
-                     for r in res["results"])
+    return "\n".join(f"[{r['id']}] {r['title']}: {r['text']}" for r in res["results"])
+
+
+def face_down_kind(view: dict):
+    """The kind filter for "what could the opponent's face-down card be": "monster" if only
+    monsters are face-down, spells and traps if only those, no filter if both; None: no such card."""
+    opp = view["opponent"]
+    mon = any(c and c.get("face_down") for c in opp["monsters"])
+    st = any(c and c.get("face_down") for c in opp["spells_traps"])
+    if not (mon or st):
+        return None
+    return "monster" if not st else (["spell", "trap"] if not mon else "any")
 
 
 @dataclass
@@ -240,41 +265,77 @@ class LLMAgent:
             self._priors[key] = cf.score(labels)
         return self._priors[key]
 
+    def _menu(self, view: dict, used: set, cards: list) -> list[tuple[str, object]]:
+        """The options offered now, as (text, action). Each search is offered once per decision."""
+        opts: list[tuple[str, object]] = [(NO_LOOKUP, None)]
+        kind = face_down_kind(view)
+        if kind is not None and "opp_card" not in used:
+            opts.append((OPP_CARD_OPTION, ("opp_card", None if kind == "any" else kind)))
+        if any(view["opponent"]["monsters"]) and "my_card" not in used:
+            opts.append((MY_CARD_OPTION, ("my_card", None)))
+        if "rules" not in used:
+            opts.append((RULES_OPTION, ("rules", None)))
+        opts += [(f'Read the text of "{n}"', ("text", (n, owner))) for n, owner in cards]
+        return opts
+
+    def _ask_query(self, sess, pick: int, ask: str) -> str:
+        sess.append(f"{pick}{END}\n" + chat_block("user", ask) + assistant_start())
+        query = (sess.generate(max_new_tokens=self.config.query_tokens) or "").strip()
+        sess.append(f"{query}{END}\n")
+        return query
+
     def _lookups(self, sess, view, moves, board, tool_calls) -> str:
         """Let the model pick lookups; return the text still to send (last result, if any)."""
         cfg = self.config
         cards = lookup_candidates(view, moves, cfg.max_card_options)
         pools = self.pools(view)
+        used: set = set()
         pending = board
         for _ in range(cfg.max_tool_calls):
-            options = [NO_LOOKUP] + [f'check_card("{n}")' for n, _ in cards] + [RULES_OPTION]
-            sess.append(chat_block("user", pending + "\n" + tool_menu_text(options))
+            options = self._menu(view, used, cards)
+            sess.append(chat_block("user", pending + "\n" + tool_menu_text([o for o, _ in options]))
                         + assistant_start())
             scores = sess.score([str(i) for i in range(len(options))], end=len(options) > 10)
             pick = max(range(len(options)), key=lambda i: scores[i])
-            t0 = time.perf_counter()
-            if pick == 0:
-                sess.append(f"0{END}\n")
+            action = options[pick][1]
+            if action is None:
+                sess.append(f"{pick}{END}\n")
                 tool_calls.append({"tool": None})
                 return ""
-            if options[pick] == RULES_OPTION:
-                sess.append(f"{pick}{END}\n" + chat_block("user", ASK_RULE_QUESTION)
-                            + assistant_start())
-                question = sess.generate(max_new_tokens=30) or "rules"
-                res = lookup.check_rules(question)
-                sess.append(f"{question}{END}\n")
-                pending = "Result:\n" + rules_note(res, cfg.rule_words)
-                call = {"tool": "check_rules", "question": question,
+            what, arg = action
+            t0 = time.perf_counter()
+            if what == "rules":
+                used.add("rules")
+                question = self._ask_query(sess, pick, ASK_RULE_QUESTION)
+                res = tools.backend().check_rules(question or "rules", k=cfg.rules_k)
+                pending = "Result:\n" + rules_note(res)
+                call = {"tool": "check_rules", "option": "rules", "question": question,
+                        "empty_query": not question,
                         "results": [r["id"] for r in res["results"]],
+                        "scores": [r.get("score") for r in res["results"]],
+                        "retriever": res.get("retriever"),
                         "generated_tokens": self.llm.count_tokens(question)}
+            elif what in ("opp_card", "my_card"):
+                used.add(what)
+                owner = "opponent" if what == "opp_card" else "me"
+                ask = ASK_OPP_CARD_QUERY if what == "opp_card" else ASK_MY_CARD_QUERY
+                query = self._ask_query(sess, pick, ask)
+                res = tools.backend().check_card(query or "card", pool=pools[owner], kind=arg,
+                                                 k=cfg.card_k)
+                pending = "Result:\n" + card_note(res)
+                call = {"tool": "check_card", "option": what, "query": query,
+                        "empty_query": not query, "pool": res["pool"], "kind": arg,
+                        "results": [r["name"] for r in res["results"]],
+                        "scores": [r.get("score") for r in res["results"]],
+                        "retriever": res.get("retriever"),
+                        "generated_tokens": self.llm.count_tokens(query)}
             else:
-                name, owner = cards.pop(pick - 1)
-                res = lookup.check_card(name, pool=pools[owner])
-                if res["match"] != "exact":   # a card outside its owner's decklist (a test
-                    res = lookup.check_card(name)  # position can mix decks): its name is public
+                name, owner = arg
+                cards.remove(arg)
                 sess.append(f"{pick}{END}\n")
-                pending = "Result:\n" + card_note(res, cfg.rule_words)
-                call = {"tool": "check_card", "query": name, "pool": res["pool"],
+                res = tools.card_text(name)
+                pending = "Result:\n" + card_note(res)
+                call = {"tool": "card_text", "option": "text", "query": name, "owner": owner,
                         "results": [r["name"] for r in res["results"]]}
             call["latency_s"] = round(time.perf_counter() - t0, 3)
             tool_calls.append(call)

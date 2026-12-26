@@ -24,9 +24,10 @@ view + legal moves (engine)
    ▼
 render as compact text (render.py)          ~590 tokens on average, see §4
    │
-   ├─ tools on and a card move is possible:
-   │     the model picks from a menu: no lookup / check_card("X") / check_rules
-   │     result added to the conversation, at most 2 lookups (lookup.py)
+   ├─ tools on and a card move is possible (tools.py):
+   │     the model picks from a menu: no lookup / search the opponent's deck / search its own
+   │     deck / check_rules / read the text of a card; for a search it writes the query itself
+   │     results added in full to the conversation, at most 2 lookups
    ▼
 the model picks a move (llm.py)
    scoring: log P(label | conversation) for every legal label, softmax over the legal moves only
@@ -80,11 +81,30 @@ removed real signal, not only the label bias. The prior depends on the labels on
 computed once per label list.
 
 **Lookups chosen by the model (agentic RAG).** The view never contains card effects
-(engine contract §3). With tools on, the model decides whether to look something up and what,
-from a menu built from the cards involved in the legal moves and the visible cards. A card is
-found by its exact name (a list of the 61 card names of the 2 decks, like a gazetteer), and a rule
-by BM25 over the `###` sections of `RULES.md`. The result is cited by its section ID
-(`[R-EFF-09]`).
+(engine contract §3). With tools on, the model decides whether to look something up and what, from
+a menu that only offers what is missing from the board (`src/agent/tools.py`):
+- *search the opponent's deck for what its face-down card could be*, when the opponent has one:
+  `check_card` in the opponent's deck, with a kind filter from where the card lies (`monster`, or
+  spells and traps);
+- *search its own deck for a card that can answer the opponent's monsters*, when the opponent has
+  one: `check_card` in its own deck;
+- `check_rules`: a question about the rules;
+- *read the text of a card* it can name (its cards in the legal moves, the opponent's face-up
+  cards), for the cards whose effect the engine plays.
+
+For the three searches the model **writes the query itself**, in one sentence (at most 30 tokens,
+greedy). `check_card` is the team's retriever (hybrid BM25 + dense + cross-encoder re-ranker,
+`src/retrieval/check_card.py`) on the index of the 71 cards of the deck files: the pool filter is
+applied before ranking, so on the card test set this index gives the same MRR as the whole database
+for the re-ranker (0.697 both; BM25 alone moves from 0.618 to 0.584, its IDF being computed on a
+smaller corpus), and it loads in about 8 s instead of 6 min. `check_rules` is the team's re-ranker
+over the `###` sections of `RULES.md`. Reading a card's text is a dictionary lookup, not retrieval
+(a card name is an entity: project plan, "name lookups go through a dictionary"); it is logged as
+`card_text` and kept apart from the searches. A scripted card is given by its R-EFF section, the
+version of the effect this game plays. Results are added in full, cited by their IDs
+(`[R-EFF-09]`): 3 cards per search and 2 rule sections, the defaults of the tools contract.
+Earlier versions offered `check_card("<name>")` for any visible card, on a temporary BM25 backend
+(`lookup.py`); §6.2 measures that version.
 
 **Few-shot examples built by the engine.** The 3 examples are the `train` positions of the
 benchmark: real engine positions with the real deck cards, labelled by the same rule as the
@@ -112,9 +132,10 @@ Every setting is in `AgentConfig` (`src/agent/agent.py`) or at the top of its mo
 | `prune` | True | A phase-only decision cannot change the game | `tests/agent/test_agent.py` |
 | Model revisions | `7ae5576` (0.5B), `989aa79` (1.5B) | Same weights for every result | Logged in each run's config |
 | `max_tool_calls` | 2 | Fixed in the tools contract; bounds the latency | — |
-| `max_card_options` | 5 | Keeps the menu under 10 options (one-digit labels) | — |
+| `max_card_options` | 5 | Card texts offered in the menu; with the 4 other options, the menu stays under 10 (one-digit labels) | — |
+| `card_k`, `rules_k` | 3, 2 | Cards returned by a search, rule sections by check_rules: the defaults of the tools contract; nothing is cut | `tests/agent/test_agent.py` |
+| `query_tokens` | 30 | Most tokens of a query written by the model | — |
 | `LOG_LINES` | 8 | Last events of the view (which holds 30) shown to the model | Token count, §4 |
-| `rule_words` | 70 | Words kept from a returned rule or card text | — |
 | Decoding | greedy | Reproducible: same position, same answer | — |
 | BM25 `k1`, `b` | 1.5, 0.75 | Usual defaults, not tuned | `tests/agent/test_lookup.py` |
 | Random bot `keep_playing` | 0.8 | Same policy as the random player of `src/engine/play.py` | — |

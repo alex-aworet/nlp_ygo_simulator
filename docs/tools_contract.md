@@ -5,9 +5,20 @@ by Prudhomme (`check_card`, card retrieval) and Gabrielle (`check_rules`, RAG ov
 `data/rules/RULES.md`). This page fixes **what the agent sends and what it expects back**, so the
 three parts can be built in parallel and plugged together without changes.
 
-Until the real backends are ready, `src/agent/lookup.py` implements both tools with a plain BM25
-index (same signature, same output). It is a placeholder for the agent's tests and benchmark, not a
-competitor to the retrieval work: swapping it for the real backend changes one import.
+The agent calls the real backends through `src/agent/tools.py` (`RetrievalBackend`): Prudhomme's
+`CheckCardTool` (re-ranker, on the index of the deck cards, `decks_only=True`) and Gabrielle's
+`check_rules` (re-ranker). `src/agent/lookup.py`, the first temporary backend (plain BM25), stays as
+`LexicalBackend` for the tests, which load no model.
+
+What changed when the real tools were plugged in:
+- the agent's `check_card` queries are **descriptions written by the model** ("a trap that destroys
+  an attacking monster"), not card names; reading the text of a named card is a separate dictionary
+  lookup (`card_text`), not a call to `check_card`;
+- `check_card` also takes `kind` (`"monster"`, `"spell"`, `"trap"` or a list), passed to the
+  retriever's metadata filter;
+- the agent passes `pool="yugi"` or `"kaiba"`, mapped to the playable decks (`yugi_playable`,
+  `kaiba_playable`); `"all"` means the two decks played;
+- results are added to the prompt in full (no truncation): 3 cards, 2 rule sections.
 
 ## 1. `check_card`
 

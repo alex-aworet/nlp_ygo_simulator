@@ -299,20 +299,21 @@ print(last["move"], last["probs"])                     # the move played, the 3 
 Every option of `AgentConfig` (few-shot, tools, scoring or generation, calibration, pruning) is
 described with its value and its reason in `docs/agent.md` §3.
 
-### Plugging in the real lookup tools
+### The lookup tools
 
-`src/agent/lookup.py` is a temporary backend (exact card names, then BM25) with the signatures of
-`docs/tools_contract.md`. The agent only calls `lookup.check_card(name, pool=deck)` and
-`lookup.check_rules(question)` (in `src/agent/agent.py`), so a real backend replaces it in one
-place: import your function into `lookup.py` under the same name, or change these calls. `pool`
-is `"yugi"` or `"kaiba"`, the deck of the card's owner, and `"all"` when a card is not found in it.
-The tests of the temporary backend (`tests/agent/test_lookup.py`) then need the same change.
+The agent calls the team's retrieval systems through `src/agent/tools.py`: `check_card` (hybrid +
+cross-encoder re-ranker, on the index of the deck cards) and `check_rules` (re-ranker). The model
+writes its own queries: what the opponent's face-down card could be, what in its own deck answers a
+threat, a rules question. Reading the text of a named card is a dictionary lookup, logged apart as
+`card_text`. Details and measurements: `docs/agent.md` §2, `docs/tools_contract.md`. The tests use
+the first temporary backend (`src/agent/lookup.py`, BM25) and load no model; `tests/agent/test_tools.py`
+checks the real tools when `data/cards.json` is downloaded.
 
 What the agent reads in the answers:
-- `check_card`: the first result's `name`, `kind`, `engine` (`scripted`, `vanilla` or `normal`)
-  and `rules_id`. For a scripted card, the effect shown to the model is the `RULES.md` section of
-  that ID.
-- `check_rules`: the `id`, `title` and `text` of each result (the first 70 words of the text).
+- `check_card`: for each of the 3 results, `name`, `kind`, `engine` (`scripted`, `vanilla` or
+  `normal`) and `rules_id`. For a scripted card, the effect shown to the model is the `RULES.md`
+  section of that ID, in full.
+- `check_rules`: the `id`, `title` and full `text` of each of the 2 results.
 
 Then measure the effect on the same positions:
 
@@ -390,7 +391,8 @@ src/agent/
   render.py       view and moves as compact text, move labels
   outcomes.py     agent v2: the result of each attack, written in its move text
   prompts.py      system prompt and few-shot examples (built from the train positions)
-  lookup.py       temporary check_card / check_rules, to be replaced by the real tools
+  tools.py        the agent's tools: the team's check_card and check_rules, and card texts
+  lookup.py       first temporary check_card / check_rules (BM25), used by the tests
   players.py      the agents (v1 and v2), the bots and a human, named by a short spec
   matches.py      series of games between two players, through src/eval/games.py
   duel.py         one duel in the terminal: you against an agent, or two players to watch

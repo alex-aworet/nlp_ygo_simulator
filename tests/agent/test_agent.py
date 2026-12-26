@@ -9,10 +9,12 @@ from src.engine.cards import CardData, Kind, load_deck
 from src.engine.engine import Engine
 from src.engine.player import play_game
 from src.engine.state import Phase
-from src.agent.agent import AgentConfig, LLMAgent, NO_LOOKUP, parse_index, softmax
+from src.agent import lookup, tools
+from src.agent.agent import (MY_CARD_OPTION, NO_LOOKUP, OPP_CARD_OPTION, RULES_OPTION, AgentConfig,
+                             LLMAgent, parse_index, softmax)
 from src.agent.bots import RandomBot
 from src.agent.positions import Position
-from src.agent.prompts import SYSTEM, _examples, build_prefix, system_prompt
+from src.agent.prompts import ASK_OPP_CARD_QUERY, SYSTEM, _examples, build_prefix, system_prompt
 
 from .fake_llm import FakeLLM
 
@@ -60,21 +62,105 @@ def test_generated_answer_is_parsed():
     assert agent.choose(eng.view(0), eng.moves_for(0)) == -1
 
 
-def test_lookups_are_capped_and_logged():
-    """A model that always asks for the first card lookup makes exactly max_tool_calls calls."""
-    eng = main_phase()
+class SpyTools(tools.LexicalBackend):
+    """The lexical tools, recording what the agent sends."""
+    def __init__(self):
+        self.calls = []
 
+    def check_card(self, query, pool="all", kind=None, k=3):
+        self.calls.append(("check_card", query, pool, kind, k))
+        return super().check_card(query, pool=pool, kind=kind, k=k)
+
+    def check_rules(self, question, k=2):
+        self.calls.append(("check_rules", question, k))
+        return super().check_rules(question, k=k)
+
+
+def picks(option_text):
+    """A model that picks the menu option starting with this text, then plays label 0."""
     def policy(texts, opts):
-        menu = "Before choosing" in texts[-1]
-        return [1.0 if (menu and o == "1") or (not menu and o == "0") else 0.0 for o in opts]
+        menu = texts[-1]
+        if "Before choosing" in menu:
+            m = re.search(rf"(\d+): {re.escape(option_text)}", menu)
+            if m:
+                return [1.0 if o == m.group(1) else 0.0 for o in opts]
+            return [1.0 if o == "0" else 0.0 for o in opts]
+        return [1.0 if o == opts[0] else 0.0 for o in opts]
+    return policy
 
-    llm = FakeLLM(policy=policy)
-    agent = LLMAgent(llm, AgentConfig(tools=True, max_tool_calls=2))
+
+def facing_a_set_card():
+    """Kaiba (Battle Ox in hand) faces a Yugi monster and a face-down Spell/Trap."""
+    elf = CardData(3, "Celtic Guardian", Kind.MONSTER, level=4, atk=1400, defense=1200)
+    b = Position(turn=5, phase=Phase.MAIN1)
+    b.hand(OX); b.hand(TH)
+    b.monster(elf, p=1); b.spell_trap(TH, p=1)
+    b.deck(OX, p=0, n=10); b.deck(OX, p=1, n=10)
+    return b.engine()
+
+
+def menu_of(eng, decks=None):
+    llm = FakeLLM(policy=lambda texts, opts: [1.0 if o == "0" else 0.0 for o in opts])
+    LLMAgent(llm, AgentConfig(tools=True), decks=decks).choose(eng.view(0), eng.moves_for(0))
+    return next(t for t in llm.sessions[0].texts if "Before choosing" in t)
+
+
+def test_the_menu_offers_a_search_only_where_something_is_missing():
+    empty = menu_of(main_phase())               # the opponent has no card on the field
+    assert OPP_CARD_OPTION not in empty and MY_CARD_OPTION not in empty
+    assert RULES_OPTION in empty and NO_LOOKUP in empty
+    full = menu_of(facing_a_set_card())
+    assert OPP_CARD_OPTION in full and MY_CARD_OPTION in full
+    # a card text is a dictionary lookup, offered for cards with an effect only
+    assert 'Read the text of "Trap Hole"' in full and 'Read the text of "Battle Ox"' not in full
+    assert 'check_card("' not in full                       # no search by name any more
+
+
+def test_the_model_writes_the_query_and_the_deck_is_searched():
+    """The query is what the model writes; the face-down Spell/Trap is looked for among the spells
+    and traps of the opponent's deck, and the results reach the prompt in full."""
+    spy = SpyTools()
+    tools.set_backend(spy)
+    llm = FakeLLM(policy=picks(OPP_CARD_OPTION), reply="a trap that destroys an attacking monster")
+    agent = LLMAgent(llm, AgentConfig(tools=True, max_tool_calls=1), decks={"me": "kaiba", "opponent": "yugi"})
+    eng = facing_a_set_card()
+    agent.choose(eng.view(0), eng.moves_for(0))
+    assert spy.calls == [("check_card", "a trap that destroys an attacking monster", "yugi",
+                          ["spell", "trap"], 3)]
+    call = agent.records[0]["tool_calls"][0]
+    assert call["option"] == "opp_card" and call["query"] == llm.reply and call["pool"] == "yugi"
+    assert call["results"] and len(call["scores"]) == len(call["results"]) and not call["empty_query"]
+    prompt = "".join(llm.sessions[0].texts)
+    assert ASK_OPP_CARD_QUERY in prompt and " ..." not in prompt    # nothing is cut
+    res = tools.LexicalBackend().check_card(llm.reply, pool="yugi", kind=["spell", "trap"])
+    for c in res["results"]:
+        if c["engine"] == "scripted":
+            sec = next(s for s in lookup.rule_sections() if s["id"] == c["rules_id"])
+            assert sec["text"] in prompt
+
+
+def test_my_deck_search_and_rules_use_the_right_tool():
+    spy = SpyTools()
+    tools.set_backend(spy)
+    eng = facing_a_set_card()
+    LLMAgent(FakeLLM(policy=picks(MY_CARD_OPTION), reply="a spell that destroys a monster"),
+             AgentConfig(tools=True, max_tool_calls=1),
+             decks={"me": "kaiba", "opponent": "yugi"}).choose(eng.view(0), eng.moves_for(0))
+    LLMAgent(FakeLLM(policy=picks(RULES_OPTION), reply="can a set trap be activated this turn?"),
+             AgentConfig(tools=True, max_tool_calls=1)).choose(eng.view(0), eng.moves_for(0))
+    assert spy.calls == [("check_card", "a spell that destroys a monster", "kaiba", None, 3),
+                         ("check_rules", "can a set trap be activated this turn?", 2)]
+
+
+def test_lookups_are_capped_and_each_search_is_offered_once():
+    """A model that always picks option 1 makes max_tool_calls different lookups."""
+    eng = facing_a_set_card()
+    llm = FakeLLM(policy=lambda texts, opts: [1.0 if o == ("1" if "Before choosing" in texts[-1]
+                                                          else "0") else 0.0 for o in opts])
+    agent = LLMAgent(llm, AgentConfig(tools=True, max_tool_calls=3))
     agent.choose(eng.view(0), eng.moves_for(0))
     calls = agent.records[0]["tool_calls"]
-    assert [c["tool"] for c in calls] == ["check_card", "check_card"]
-    assert calls[0]["query"] != calls[1]["query"]          # a card is not looked up twice
-    assert "R-EFF-09" in "".join(llm.sessions[0].texts)    # the Trap Hole rule reached the prompt
+    assert [c["option"] for c in calls] == ["opp_card", "my_card", "rules"]
 
 
 def test_no_lookup_option_stops_the_lookups():
@@ -84,6 +170,16 @@ def test_no_lookup_option_stops_the_lookups():
     agent.choose(eng.view(0), eng.moves_for(0))
     assert agent.records[0]["tool_calls"] == [{"tool": None}]
     assert NO_LOOKUP in "".join(llm.sessions[0].texts)
+
+
+def test_a_card_text_is_a_dictionary_lookup():
+    eng = main_phase()
+    llm = FakeLLM(policy=picks('Read the text of "Trap Hole"'))
+    agent = LLMAgent(llm, AgentConfig(tools=True, max_tool_calls=1))
+    agent.choose(eng.view(0), eng.moves_for(0))
+    call = agent.records[0]["tool_calls"][0]
+    assert call["tool"] == "card_text" and call["query"] == "Trap Hole" and call["results"] == ["Trap Hole"]
+    assert "R-EFF-09" in "".join(llm.sessions[0].texts)    # the Trap Hole rule reached the prompt
 
 
 def test_few_shot_examples_are_correct_and_varied():
@@ -155,41 +251,6 @@ def test_not_told_the_rules_removes_the_rules_only():
     assert not_told.count("<|im_start|>assistant") == 3          # the examples stay
     assert "Answer with the number of exactly one legal move" in not_told
     assert LLMAgent(FakeLLM(), AgentConfig(rules=False)).prefix == not_told
-
-
-def looks_up(*names):
-    """A model that asks for check_card on these cards, in this order, then plays label 0."""
-    def policy(texts, opts):
-        menu = texts[-1]
-        if "Before choosing" in menu:
-            for n in names:
-                m = re.search(rf'(\d+): check_card\("{re.escape(n)}"\)', menu)
-                if m:
-                    return [1.0 if o == m.group(1) else 0.0 for o in opts]
-        return [1.0 if o == opts[0] else 0.0 for o in opts]
-    return policy
-
-
-def test_lookups_search_the_deck_of_the_card_owner():
-    """The agent's hand says it plays Kaiba (Battle Ox), so a Yugi card on the opponent's side is
-    looked up in Yugi's deck; a card missing from its owner's deck is looked up in both decks."""
-    elf = CardData(3, "Celtic Guardian", Kind.MONSTER, level=4, atk=1400, defense=1200)
-    bewd = CardData(4, "Blue-Eyes White Dragon", Kind.MONSTER, level=8, atk=3000, defense=2500)
-    b = Position(turn=5, phase=Phase.MAIN1)
-    b.hand(OX); b.hand(TH)
-    b.monster(elf, p=1); b.monster(bewd, p=1)
-    b.deck(OX, p=0, n=10); b.deck(OX, p=1, n=10)
-    eng = b.engine()
-
-    def calls(decks):
-        agent = LLMAgent(FakeLLM(policy=looks_up("Celtic Guardian", "Blue-Eyes White Dragon")),
-                         AgentConfig(tools=True), decks=decks)
-        agent.choose(eng.view(0), eng.moves_for(0))
-        return [(c["query"], c["pool"], bool(c["results"])) for c in agent.records[0]["tool_calls"]]
-
-    assert calls(None) == [("Celtic Guardian", "yugi", True), ("Blue-Eyes White Dragon", "all", True)]
-    told = calls({"me": "yugi", "opponent": "kaiba"})                  # a hat given overrides
-    assert told == [("Celtic Guardian", "all", True), ("Blue-Eyes White Dragon", "kaiba", True)]
 
 
 def test_the_prompts_of_v1_are_unchanged_by_v2():

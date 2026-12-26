@@ -31,7 +31,7 @@ def system_prompt(rules: bool = True, outcomes: bool = False) -> str:
 
 ASK_MOVE = "Which move do you play? Answer with its number only."
 
-TOOL_MENU_INTRO = ("Before choosing, you may look up a card effect or a rule. "
+TOOL_MENU_INTRO = ("Before choosing, you may search the decks, ask about the rules or read a card. "
                    "Answer with the number of one option only.")
 
 
@@ -40,6 +40,9 @@ def tool_menu_text(options: list[str]) -> str:
 
 
 ASK_RULE_QUESTION = "Write your rules question in one short sentence."
+ASK_OPP_CARD_QUERY = ("Describe in one short sentence the kind of card you are looking for in "
+                      "the opponent's deck.")
+ASK_MY_CARD_QUERY = "Describe in one short sentence the kind of card you are looking for in your deck."
 
 
 # ------------------------------------------------------------------ few-shot examples

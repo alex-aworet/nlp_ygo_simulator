@@ -46,6 +46,8 @@ def explain(rec: dict, full: bool) -> str | None:
     for c in rec["tool_calls"]:
         if c.get("tool") == "check_card":
             parts.append(f'check_card("{c["query"]}") in {c["pool"]}: {", ".join(c["results"]) or "nothing"}')
+        elif c.get("tool") == "card_text":
+            parts.append(f'card text of {c["query"]}')
         elif c.get("tool") == "check_rules":
             parts.append(f'check_rules("{c["question"]}"): {", ".join(c["results"]) or "nothing"}')
     others = ", ".join(f"[{i}] {p:.0%}" for i, p in probs.items() if i != rec["answer"])

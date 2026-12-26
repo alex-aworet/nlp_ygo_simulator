@@ -7,6 +7,7 @@ breakdowns, and mean latency.
 Examples:
     python -m src.eval.card_retrieval --retriever bm25 --split dev --seed 42
     python -m src.eval.card_retrieval --retriever bm25 --split dev --use-pool --seed 42
+    python -m src.eval.card_retrieval --retriever rerank --split test --use-pool --decks-only
 """
 
 from __future__ import annotations
@@ -217,6 +218,11 @@ def main() -> None:
         help="Filter retrieval candidates to the query's deck pool (data/decks/<pool>.json).",
     )
     parser.add_argument("--decks-dir", type=Path, default=Path("data/decks"))
+    parser.add_argument(
+        "--decks-only",
+        action="store_true",
+        help="Index only the cards of the deck files (the index the duel agent uses).",
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--output",
@@ -234,10 +240,18 @@ def main() -> None:
     if args.use_pool and not pools:
         raise SystemExit(f"No deck JSON files found in {args.decks_dir}.")
 
-    retriever = build_card_retriever(args.retriever, args.cards)
+    if args.decks_only:
+        from src.retrieval.check_card import deck_documents, retriever_from_documents
+
+        docs = deck_documents(args.cards, args.decks_dir)
+        retriever = retriever_from_documents(args.retriever, docs)
+    else:
+        retriever = build_card_retriever(args.retriever, args.cards)
     report = evaluate_card_retriever(retriever, queries, seed=args.seed, pools=pools)
 
     mode = "pool-filtered" if args.use_pool else "full-db"
+    if args.decks_only:
+        mode += ", decks-only index"
     print(
         f"\n=== Card Retrieval: {report['retriever']} ({mode}) "
         f"| split={args.split} | n={report['num_queries']} "

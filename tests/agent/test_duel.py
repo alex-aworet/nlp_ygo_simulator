@@ -43,7 +43,8 @@ def test_playing_hides_what_the_agent_holds():
     assert "Kaiba (agent with tools)" in shown and "lookup(s)" in shown
     assert "check_card" not in shown and "then [" not in shown
     looked = next(r for r in agent.records if any(c.get("tool") for c in r["tool_calls"]))
-    assert 'check_card("' in explain(looked, full=True)                # what a spectator sees
+    seen = explain(looked, full=True)                                   # what a spectator sees
+    assert any(t in seen for t in ('check_card("', 'check_rules("', "card text of"))
     assert explain({"mode": "pruned"}, full=True) is None              # no line without the model
 
 
