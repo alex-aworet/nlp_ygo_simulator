@@ -515,6 +515,40 @@ def test_v3_turns_a_monster_to_defense_after_the_battle_only():
                 if m["type"] == "change_position" and m["index"] not in masked] == offered
 
 
+def test_v3_is_not_offered_the_moves_that_bring_nothing():
+    """The model does not read them, its answer keeps the engine's index, and with nothing left to choose it
+    is not asked at all."""
+    from src.agent.positions import build
+
+    def first_card_played(texts, opts):
+        label = re.search(r"^(\d+): Activate", texts[-1], flags=re.M)[1]
+        return [float(o == label) for o in opts]
+
+    def decide(useful, **spec):
+        llm = FakeLLM(policy=first_card_played)
+        eng = build({"id": "t", "seat": 0, "turn": 3, **spec})
+        view, moves = eng.view(0), eng.moves_for(0)
+        agent = LLMAgent(llm, AgentConfig(outcomes=True, mask=True, useful=useful))
+        chosen = moves[agent.choose(view, moves)]
+        return llm, agent.records[-1], moves, chosen
+
+    main = dict(phase="main1", me={"hand": ["De-Spell"], "st": ["Trap Hole"], "monsters": [["Celtic Guardian", "atk"]]},
+                opp={"monsters": [["Ryu-Kishin", "atk"]], "st": ["Just Desserts"]})
+    for useful in (False, True):
+        llm, rec, moves, chosen = decide(useful, **main)
+        own = [m["index"] for m in moves if "targeting your" in m["description"]]
+        assert len(own) == 1 and rec.get("masked", []) == own * useful
+        assert ("targeting your" in llm.sessions[-1].texts[-1]) == (not useful)
+        assert chosen["card_name"] == "De-Spell" and ("targeting your" in chosen["description"]) == (not useful)
+
+    window = dict(phase="battle", before={"type": "attack"}, opp={"monsters": [["Ryu-Kishin Powered", "atk"]]},
+                  me={"st": ["Castle Walls"], "monsters": [["Celtic Guardian", "atk"]]})
+    llm, rec, moves, chosen = decide(False, **window)
+    assert rec["mode"] == "llm" and chosen["card_name"] == "Castle Walls"
+    llm, rec, moves, chosen = decide(True, **window)
+    assert rec["mode"] == "fast" and chosen["type"] == "pass" and not llm.sessions
+
+
 def test_what_waits_is_still_allowed_in_main_phase_2():
     """In real games: a player that goes on without attacking finds again each move that v3 was not offered."""
     from collections import Counter

@@ -5,7 +5,7 @@ import re
 import pytest
 
 from src.agent.battle_bench import decisions
-from src.agent.facts import PLAYS, fact, with_facts
+from src.agent.facts import BONUS, PLAYS, fact, is_useless, with_facts
 from src.agent.lookup import SEAT_DECK
 from src.agent.move_values import clone
 from src.agent.outcomes import battle_result
@@ -160,6 +160,55 @@ def test_only_the_moves_of_a_battle_phase_get_no_fact_and_the_moves_are_not_chan
     assert all(b["description"].startswith(a["description"] + ". Result: ") for a, b in zip(moves, shown))
     view, moves = board(mine=[["Celtic Guardian", "atk"]], phase="battle")
     assert with_facts(view, moves, "kaiba") == moves
+
+
+def useless(view, moves):
+    """What is left out: (card, target or Tributes)."""
+    names = {c["uid"]: c["name"] for c in view["you"]["monsters"] if c}
+    return [(m["card_name"], *(c.get("name", "face-down") for c in m["target_cards"]), *(names[u] for u in m["tributes"]))
+            for m in moves if is_useless(view, m, moves)]
+
+
+def test_a_trap_that_does_not_change_the_battle_for_the_better_is_useless():
+    walls = lambda attacked: useless(*board(
+        mine=[["Celtic Guardian", "atk"], ["Feral Imp", "def"]], theirs=[["Ryu-Kishin Powered", "atk"]],
+        my_st=["Castle Walls", "Waboku"], phase="battle", before={"type": "attack", "target": attacked}))
+    everywhere = {("Castle Walls", name) for name in ("Celtic Guardian", "Feral Imp", "Ryu-Kishin Powered")}
+    assert set(walls("Celtic Guardian")) == everywhere                            # more DEF, in attack position
+    assert set(walls("Feral Imp")) == everywhere - {("Castle Walls", "Feral Imp")}     # DEF 1400, ATK 1600
+
+    view, moves = board(seat=1, mine=[["Battle Ox", "atk"], ["Uraby", "atk"]], theirs=[["X-Saber Anu Piranha", "atk"]],
+                        my_st=["Reinforcements", "Just Desserts"], phase="battle",
+                        before={"type": "attack", "target": "Battle Ox"})                        # 1800 against 1700
+    assert set(useless(view, moves)) == {("Reinforcements", "Uraby"), ("Reinforcements", "X-Saber Anu Piranha")}
+
+    view, moves = board(mine=[["Feral Imp", "def"]], my_st=["Castle Walls", "Trap Hole"],
+                        opp_hand=["Ryu-Kishin Powered"], before={"type": "normal_summon"})           # no battle yet
+    assert {m["card_name"] for m in moves if not is_useless(view, m, moves)} == {"Trap Hole", None}
+
+
+def test_a_spell_that_takes_nothing_from_the_opponent_is_useless():
+    hand = ["De-Spell", "Mystical Space Typhoon", "Remove Trap", "Dark Hole", "Giant Trunade"]
+    own = [("De-Spell", "Trap Hole"), ("Mystical Space Typhoon", "Trap Hole")]
+    view, moves = board(seat=1, hand=hand, mine=[["Battle Ox", "atk"]], my_st=["Trap Hole"])
+    assert useless(view, moves) == own + [("Dark Hole",), ("Giant Trunade",)]
+    view, moves = board(seat=1, hand=hand, theirs=[["Feral Imp", "set"]], my_st=["Trap Hole"], opp_st=["Waboku"])
+    assert useless(view, moves) == own
+
+
+@pytest.mark.parametrize("mine, given_up", [
+    ([["Curse of Dragon", "atk"], ["Feral Imp", "atk"]], ["Curse of Dragon"]),         # 2000/1500, 1300/1400
+    ([["Curse of Dragon", "def"], ["Feral Imp", "def"]], ["Curse of Dragon"]),
+    ([["Curse of Dragon", "def"], ["Feral Imp", "atk"]], []),                          # only the weaker attacks
+    ([["Curse of Dragon", "atk"], ["Mystical Elf", "atk"]], []),                       # its DEF is higher
+    ([["Curse of Dragon", "atk"], ["Man-Eater Bug", "set"]], []),                      # its effect is to come
+    ([["Curse of Dragon", "atk"]], []),
+])
+def test_a_tribute_is_useless_when_a_weaker_monster_would_do(mine, given_up):
+    view, moves = board(hand=["Doma The Angel of Silence"], mine=mine)                         # Level 5
+    kinds = [m["type"] for m in moves if is_useless(view, m, moves)]
+    assert kinds == ["tribute_summon", "set_monster"] * len(given_up)
+    assert [t for _, t in useless(view, moves)] == [g for g in given_up for _ in range(2)]
 
 
 # ------------------------------------------------------------------- against the engine
@@ -317,6 +366,47 @@ def test_the_answers_agree_with_the_engine_in_every_window_of_real_games():
     traps = ("Just Desserts", "Reinforcements", "Castle Walls", "Two-Pronged Attack", "no answer")
     assert set(checked) >= {f"{e}: {t}" for e in ("attack", "summon") for t in traps} | {
         "attack: Waboku", "summon: Trap Hole"}, checked
+
+
+def test_the_useless_moves_bring_nothing_in_the_engine_in_real_games():
+    """Played on a copy: a trap leaves the player no better than no answer, a spell takes nothing from the
+    opponent, a Tribute leaves a weaker field than another one. And the other way round for the traps: the
+    ones that are offered end the battle better than no answer."""
+    def play(eng, seat, index):
+        s = clone(eng.s)
+        after = Engine.from_state(s, effects={**eng.effects})
+        after.step(after.legal_moves()[index])
+        me, foe = s.players[seat], s.players[1 - seat]
+        up = lambda p: sorted(c.uid for c in p.field_monsters())
+        return {"lp": me.lp, "mine": up(me), "opp_lp": -foe.lp, "opp": [-u for u in up(foe)],
+                "atk": sum(c.atk for c in me.field_monsters()),
+                "foe": (foe.lp, up(foe), len(foe.hand), sorted(c.uid for c in foe.field_spells()))}
+
+    seen = {}
+    for seed in range(4900, 4936):
+        for _k, eng, seat in decisions(seed):
+            view, moves = eng.view(seat), eng.moves_for(seat)
+            for m in moves:
+                left_out = is_useless(view, m, moves)
+                if eng.s.window is not None and m["card_name"] in BONUS and eng.s.window.event == "attack":
+                    a, b = play(eng, seat, m["index"]), play(eng, seat, moves[-1]["index"])      # the last: no answer
+                    better = a["lp"] > b["lp"] or a["opp_lp"] > b["opp_lp"] or len(a["mine"]) > len(b["mine"]) \
+                        or len(a["opp"]) < len(b["opp"])
+                    assert better != left_out, (seed, m["description"])
+                elif left_out and m["type"] == "activate":
+                    s = eng.s.players[1 - seat]
+                    assert play(eng, seat, m["index"])["foe"] == (
+                        s.lp, sorted(c.uid for c in s.field_monsters()), len(s.hand), sorted(c.uid for c in s.field_spells()))
+                elif left_out and m["tributes"]:
+                    same = [x for x in moves if (x["type"], x["card"]) == (m["type"], m["card"])]
+                    mine = play(eng, seat, m["index"])["atk"]
+                    assert mine <= max(play(eng, seat, x["index"])["atk"] for x in same if x is not m)
+                key = (m["type"], left_out)
+                seen[key] = seen.get(key, 0) + 1
+    assert all(seen.get((kind, True), 0) >= 5 for kind in ("respond", "activate", "tribute_summon", "set_monster")), seen
+    assert not any(left_out for (kind, left_out) in seen if kind in (
+        "attack", "direct_attack", "pass", "next_phase", "end_turn", "normal_summon", "flip_summon",
+        "change_position", "set_spell_trap")), seen
 
 
 def test_the_facts_agree_with_the_engine_on_every_main_phase_move_of_real_games():

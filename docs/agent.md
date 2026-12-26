@@ -1550,8 +1550,8 @@ change; the 60 test turns are added to it as a secondary result.
 **The fourth correction** (Dec 26). Before the three corrections, v3 never turned a monster to defense in these
 turns. The fault comes from the third question added to the Main Phase examples: there, going to the next phase
 is always the wrong answer. When everything useful has been played, the model takes what is left. In 11 of the
-14 decisions, only changes to defense and the phase moves were left. In one of them the opponent had no monster
-at all, and Judge Man (ATK 2200) went to defense instead of attacking directly.
+14 decisions, only changes to defense and the phase moves were left. In 4 of them the opponent had no monster
+at all: once, Judge Man (ATK 2200) went to defense instead of attacking directly.
 
 A text did not correct it, so a rule does. A change to defense can wait: a monster that does not attack can still
 be turned to defense in Main Phase 2 (R-POS-01), when the battle is over. Before the battle, the change only gives
@@ -1566,3 +1566,50 @@ as many games as without it (55.9). Then v3 plays 8 full games against the scrip
 several turns of v3 in a row. These games are not a result: 8 are too few to say which player is better. They are
 read decision by decision, as the dev turns were. The test comes after them, and nothing changes once it has
 started.
+
+*Results* (Dec 26, commit `98d077a`). In the questions, each move is judged alone. So a move that is no longer
+offered changes nothing where the model had not chosen it, and only the 11 turns where it had are played again. 6
+others, where the change was offered but not chosen, are a check: v3 plays the same moves in all 6.
+
+- The 11 turns go from 78.3 to 82.8 games won (the bot's turns: 83.6). Over the 60 turns, v3 goes from 55.9 to
+  56.8. The correction is kept. In 4183-38, for example, Blue-Eyes White Dragon no longer goes to defense: it
+  destroys a face-down monster, and two others attack directly.
+- v3 wins 6 of the 8 games; the scripted bot in the same seat, on the same games, wins 5. In all, the model
+  decides 205 times. By 100 simulated games per move, its moves are worth 4.4 points *more* per game than the
+  bot's in the same positions. The gain comes from its Normal Summons: it summons in attack position where the bot
+  Sets a monster, or it chooses another monster. No monster stays in defense.
+
+**The fifth correction, and the last one.** The games also show moves that look absurd to a person who watches.
+Three times v3 could give 500 ATK or DEF to a monster of the *opponent* with a trap, and three times it did. In
+game 2, it tributes Judge Man (ATK 2200) for Gyakutenno Megami (ATK 1800), with two weaker monsters on its field:
+20 points less than with the bot's Tribute. The text of the move says it all, and the model does not use it. These
+moves have one point in common: they bring nothing to the player who makes them. On all the dev data (160
+positions, 60 turns, 8 games):
+
+| A move that brings nothing | Decisions where it was offered | Played by v3 |
+|---|---|---|
+| Reinforcements or Castle Walls on a monster of the opponent | 18 | 8 |
+| The same traps on one's own monster, when the battle does not change | 12 | 5 |
+| De-Spell or Mystical Space Typhoon on one's own card | 30 | 2 |
+| A Tribute, when a monster weaker in ATK and in DEF would do | 15 | 2 |
+| Giant Trunade, when the opponent has no Spell or Trap | 8 | 2 |
+| Dark Hole, when the opponent has no monster | 32 | 0 |
+
+The option `useful` does not offer them (`is_useless` in `src/agent/facts.py`), as `mask` does since v2 for the
+attacks that can only lose. The traps are not lost: they wait for a battle that they change. A test plays each of
+these moves with the engine in 36 real games: none leaves the player better off than doing without it. It also
+checks the other way round: each trap of this kind that is still offered during an attack ends the battle better
+than no answer.
+
+The probabilities recorded in the runs above are enough to know what the rule changes on the dev positions: 10
+answers of 160, all in the response windows. None is worth less, and the best one gains 16 points. The windows go
+from 57.8 to 58.8, the 160 positions from 60.7 to 60.9.
+
+*Is it still the model that plays?* With more moves left out, a player without any idea does better too. On the
+dev positions, a random choice among the moves offered to v2 is worth 55.8, and among those offered to v3 57.9. v2
+is at 56.4 and v3 at 60.9: the choices of the model were worth 0.6 more than chance in v2, and they are worth 3.0
+more in v3.
+
+*Rule, written before the runs.* v3 is now `llm:outcomes,verdict,mask,facts,examples,letters,judge,stay,useful`.
+It plays the 60 dev turns and the 160 dev positions again from the start. The correction is kept if the turns win
+at least as many games as without it (56.8). Then comes the test, whatever these games have left to improve.

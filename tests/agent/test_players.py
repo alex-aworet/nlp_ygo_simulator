@@ -64,8 +64,8 @@ def test_condition_names_match_the_runner_and_keep_models_apart():
     assert condition_part("llm:letters,outcomes,facts,odds") == (
         "llm_tools-off_outcomes-on_odds-on_facts-on_letters-on")
     assert condition_part("llm:orders") == "llm_tools-off_orders-on"
-    assert condition_part("llm:stay,judge,letters,examples") == (
-        "llm_tools-off_examples-on_letters-on_judge-on_stay-on")
+    assert condition_part("llm:useful,stay,judge,letters,examples") == (
+        "llm_tools-off_examples-on_letters-on_judge-on_stay-on_useful-on")
 
 
 @pytest.mark.parametrize("game", [0, 2])     # the runner gives the agent Yugi in game 0, Kaiba in game 2

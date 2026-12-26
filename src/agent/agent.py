@@ -20,7 +20,8 @@ real games to the prompt, `letters` labels the options A, B, C..., `orders` has 
 orders, and `judge` asks of each move alone, without a list, whether it is the best one. `letters` and
 `judge` together: a list in the Battle Phases, a question for each move everywhere else. `stay` offers in
 Main Phase 2 only the two moves that can wait for it and cost something before it: the end of the turn, and
-the change to defense of a monster that can still attack (can_wait).
+the change to defense of a monster that can still attack (can_wait). `useful` does not offer the moves that
+bring nothing, such as a trap that gives 500 ATK to a monster of the opponent (facts.is_useless).
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -31,6 +32,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from . import lookup
+from .facts import is_useless
 from .llm import END, assistant_start, chat_block
 from .outcomes import losing
 from .prompts import (ASK_RULE_QUESTION, ask_move, build_prefix, judge_prefix, judge_question,
@@ -68,6 +70,7 @@ class AgentConfig:
     judge: bool = False            # agent v3: each move is judged alone (see _judge); with letters too,
                                    # the Battle Phases keep their list
     stay: bool = False             # agent v3: what can wait for Main Phase 2 is not offered before it (can_wait)
+    useful: bool = False           # agent v3: a move that brings nothing is not offered (facts.is_useless)
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -205,33 +208,35 @@ class LLMAgent:
         deck = self.pools(view)["opponent"] if self.config.odds else "all"
         return None if deck == "all" else deck
 
+    def offered(self, view: dict, moves: list[dict]) -> list[dict]:
+        """The moves that the model may choose: the legal ones, without those that `mask`, `stay` and `useful`
+        leave out. A phase move, or no answer in a response window, always remains."""
+        c, deck = self.config, self.faced(view)
+        return [m for m in moves if not (c.mask and losing(view, m, deck) or c.stay and can_wait(view, m)
+                                         or c.useful and is_useless(view, m, moves))]
+
     # ------------------------------------------------------------------ Player
     def choose(self, view: dict, moves: list[dict]) -> int:
         t0 = time.perf_counter()
         rec = {"game": self.game_id, "turn": view["turn"], "phase": view["phase"],
                "seat": view["you_are"], "window": (view.get("window") or {}).get("event"),
                "n_moves": len(moves), "retry": bool(view.get("error")), "tool_calls": []}
-        deck = self.faced(view)
-        kept = [m for m in moves if not losing(view, m, deck)] if self.config.mask else moves
-        if self.config.stay:
-            kept = [m for m in kept if not can_wait(view, m)]
+        kept, shown = self.offered(view, moves), moves
         if len(kept) < len(moves):
             rec["masked"] = [m["index"] for m in moves if m not in kept]
-            offered = [{**m, "index": j} for j, m in enumerate(kept)]
-        else:
-            offered = moves
-        if len(offered) == 1:
-            rec.update(mode="fast", answer=offered[0]["index"])
-        elif self.config.prune and {m["type"] for m in offered} <= PRUNABLE:
+            shown = [{**m, "index": j} for j, m in enumerate(kept)]
+        if len(shown) == 1:
+            rec.update(mode="fast", answer=shown[0]["index"])
+        elif self.config.prune and {m["type"] for m in shown} <= PRUNABLE:
             rec.update(mode="pruned",
-                       answer=next(m["index"] for m in offered if m["type"] == "next_phase"))
+                       answer=next(m["index"] for m in shown if m["type"] == "next_phase"))
         elif self.config.orders:
-            rec.update(mode="llm", **self._in_two_orders(view, offered))
+            rec.update(mode="llm", **self._in_two_orders(view, shown))
         elif self.asks_alone(view):
-            rec.update(mode="llm", **self._judge(view, offered))
+            rec.update(mode="llm", **self._judge(view, shown))
         else:
-            rec.update(mode="llm", **self._decide(view, offered, rec["tool_calls"]))
-        if offered is not moves:
+            rec.update(mode="llm", **self._decide(view, shown, rec["tool_calls"]))
+        if shown is not moves:
             self._unmask(rec, kept, len(moves))
         ans = rec["answer"]
         if 0 <= ans < len(moves):

@@ -16,6 +16,8 @@ In a response window, each answer (a trap, or none) ends with what follows (R-EF
 
 Everything comes from the view and the rules. It is a description of the move, not advice: nothing says
 which move is better. `deck` is the name of the opponent's deck, as in outcomes.py.
+
+The same results tell which moves bring nothing (is_useless): the option `useful` does not offer them.
 """
 from .outcomes import SET_LEVEL, hidden_monsters, in_words, waboku_played
 
@@ -258,6 +260,45 @@ def fact(view: dict, move: dict, deck: str | None = None, playable: bool = False
         return ("you can activate it from the opponent's next turn" if card["kind"] == "trap"
                 else "a Spell does nothing while it is face-down")
     return _stop(view, kind, playable) if kind in ("next_phase", "end_turn") else None
+
+
+def _costs_less(view: dict, other: dict, move: dict) -> bool:
+    """True if `other` is the same play as `move` for a smaller Tribute (R-SUM-02): one monster differs, and
+    it is weaker in ATK and in DEF. A monster whose flip effect is still to come does not count as weaker,
+    nor does one that can attack when the stronger one, in defense, does not."""
+    if (other["type"], other["card"]) != (move["type"], move["card"]):
+        return False
+    mine = {c["uid"]: c for c in _cards(view["you"]["monsters"])}
+    less, more = set(other["tributes"]) - set(move["tributes"]), set(move["tributes"]) - set(other["tributes"])
+    if len(less) != 1:
+        return False
+    weak, strong = mine[less.pop()], mine[more.pop()]
+    stats = [(c["atk"], c["defense"]) for c in (weak, strong)]
+    return (stats[0] != stats[1] and all(a <= b for a, b in zip(*stats))
+            and not (weak["name"] in FLIP and weak["position"].startswith("face-down"))
+            and not (weak["position"] == "attack" != strong["position"]))
+
+
+def is_useless(view: dict, move: dict, moves: list[dict]) -> bool:
+    """True for a move that brings its player nothing, or that helps the opponent (option `useful`):
+    - Reinforcements or Castle Walls, unless it changes the battle of the window in the player's favour: the
+      trap can wait for a battle that it changes (R-EFF-11, 12);
+    - a spell that takes nothing from the opponent: De-Spell or Mystical Space Typhoon on a card of one's own,
+      Dark Hole or Giant Trunade when the opponent has no card for it (R-EFF-01, 05, 07, 08);
+    - a Tribute, when a weaker monster would do for the same play. `moves`: all the legal moves."""
+    name, target = move["card_name"], (move["targets"] or [None])[0]
+    you, opp = view["you"], view["opponent"]
+    if view.get("window"):
+        if name not in BONUS:
+            return False
+        more = {target: (500, 0) if BONUS[name] == "atk" else (0, 500)}
+        return (view["window"]["event"] != "attack" or target in {c["uid"] for c in _cards(opp["monsters"])}
+                or _assault(view, more) == _assault(view))
+    if move["type"] == "activate":
+        if name in ("Dark Hole", "Giant Trunade"):
+            return not _cards(opp["monsters" if name == "Dark Hole" else "spells_traps"])
+        return target in {c["uid"] for c in _cards(you["spells_traps"])}
+    return bool(move["tributes"]) and any(_costs_less(view, other, move) for other in moves)
 
 
 def with_facts(view: dict, moves: list[dict], deck: str | None = None) -> list[dict]:
