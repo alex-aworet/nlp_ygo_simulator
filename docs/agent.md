@@ -1614,6 +1614,18 @@ more in v3.
 It plays the 60 dev turns and the 160 dev positions again from the start. The correction is kept if the turns win
 at least as many games as without it (56.8). Then comes the test, whatever these games have left to improve.
 
+*Results* (Dec 26, commit `c8ee180`). The turns win 57.3 games, against 56.8 without the correction: it is kept.
+5 turns of 60 change, and none is worth less. The largest change is 4189-100, from 72.5 to 97.5: v3 now tributes a
+face-down monster, so Judge Man stays on the field and attacks too.
+
+| Dev, games won out of 100 | v2 | v3, final | Scripted bot | v3 minus v2 (95 % interval) |
+|---|---|---|---|---|
+| One move, 160 positions | 56.4 | **61.0** | 61.0 | +4.6 [+2.9, +6.4] |
+| A whole turn, 60 turns | 46.3 | **57.3** | 57.5 | +11.1 [+7.3, +15.2] |
+
+On these data v3 is as good as the bot. But they are the data on which its options were chosen and its faults
+corrected, so these numbers are optimistic. The test says what is left of them on new positions and new games.
+
 **A control, added before the test.** With its rules, v3 is offered fewer moves than v2. So the test gets one more
 reference: a random choice among the moves that a version is offered. On the positions, it is the mean value of
 these moves (`python -m src.agent.value_bench chance`). In the games, it is a player of its own: v3 with a random
