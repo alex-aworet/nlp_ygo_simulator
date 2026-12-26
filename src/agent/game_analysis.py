@@ -27,11 +27,14 @@ games are lost in the Main Phases, the first change wins games and the second do
 and results: docs/agent.md 9.9.
 
 versions: two versions of the agent, each against the scripted bot on the same games. The games of the
-first one that `halves` has already played are kept. Protocol and results: docs/agent.md 9.10.
+first one that `halves` has already played are kept. A third player is a control: the new version with a
+random choice in place of its model (ChanceModel), so its games show what the rules of the agent are worth
+alone. Protocol and results: docs/agent.md 9.10.
 """
 import argparse
 import copy
 import json
+import random
 import shutil
 import statistics
 from collections import Counter
@@ -49,6 +52,7 @@ PHASES_DIR = Path("results/phase_mix")
 HALVES_DIR = Path("results/halves")
 VERSIONS_DIR = Path("results/versions")
 V2 = "llm:outcomes,verdict,mask"        # agent v2 as it plays the games (docs/agent.md 9.4)
+V3 = V2 + ",facts,examples,letters,judge,stay,useful"                             # agent v3 (9.10)
 AGENT = games.AGENT_SEAT
 SUMMONS = ("normal_summon", "tribute_summon", "set_monster", "flip_summon")
 ATTACKS = ("attack", "direct_attack")
@@ -70,6 +74,9 @@ class _NoSession:
     def score(self, options, end=False):
         return [0.0] * len(options)
 
+    def score_each(self, texts, options):
+        return [[0.0] * len(options) for _ in texts]
+
     def generate(self, max_new_tokens=16, stop=("\n",)):
         return ""
 
@@ -83,6 +90,29 @@ class _NoModel:
 
     def count_tokens(self, text):
         return 0
+
+
+class _ChanceSession(_NoSession):
+    def __init__(self, rng):
+        self.rng = rng
+
+    def score(self, options, end=False):
+        return [self.rng.random() for _ in options]
+
+    def score_each(self, texts, options):
+        return [self.score(options) for _ in texts]
+
+
+class ChanceModel(_NoModel):
+    """Stands in for the model with a random choice among the moves that the agent is offered: a control
+    for what comes from the rules of the agent (mask, stay, useful) and what comes from the model."""
+    model_id = "chance"
+
+    def __init__(self, seed: int = 0):
+        self.rng = random.Random(seed)
+
+    def session(self, prefix):
+        return _ChanceSession(self.rng)
 
 
 def _move(m: dict) -> dict:
@@ -465,12 +495,18 @@ def halves_report(out_dir: Path = HALVES_DIR, spec: str = V2, new_from: int = 30
 
 
 # --------------------------------------------------------------------------- versions
+CONTROL = "_chance"                   # the new version with a random choice in place of the model
+
+
 def versions_series(old: str, new: str, n: int = 90, base_seed: int = 42, out_dir: Path = VERSIONS_DIR,
                     llm=None, recorded: Path = HALVES_DIR, log=print) -> None:
     """Games 0 to n - 1 of two versions of the agent against the scripted bot, the new one first. The
-    games already recorded are copied, not played again."""
+    games already recorded are copied, not played again. Before them, the control (seconds, no model)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    control = f"{condition_part(new)}{CONTROL}_vs_scripted"
+    games.run(control, lambda seed: factory(new, llm=ChanceModel(seed))(seed), OPPONENTS["scripted"], n, base_seed,
+              out_dir / f"{control}.jsonl", log=lambda *a: None)
     for spec in (new, old):
         condition = f"{condition_part(spec)}_vs_scripted"
         out, played = out_dir / f"{condition}.jsonl", Path(recorded) / f"{condition}.jsonl"
@@ -481,7 +517,8 @@ def versions_series(old: str, new: str, n: int = 90, base_seed: int = 42, out_di
 
 def versions_report(old: str, new: str, out_dir: Path = VERSIONS_DIR, new_from: int = 60, log=print) -> dict:
     """Wins and final LP margin of the two versions, and the test between them (exact McNemar). It is
-    read once: the report stops while one of the two has games left to play."""
+    read once: the report stops while one of the two has games left to play. The control comes last, with
+    the test of the new version against it."""
     rows = {}
     for name, spec in (("old", old), ("new", new)):
         path = Path(out_dir) / f"{condition_part(spec)}_vs_scripted.jsonl"
@@ -495,6 +532,12 @@ def versions_report(old: str, new: str, out_dir: Path = VERSIONS_DIR, new_from: 
     out["new"].update(_against("new", rows["new"], "old", rows["old"], new_from, log))
     out["p"] = winrate.paired_test(rows["new"], rows["old"], "new", "old")["mcnemar_p"]
     log(f"test, the new version against the old one: exact McNemar p = {out['p']:.2g}")
+    path = Path(out_dir) / f"{condition_part(new)}{CONTROL}_vs_scripted.jsonl"
+    control = winrate.load(path) if path.exists() else []
+    if [r["game"] for r in control] == played["new"]:
+        out["chance"] = _series("chance", control, new_from, log)
+        out["p_chance"] = winrate.paired_test(rows["new"], control, "new", "chance")["mcnemar_p"]
+        log(f"control, the new version against its rules with a random choice: exact McNemar p = {out['p_chance']:.2g}")
     return out
 
 

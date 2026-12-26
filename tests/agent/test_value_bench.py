@@ -136,6 +136,17 @@ def test_compare_is_paired():
     assert "hidden" in vb.table(a) and "4 positions" in vb.compare_text("a", "b", r)
 
 
+def test_a_random_choice_is_worth_the_mean_of_the_moves_offered(small):
+    ps = small["positions"]
+    alone = vb.chance("llm", ps)                                          # v1 is offered every legal move
+    assert [r["value"] for r in alone] == [pytest.approx(vb.worth(p)["random"]) for p in ps]
+    agent = make_agent("llm:outcomes,mask,stay,useful", llm=FakeLLM())
+    for r, p in zip(vb.chance("llm:outcomes,mask,stay,useful", ps), ps):
+        _eng, view, moves = vb.rebuild(p)
+        kept = [p["won"][m["index"]] / 2 for m in agent.offered(view, moves)]
+        assert min(kept) <= r["value"] <= max(kept) and r["value"] == pytest.approx(statistics.mean(kept))
+
+
 def test_a_run_stores_the_value_of_each_move_and_goes_on_where_it_stopped(small, tmp_path):
     ps, out = small["positions"], tmp_path / "r.jsonl"
     quiet = lambda *a: None

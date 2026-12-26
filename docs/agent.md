@@ -1613,3 +1613,10 @@ more in v3.
 *Rule, written before the runs.* v3 is now `llm:outcomes,verdict,mask,facts,examples,letters,judge,stay,useful`.
 It plays the 60 dev turns and the 160 dev positions again from the start. The correction is kept if the turns win
 at least as many games as without it (56.8). Then comes the test, whatever these games have left to improve.
+
+**A control, added before the test.** With its rules, v3 is offered fewer moves than v2. So the test gets one more
+reference: a random choice among the moves that a version is offered. On the positions, it is the mean value of
+these moves (`python -m src.agent.value_bench chance`). In the games, it is a player of its own: v3 with a random
+number in place of the model (`ChanceModel` in `src/agent/game_analysis.py`), on the same 90 games. What this player
+wins comes from the rules of the agent; what v3 wins beyond it comes from the model. It is a secondary result, like
+the 60 test turns: the main ones, on the 240 positions and the 90 games, do not change.

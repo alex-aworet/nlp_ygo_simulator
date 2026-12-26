@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src.agent.game_analysis import (V2, FirstMove, HalfAgent, PhaseMix, ReplayError, breakdown,
+from src.agent.game_analysis import (V2, V3, FirstMove, HalfAgent, PhaseMix, ReplayError, breakdown,
                                      damage_by_source, halves, halves_report, halves_series,
                                      lp_margin, replay_game)
 from src.agent.players import factory
@@ -19,7 +19,7 @@ decks_built = pytest.mark.skipif(
 
 
 @decks_built
-@pytest.mark.parametrize("spec, opponent, game", [("llm:outcomes,verdict,mask", "scripted", 0),
+@pytest.mark.parametrize("spec, opponent, game", [(V2, "scripted", 0), (V3, "scripted", 1),
                                                   ("llm", "random", 3)])
 def test_a_recorded_game_is_played_again_exactly(spec, opponent, game):
     line = games.play_one(game, 42, factory(spec, llm=FakeLLM()), factory(opponent),
@@ -33,7 +33,7 @@ def test_a_recorded_game_is_played_again_exactly(spec, opponent, game):
     assert r["events"][-1]["kind"] == "game_over"
     b = breakdown([r])
     assert b["replays_identical"] == 1 and b["games"] == 1
-    if spec.endswith("mask"):
+    if "mask" in spec:
         assert b["losing_attacks_chosen"] == 0       # the mask never offers them
 
     # an answer that the model did not give leads the replay off the recorded game
@@ -193,6 +193,29 @@ def test_lp_margin():
     assert lp_margin({"agent_lp": 3000, "opponent_lp": -200}) == 3000
 
 
+@pytest.mark.parametrize("spec", [V2, V3])
+def test_the_control_chooses_at_random_among_the_moves_offered(spec):
+    """Lists and questions: every move that the agent offers is chosen about as often, the others never."""
+    from collections import Counter
+
+    from src.agent.game_analysis import ChanceModel
+    from src.agent.players import make_agent
+    from src.agent.positions import build
+
+    agent, left_out = make_agent(spec, llm=ChanceModel(1)), 0
+    for phase in ("main1", "battle"):
+        eng = build({"id": "t", "seat": 0, "turn": 3, "phase": phase, "opp": {"monsters": [["Ryu-Kishin", "atk"]]},
+                     "me": {"hand": ["De-Spell", "Feral Imp"], "st": ["Trap Hole"],
+                            "monsters": [["Celtic Guardian", "atk"], ["Great White", "atk"], ["Trap Master", "atk"]]}})
+        view, moves = eng.view(0), eng.moves_for(0)
+        kept = [m["index"] for m in agent.offered(view, moves)]
+        chosen = Counter(agent.choose(view, moves) for _ in range(600))
+        assert len(kept) > 2 and set(chosen) == set(kept)
+        assert all(abs(chosen[i] / 600 - 1 / len(kept)) < 0.1 for i in kept)
+        left_out += len(moves) - len(kept)
+    assert left_out
+
+
 def test_versions_series_and_report(tmp_path):
     """Two versions of the agent on the same games: the recorded ones are kept, and the test is read once."""
     from src.agent.game_analysis import versions_report, versions_series
@@ -207,6 +230,10 @@ def test_versions_series_and_report(tmp_path):
     rows = {k: winrate.load(out / f) for k, f in files.items()}
     assert rows["old"][:2] == old and [r["game"] for r in rows["new"]] == [0, 1, 2]
     rep = versions_report(V2, v3, out, new_from=2, log=quiet)
+    control = winrate.load(out / f"{condition_part(v3)}_chance_vs_scripted.jsonl")       # the same rules, no model
+    assert rep["chance"]["wins"] == sum(r["agent_won"] for r in control) and len(control) == 3
+    assert rep["p_chance"] == winrate.paired_test(rows["new"], control)["mcnemar_p"]
+    assert all(replay_game(r)["same"] for r in control)
     assert rep["new"]["wins"] - rep["old"]["wins"] == rep["new"]["all"]["only"] - rep["new"]["all"]["only_old"]
     assert rep["p"] == winrate.paired_test(rows["new"], rows["old"])["mcnemar_p"]
     f = out / files["old"]

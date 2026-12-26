@@ -7,6 +7,7 @@
     python -m src.agent.value_bench baselines --split dev         # without a model
     python -m src.agent.value_bench run llm:outcomes,verdict,mask --split dev --low-memory    # agent v2
     python -m src.agent.value_bench compare llm:outcomes,verdict,mask llm --split dev         # paired
+    python -m src.agent.value_bench chance llm:outcomes,verdict,mask --split dev  # a random choice among its moves
 
 Why another benchmark. The one of agent v2 (battle_bench.py) leaves out the positions with a face-down
 monster, and the direct test (docs/agent.md 9.9) found the worst fault of v2 there. It has no Main
@@ -48,7 +49,7 @@ from src.engine.state import Phase
 from .agent import PRUNABLE
 from .battle_bench import decisions, fingerprint, mcnemar_exact, replay
 from .benchmark import FixedPolicy, bootstrap_ci, paired_diff_ci
-from .game_analysis import best_attack
+from .game_analysis import ChanceModel, best_attack
 from .move_values import values
 from .outcomes import losing
 from .players import FINAL_MODEL, condition_part, make_agent
@@ -299,6 +300,17 @@ def compare_text(a_name: str, b_name: str, res: dict) -> str:
     return "\n".join(lines)
 
 
+def chance(spec: str, positions: list[dict]) -> list[dict]:
+    """A random choice among the moves that a version of the agent offers to its model, as the lines of a
+    run: what its rules are worth on these positions without the model."""
+    agent, rows = make_agent(spec, llm=ChanceModel()), []
+    for pos in positions:
+        _eng, view, moves = rebuild(pos)
+        won = [pos["won"][m["index"]] for m in agent.offered(view, moves)]
+        rows.append({"id": pos["id"], "kind": pos["kind"], "value": statistics.mean(won) / pos["draws"]})
+    return rows
+
+
 # --------------------------------------------------------------------------- command line
 def stats_text(data: dict) -> str:
     lines = [f"decisions of each kind in the games: {json.dumps(data['meta']['candidates'])}",
@@ -353,10 +365,12 @@ def main(argv=None):
     r.add_argument("--low-memory", action="store_true", help="3.6 GB instead of 6 (src/agent/llm.py)")
     t = sub.add_parser("table", help="the results of finished runs")
     t.add_argument("specs", nargs="+")
+    ch = sub.add_parser("chance", help="a random choice among the moves offered to a version, and its run against it")
+    ch.add_argument("spec")
     c = sub.add_parser("compare", help="what the moves of the second run are worth against the first")
     c.add_argument("a")
     c.add_argument("b")
-    for p in (b, r, t, c):
+    for p in (b, r, t, c, ch):
         p.add_argument("--split", choices=list(SPLIT_SEEDS), default="dev")
         p.add_argument("--kinds", nargs="+", choices=KINDS, default=KINDS)
     args = ap.parse_args(argv)
@@ -401,6 +415,15 @@ def main(argv=None):
             for name, policy in BASELINES.items():
                 print(name)
                 print(table(run_policy(policy, positions, log=lambda *a: None)))
+            return
+        if args.cmd == "chance":
+            control, ids = chance(args.spec, positions), {p["id"] for p in positions}
+            run = [r for r in read(path_of(args.spec, args.split)) if r["id"] in ids]
+            if len(run) == len(control):
+                print(compare_text("a random choice among its moves", args.spec, compare(control, run)))
+            else:
+                print({k: round(statistics.mean(r["value"] for r in rs), 4)
+                       for k, rs in {"all": control, **by_kind(control)}.items()})
             return
         from .llm import LocalLLM
         agent = make_agent(args.spec, llm=LocalLLM(FINAL_MODEL, low_memory=args.low_memory))
