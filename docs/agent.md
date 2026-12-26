@@ -1632,3 +1632,6 @@ these moves (`python -m src.agent.value_bench chance`). In the games, it is a pl
 number in place of the model (`ChanceModel` in `src/agent/game_analysis.py`), on the same 90 games. What this player
 wins comes from the rules of the agent; what v3 wins beyond it comes from the model. It is a secondary result, like
 the 60 test turns: the main ones, on the 240 positions and the 90 games, do not change.
+
+Last, v3 plays the 30 games of §9.7 against the random bot, where v1 won 24 and v2 27. This is described too, not
+tested.
