@@ -3,9 +3,12 @@ from pathlib import Path
 
 import pytest
 
-from src.agent.duel import explain, play
+from src.agent.duel import explain, play, seen_by
 from src.agent.players import make_agent
 from src.engine.bots import ScriptedBot
+from src.engine.cards import load_deck
+from src.engine.engine import Engine
+from src.engine.moves import MT, describe
 from src.eval import games
 
 from .fake_llm import FakeLLM
@@ -42,3 +45,15 @@ def test_playing_hides_what_the_agent_holds():
     looked = next(r for r in agent.records if any(c.get("tool") for c in r["tool_calls"]))
     assert 'check_card("' in explain(looked, full=True)                # what a spectator sees
     assert explain({"mode": "pruned"}, full=True) is None              # no line without the model
+
+
+def test_a_card_set_face_down_is_not_named_to_the_other_player():
+    decks = [load_deck(Path(games.DECK_PATHS[k])) for k in ("yugi", "kaiba")]
+    eng = Engine(*decks, seed=3, first=1)
+    sets = [m for m in eng.legal_moves() if m.type in (MT.SET_MONSTER, MT.SET_ST)]
+    assert sets
+    for m in sets:
+        name = eng.s.find(m.card).data.name
+        assert name in describe(m, eng.s, viewer=0)             # the engine's text names it
+        assert name not in seen_by(0, m, eng.s) and "face-down" in seen_by(0, m, eng.s)
+        assert name in seen_by(1, m, eng.s)                     # its owner still reads the name

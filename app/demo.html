@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The duel agent</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main id="stage">
+  <div id="set">                          <!-- turns over: the duel on one side, its text on the other -->
+    <section id="day">
+      <div id="sway"><div id="world">     <!-- the table; its middle is the origin of the space -->
+        <div id="slab"><i class="floor"></i><i class="under"></i><i class="skirt"></i><i class="flank"></i><i class="glaze"><b></b></i></div>
+        <div id="track"></div>
+        <div id="items"></div>
+      </div></div>
+      <aside id="side"></aside>
+    </section>
+    <section id="night" inert></section>
+  </div>
+  <canvas id="arcs"></canvas>
+  <p id="stamp" aria-hidden="true"></p>
+  <div id="zoom" hidden></div>
+</main>
+<header>
+  <h1 data-t="title"></h1>
+  <nav role="tablist">
+    <button role="tab" id="tab-lab" data-t="tabLab"></button>
+    <button role="tab" id="tab-duel" data-t="tabDuel"></button>
+  </nav>
+  <p id="model" role="status"></p>
+  <button id="lang"></button>
+</header>
+<script src="scene.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -197,6 +197,40 @@ python -m src.agent.duel --yugi llm:tools --kaiba llm:no-rules    # watch two ag
 - All the agents of a command share one copy of the model, so an agent-against-agent match
   needs the memory of one model, not two.
 
+**The demo page, to let other people try the agent.** One command starts a small web server on
+this computer and opens the page; the model answers live. It needs no other package than the agent.
+
+```bash
+python -m app.demo                                        # the page in English
+python -m app.demo --lang fr --players Ana,Ben,Chloe      # in French, with the people who vote
+```
+
+The page is a duel table with two sides. On the first side people see the duel, in 3D: a monster that
+stands attacks, a monster that lies down defends, a hidden card is face-down. The table turns over
+(key `T`), and the second side is the same duel as the model gets it: a text, cut into its tokens,
+and its answer, one token with the probability of each move number.
+
+1. *Who chooses best?* shows one of the 60 dev battle positions. Everybody picks a move, with the
+   digit keys or by clicking on a move or on the monster to attack. Then the choice of agent v1 and
+   the choice of agent v2 are played on the table one after the other, and taken back. At the end the
+   page lists every move with the probability that each agent gave it, the result of each attack and
+   the moves that the engine labels as good, and it keeps the score.
+2. *A game against the agent* is a whole duel against v1 or v2. The page only shows what the player
+   is allowed to see. The other side of the table is the exception: it is the agent's own text, so it
+   also names the cards in its hand. Turn it over after the game, or to explain how the agent works.
+
+- The first start on a computer downloads the model (3.1 GB, about 20 minutes at 20 Mbit/s), and
+  the page shows the progress. After that, the demo needs no network. It takes about 4 GB of free
+  memory.
+- The agent is ready after about a minute, then takes 10 to 15 s per decision. In the first part
+  it thinks while people vote, and prepares the next position while they look at the answers.
+- Other keys: `Enter` for the main button, `Esc` to come back to the duel.
+- The page only opens on this computer (`127.0.0.1`): for a call, share the screen.
+- It is plain HTML, CSS and JavaScript, without any library or anything to load from the web. No
+  card picture is used: the engraving of a card is drawn from its own Level, ATK and DEF.
+- If the demo is stopped, the page says so and goes on by itself once the demo is started again.
+- The weights stay in bfloat16 in memory (`low_memory`, see "Common problems").
+
 ### Agent v2: the battle calculator
 
 The benchmark showed that the model does not compare two numbers: it attacks whenever an attack
@@ -372,6 +406,9 @@ src/agent/
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
   battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
   game_analysis.py recorded games played again without the model: where they are won and lost
+app/demo.py       the demo page's server: the positions, the duel and the model's queue
+app/demo.html     the demo page, with app/demo.css (its look), app/scene.js (the table in 3D) and
+                  app/demo.js (what happens on it, in both languages)
 data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
 data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
 docs/agent.md                            design, settings, measurements, protocol, results
@@ -385,7 +422,8 @@ tests/agent/                             tests with a fake model (tests/agent/fa
   the number of physical cores, and close heavy programs: the same run can take twice as long on a
   busy laptop.
 - **Not enough memory.** The 1.5B needs about 6 GB of free RAM for its weights in float32; the
-  0.5B about 2 GB.
+  0.5B about 2 GB. `LocalLLM(..., low_memory=True)`, which the demo page uses, brings the 1.5B down
+  to 3.6 GB with the same answers (`docs/agent.md` §4).
 - **No network.** Run once with network so that the models are downloaded, then set
   `HF_HUB_OFFLINE=1`.
 - **Why float32?** On this CPU, bfloat16 was much slower (`docs/agent.md` §3).
