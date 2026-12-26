@@ -1,0 +1,150 @@
+{"qid": "c-001", "query": "blue eyes dragon", "type": "name", "pool": "kaiba", "relevant_ids": [89631139], "llm_drafted": true}
+{"qid": "c-002", "query": "the genie of the lamp", "type": "name", "pool": "kaiba", "relevant_ids": [97590747], "llm_drafted": true}
+{"qid": "c-003", "query": "trap that kills a monster as soon as it is summoned", "type": "descriptive", "pool": "kaiba", "relevant_ids": [4206964], "llm_drafted": true}
+{"qid": "c-004", "query": "spell that brings back a dead monster from either graveyard", "type": "descriptive", "pool": "kaiba", "relevant_ids": [83764719], "llm_drafted": true}
+{"qid": "c-005", "query": "trap that burns me for every monster I have out", "type": "descriptive", "pool": "kaiba", "relevant_ids": [24068492], "llm_drafted": true}
+{"qid": "c-006", "query": "card that sends every spell and trap back to the players' hands", "type": "descriptive", "pool": "kaiba", "relevant_ids": [42703248], "llm_drafted": true}
+{"qid": "c-007", "query": "monster that heals its owner each time somebody plays a monster", "type": "descriptive", "pool": "kaiba", "relevant_ids": [54098121], "llm_drafted": true}
+{"qid": "c-008", "query": "creature that keeps returning to the hand by itself every turn", "type": "descriptive", "pool": "kaiba", "relevant_ids": [6285791], "llm_drafted": true}
+{"qid": "c-009", "query": "flip monster that kills one of my monsters when it is turned over", "type": "descriptive", "pool": "kaiba", "relevant_ids": [16226786], "llm_drafted": true}
+{"qid": "c-010", "query": "how could the opponent get rid of all my monsters at once", "type": "functional", "pool": "kaiba", "relevant_ids": [53129443], "llm_drafted": true}
+{"qid": "c-011", "query": "what could make me lose life points without being attacked", "type": "functional", "pool": "kaiba", "relevant_ids": [24068492], "llm_drafted": true}
+{"qid": "c-012", "query": "what could stop my monster from winning a fight when I attack", "type": "functional", "pool": "kaiba", "relevant_ids": [17814387, 83887306], "llm_drafted": true}
+{"qid": "c-013", "query": "could the opponent steal back my best monster once it is in my graveyard", "type": "functional", "pool": "kaiba", "relevant_ids": [83764719], "llm_drafted": true}
+{"qid": "c-014", "query": "which cards could destroy my monsters with an effect instead of a battle", "type": "functional", "pool": "kaiba", "relevant_ids": [53129443, 66788016, 4206964, 83887306, 16226786], "llm_drafted": true}
+{"qid": "c-015", "query": "how could Blue-Eyes White Dragon come out without two tributes", "type": "functional", "pool": "kaiba", "relevant_ids": [34627841, 83764719], "llm_drafted": true}
+{"qid": "c-016", "query": "dragon type monsters", "type": "attribute", "pool": "kaiba", "relevant_ids": [89631139, 67724379], "llm_drafted": true}
+{"qid": "c-017", "query": "monsters of level 5 or 6", "type": "attribute", "pool": "kaiba", "relevant_ids": [30113682, 31122090, 26378150], "llm_drafted": true}
+{"qid": "c-018", "query": "light attribute monsters", "type": "attribute", "pool": "kaiba", "relevant_ids": [89631139, 91939608, 31122090, 34627841], "llm_drafted": true}
+{"qid": "c-019", "query": "level 4 or lower monster with 1800 or more ATK", "type": "attribute", "pool": "kaiba", "relevant_ids": [97590747], "llm_drafted": true}
+{"qid": "c-020", "query": "beast-warrior monsters", "type": "attribute", "pool": "kaiba", "relevant_ids": [5053103, 45121025, 26378150], "llm_drafted": true}
+{"qid": "c-021", "query": "monsters with 2000 DEF or more", "type": "attribute", "pool": "kaiba", "relevant_ids": [89631139, 31122090], "llm_drafted": true}
+{"qid": "c-022", "query": "dark magician", "type": "name", "pool": "yugi", "relevant_ids": [46986414], "llm_drafted": true}
+{"qid": "c-023", "query": "gaia knight", "type": "name", "pool": "yugi", "relevant_ids": [6368038], "llm_drafted": true}
+{"qid": "c-024", "query": "trap that shields a player from combat for one turn", "type": "descriptive", "pool": "yugi", "relevant_ids": [12607053], "llm_drafted": true}
+{"qid": "c-025", "query": "spell that restores health", "type": "descriptive", "pool": "yugi", "relevant_ids": [84257640], "llm_drafted": true}
+{"qid": "c-026", "query": "insect that kills a monster when it is flipped face-up", "type": "descriptive", "pool": "yugi", "relevant_ids": [54652250], "llm_drafted": true}
+{"qid": "c-027", "query": "monster whose flip effect gets rid of a trap", "type": "descriptive", "pool": "yugi", "relevant_ids": [46461247], "llm_drafted": true}
+{"qid": "c-028", "query": "defender that bounces the monster attacking it back to the hand", "type": "descriptive", "pool": "yugi", "relevant_ids": [13945283], "llm_drafted": true}
+{"qid": "c-029", "query": "trap that boosts one monster's defense for the rest of the turn", "type": "descriptive", "pool": "yugi", "relevant_ids": [44209392], "llm_drafted": true}
+{"qid": "c-030", "query": "card that wipes the whole board of monsters", "type": "descriptive", "pool": "yugi", "relevant_ids": [53129443], "llm_drafted": true}
+{"qid": "c-031", "query": "is it safe to summon a 2000 ATK monster or could a trap kill it right away", "type": "functional", "pool": "yugi", "relevant_ids": [4206964, 83887306], "llm_drafted": true}
+{"qid": "c-032", "query": "which traps could the opponent use when I attack", "type": "functional", "pool": "yugi", "relevant_ids": [12607053, 44209392, 83887306], "llm_drafted": true}
+{"qid": "c-033", "query": "what could destroy one of my face-down spell or trap cards", "type": "functional", "pool": "yugi", "relevant_ids": [19159413, 46461247], "llm_drafted": true}
+{"qid": "c-034", "query": "how could the opponent destroy my Blue-Eyes White Dragon that is already on the field", "type": "functional", "pool": "yugi", "relevant_ids": [53129443, 54652250, 83887306, 66788016], "llm_drafted": true}
+{"qid": "c-035", "query": "which monster could survive an attack from Battle Ox in defense position", "type": "functional", "pool": "yugi", "relevant_ids": [15025844, 13039848, 46986414, 6368038, 13945283], "llm_drafted": true}
+{"qid": "c-036", "query": "spellcaster monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [15025844, 46986414, 93221206], "llm_drafted": true}
+{"qid": "c-037", "query": "level 7 monsters that need two tributes", "type": "attribute", "pool": "yugi", "relevant_ids": [46986414, 6368038], "llm_drafted": true}
+{"qid": "c-038", "query": "dragon monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [87796900, 28279543], "llm_drafted": true}
+{"qid": "c-039", "query": "earth attribute warriors", "type": "attribute", "pool": "yugi", "relevant_ids": [6368038, 91152256, 23115241, 46461247], "llm_drafted": true}
+{"qid": "c-040", "query": "monsters with 1600 ATK or more that need no tribute", "type": "attribute", "pool": "yugi", "relevant_ids": [13429800, 66672569, 23115241], "llm_drafted": true}
+{"qid": "c-041", "query": "zombie monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [66672569, 46474915], "llm_drafted": true}
+{"qid": "c-042", "query": "judgeman", "type": "name", "pool": "kaiba", "relevant_ids": [30113682], "llm_drafted": true}
+{"qid": "c-043", "query": "ryu kishin powered", "type": "name", "pool": "kaiba", "relevant_ids": [24611934], "llm_drafted": true}
+{"qid": "c-044", "query": "kaiba man", "type": "name", "pool": "kaiba", "relevant_ids": [34627841], "llm_drafted": true}
+{"qid": "c-045", "query": "mystical space typhoon", "type": "name", "pool": "kaiba", "relevant_ids": [5318639], "llm_drafted": true}
+{"qid": "c-046", "query": "rude kaiser", "type": "name", "pool": "kaiba", "relevant_ids": [26378150], "llm_drafted": true}
+{"qid": "c-047", "query": "gyakuteno megami", "type": "name", "pool": "kaiba", "relevant_ids": [31122090], "llm_drafted": true}
+{"qid": "c-048", "query": "celtic guardian", "type": "name", "pool": "yugi", "relevant_ids": [91152256], "llm_drafted": true}
+{"qid": "c-049", "query": "curse of dragon card", "type": "name", "pool": "yugi", "relevant_ids": [28279543], "llm_drafted": true}
+{"qid": "c-050", "query": "the winged dragon guardian of the fortress", "type": "name", "pool": "yugi", "relevant_ids": [87796900], "llm_drafted": true}
+{"qid": "c-051", "query": "dian keto", "type": "name", "pool": "yugi", "relevant_ids": [84257640], "llm_drafted": true}
+{"qid": "c-052", "query": "man eater bug", "type": "name", "pool": "yugi", "relevant_ids": [54652250], "llm_drafted": true}
+{"qid": "c-053", "query": "trap that pumps up one monster's attack for this turn only", "type": "descriptive", "pool": "kaiba", "relevant_ids": [17814387], "llm_drafted": true}
+{"qid": "c-054", "query": "quick-play spell that destroys any one backrow card, spell or trap", "type": "descriptive", "pool": "kaiba", "relevant_ids": [5318639], "llm_drafted": true}
+{"qid": "c-055", "query": "spell that wipes out every monster, mine and the opponent's", "type": "descriptive", "pool": "kaiba", "relevant_ids": [53129443], "llm_drafted": true}
+{"qid": "c-056", "query": "spell that kills the weakest face-up monster on my side", "type": "descriptive", "pool": "kaiba", "relevant_ids": [66788016], "llm_drafted": true}
+{"qid": "c-057", "query": "spell that checks a set card and breaks it only if it is a spell", "type": "descriptive", "pool": "kaiba", "relevant_ids": [19159413], "llm_drafted": true}
+{"qid": "c-058", "query": "spell whose only job is getting rid of a trap", "type": "descriptive", "pool": "kaiba", "relevant_ids": [51482758], "llm_drafted": true}
+{"qid": "c-059", "query": "trap that destroys two of its owner's monsters and one enemy monster", "type": "descriptive", "pool": "kaiba", "relevant_ids": [83887306], "llm_drafted": true}
+{"qid": "c-060", "query": "small warrior that sacrifices itself to bring out Kaiba's ace dragon", "type": "descriptive", "pool": "kaiba", "relevant_ids": [34627841], "llm_drafted": true}
+{"qid": "c-061", "query": "monster that stops dragons from being targeted by effects", "type": "descriptive", "pool": "kaiba", "relevant_ids": [17985575], "llm_drafted": true}
+{"qid": "c-062", "query": "monster that, thrown away from the hand, gets another flip monster back", "type": "descriptive", "pool": "kaiba", "relevant_ids": [16226786], "llm_drafted": true}
+{"qid": "c-063", "query": "card that lets the opponent reuse a monster from my discard pile", "type": "descriptive", "pool": "kaiba", "relevant_ids": [83764719], "llm_drafted": true}
+{"qid": "c-064", "query": "trap that lets a monster hit harder for a single turn", "type": "descriptive", "pool": "kaiba", "relevant_ids": [17814387], "llm_drafted": true}
+{"qid": "c-065", "query": "spell that clears every set card off the field back to the hand", "type": "descriptive", "pool": "kaiba", "relevant_ids": [42703248], "llm_drafted": true}
+{"qid": "c-066", "query": "spell that picks off the weakest monster I control", "type": "descriptive", "pool": "yugi", "relevant_ids": [66788016], "llm_drafted": true}
+{"qid": "c-067", "query": "trap that keeps monsters alive through every fight until the turn is over", "type": "descriptive", "pool": "yugi", "relevant_ids": [12607053], "llm_drafted": true}
+{"qid": "c-068", "query": "spell that gives back 1000 life points", "type": "descriptive", "pool": "yugi", "relevant_ids": [84257640], "llm_drafted": true}
+{"qid": "c-069", "query": "spell that removes the opponent's magic cards but does nothing to traps", "type": "descriptive", "pool": "yugi", "relevant_ids": [19159413], "llm_drafted": true}
+{"qid": "c-070", "query": "spell that takes care of a trap that has been flipped open", "type": "descriptive", "pool": "yugi", "relevant_ids": [51482758], "llm_drafted": true}
+{"qid": "c-071", "query": "trap that kills two of my own monsters to destroy one of the enemy's", "type": "descriptive", "pool": "yugi", "relevant_ids": [83887306], "llm_drafted": true}
+{"qid": "c-072", "query": "trap that destroys a monster that was just normal summoned with at least 1000 attack", "type": "descriptive", "pool": "yugi", "relevant_ids": [4206964], "llm_drafted": true}
+{"qid": "c-073", "query": "flip monster that hunts down set traps", "type": "descriptive", "pool": "yugi", "relevant_ids": [46461247], "llm_drafted": true}
+{"qid": "c-074", "query": "small monster that takes out a creature of your choice once it is revealed", "type": "descriptive", "pool": "yugi", "relevant_ids": [54652250], "llm_drafted": true}
+{"qid": "c-075", "query": "trap that hardens a monster's guard for one turn", "type": "descriptive", "pool": "yugi", "relevant_ids": [44209392], "llm_drafted": true}
+{"qid": "c-076", "query": "fiend monsters", "type": "attribute", "pool": "kaiba", "relevant_ids": [15303296, 63308047, 89494469, 16226786, 47060154, 24611934, 97590747], "llm_drafted": true}
+{"qid": "c-077", "query": "warrior type monsters of level 4 or lower", "type": "attribute", "pool": "kaiba", "relevant_ids": [1184620, 97360116, 81057959, 54098121, 34627841], "llm_drafted": true}
+{"qid": "c-078", "query": "dark attribute monsters of level 3", "type": "attribute", "pool": "kaiba", "relevant_ids": [15303296, 16226786, 97360116], "llm_drafted": true}
+{"qid": "c-079", "query": "monsters with exactly 1500 ATK", "type": "attribute", "pool": "kaiba", "relevant_ids": [67724379, 1184620, 1784619, 47060154, 73481154], "llm_drafted": true}
+{"qid": "c-080", "query": "trap cards", "type": "attribute", "pool": "kaiba", "relevant_ids": [4206964, 83887306, 17814387, 24068492], "llm_drafted": true}
+{"qid": "c-081", "query": "spell cards", "type": "attribute", "pool": "kaiba", "relevant_ids": [53129443, 66788016, 19159413, 83764719, 51482758, 5318639, 42703248], "llm_drafted": true}
+{"qid": "c-082", "query": "monster with 3000 ATK", "type": "attribute", "pool": "kaiba", "relevant_ids": [89631139], "llm_drafted": true}
+{"qid": "c-083", "query": "earth monsters with 1500 ATK or more", "type": "attribute", "pool": "kaiba", "relevant_ids": [5053103, 30113682, 1184620, 1784619, 26378150, 73481154], "llm_drafted": true}
+{"qid": "c-084", "query": "monsters with less than 1000 ATK", "type": "attribute", "pool": "kaiba", "relevant_ids": [16226786, 34627841], "llm_drafted": true}
+{"qid": "c-085", "query": "effect monsters", "type": "attribute", "pool": "kaiba", "relevant_ids": [6285791, 16226786, 17985575, 54098121, 34627841], "llm_drafted": true}
+{"qid": "c-086", "query": "level 6 monsters", "type": "attribute", "pool": "kaiba", "relevant_ids": [30113682, 31122090], "llm_drafted": true}
+{"qid": "c-087", "query": "beast monsters", "type": "attribute", "pool": "kaiba", "relevant_ids": [6285791, 75499502], "llm_drafted": true}
+{"qid": "c-088", "query": "winged beast or fairy monsters", "type": "attribute", "pool": "kaiba", "relevant_ids": [10202894, 31122090], "llm_drafted": true}
+{"qid": "c-089", "query": "light monsters with at least 1500 attack", "type": "attribute", "pool": "kaiba", "relevant_ids": [89631139, 91939608, 31122090], "llm_drafted": true}
+{"qid": "c-090", "query": "monsters with less than 1000 DEF", "type": "attribute", "pool": "kaiba", "relevant_ids": [15303296, 6285791, 16226786, 97360116, 34627841, 1784619], "llm_drafted": true}
+{"qid": "c-091", "query": "rock type monster", "type": "attribute", "pool": "kaiba", "relevant_ids": [73481154], "llm_drafted": true}
+{"qid": "c-092", "query": "dinosaur monster", "type": "attribute", "pool": "kaiba", "relevant_ids": [1784619], "llm_drafted": true}
+{"qid": "c-093", "query": "level 7 or higher monsters", "type": "attribute", "pool": "kaiba", "relevant_ids": [89631139], "llm_drafted": true}
+{"qid": "c-094", "query": "dark fiends of level 4", "type": "attribute", "pool": "kaiba", "relevant_ids": [63308047, 89494469, 47060154, 24611934, 97590747], "llm_drafted": true}
+{"qid": "c-095", "query": "warriors of level 5 or higher", "type": "attribute", "pool": "kaiba", "relevant_ids": [30113682], "llm_drafted": true}
+{"qid": "c-096", "query": "monsters whose DEF is higher than their ATK", "type": "attribute", "pool": "kaiba", "relevant_ids": [45121025, 31122090, 63308047, 16226786, 54098121, 34627841], "llm_drafted": true}
+{"qid": "c-097", "query": "fiend type monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [41392891, 36304921, 41218256, 47060154, 13945283, 86325596], "llm_drafted": true}
+{"qid": "c-098", "query": "level 5 monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [28279543, 16972957], "llm_drafted": true}
+{"qid": "c-099", "query": "light monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [15025844, 93221206], "llm_drafted": true}
+{"qid": "c-100", "query": "monsters with 2000 or more DEF", "type": "attribute", "pool": "yugi", "relevant_ids": [15025844, 46986414, 6368038, 13039848], "llm_drafted": true}
+{"qid": "c-101", "query": "water attribute monster", "type": "attribute", "pool": "yugi", "relevant_ids": [13429800], "llm_drafted": true}
+{"qid": "c-102", "query": "wind attribute monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [87796900], "llm_drafted": true}
+{"qid": "c-103", "query": "level 3 or lower monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [90357090, 13039848, 66672569, 41218256, 46461247, 54652250], "llm_drafted": true}
+{"qid": "c-104", "query": "trap cards in the deck", "type": "attribute", "pool": "yugi", "relevant_ids": [4206964, 83887306, 12607053, 44209392], "llm_drafted": true}
+{"qid": "c-105", "query": "spell cards in the deck", "type": "attribute", "pool": "yugi", "relevant_ids": [53129443, 84257640, 66788016, 19159413, 51482758], "llm_drafted": true}
+{"qid": "c-106", "query": "dark monsters with 1500 ATK or more", "type": "attribute", "pool": "yugi", "relevant_ids": [46986414, 28279543, 66672569, 16972957, 47060154, 86325596], "llm_drafted": true}
+{"qid": "c-107", "query": "monster with 0 DEF", "type": "attribute", "pool": "yugi", "relevant_ids": [66672569], "llm_drafted": true}
+{"qid": "c-108", "query": "flip effect monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [46461247, 54652250], "llm_drafted": true}
+{"qid": "c-109", "query": "fish, beast or rock monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [13429800, 90357090, 13039848], "llm_drafted": true}
+{"qid": "c-110", "query": "monsters with exactly 1400 ATK", "type": "attribute", "pool": "yugi", "relevant_ids": [87796900, 91152256, 36304921], "llm_drafted": true}
+{"qid": "c-111", "query": "level 4 earth monsters", "type": "attribute", "pool": "yugi", "relevant_ids": [91152256, 23115241], "llm_drafted": true}
+{"qid": "c-112", "query": "fairy monster", "type": "attribute", "pool": "yugi", "relevant_ids": [16972957], "llm_drafted": true}
+{"qid": "c-113", "query": "monsters with exactly 1300 ATK", "type": "attribute", "pool": "yugi", "relevant_ids": [41392891, 13039848, 46474915], "llm_drafted": true}
+{"qid": "c-114", "query": "dragon or zombie monsters of level 4 or less", "type": "attribute", "pool": "yugi", "relevant_ids": [87796900, 66672569, 46474915], "llm_drafted": true}
+{"qid": "c-115", "query": "monsters whose DEF is higher than their ATK", "type": "attribute", "pool": "yugi", "relevant_ids": [15025844, 41392891, 13039848, 46461247, 54652250, 13945283, 46474915], "llm_drafted": true}
+{"qid": "c-116", "query": "can the opponent summon a monster my Dark Magician (2500 ATK) cannot beat in battle", "type": "functional", "pool": "kaiba", "relevant_ids": [89631139], "llm_drafted": true}
+{"qid": "c-117", "query": "which of the opponent's monsters could my Celtic Guardian (1400 ATK) destroy if they are in attack position", "type": "functional", "pool": "kaiba", "relevant_ids": [15303296, 63308047, 89494469, 16226786, 75499502, 97360116, 45121025, 17985575, 54098121, 81057959, 34627841], "llm_drafted": true}
+{"qid": "c-118", "query": "what could the opponent use to get rid of my set trap before attacking", "type": "functional", "pool": "kaiba", "relevant_ids": [5318639, 42703248], "llm_drafted": true}
+{"qid": "c-119", "query": "could the opponent gain life points", "type": "functional", "pool": "kaiba", "relevant_ids": [54098121], "llm_drafted": true}
+{"qid": "c-120", "query": "which opponent cards could destroy my Mystical Elf in face-up defense position", "type": "functional", "pool": "kaiba", "relevant_ids": [53129443, 66788016, 83887306, 16226786, 89631139, 30113682], "llm_drafted": true}
+{"qid": "c-121", "query": "how could the opponent summon a monster without using their normal summon", "type": "functional", "pool": "kaiba", "relevant_ids": [83764719, 34627841], "llm_drafted": true}
+{"qid": "c-122", "query": "what could punish me for summoning a strong monster", "type": "functional", "pool": "kaiba", "relevant_ids": [4206964, 83887306], "llm_drafted": true}
+{"qid": "c-123", "query": "which opponent monsters would survive an attack from my Gaia The Fierce Knight (2300 ATK) in defense position", "type": "functional", "pool": "kaiba", "relevant_ids": [89631139], "llm_drafted": true}
+{"qid": "c-124", "query": "could the opponent destroy my face-down spell card", "type": "functional", "pool": "kaiba", "relevant_ids": [5318639, 19159413], "llm_drafted": true}
+{"qid": "c-125", "query": "which opponent cards could destroy my attacking monster with an effect during my battle phase", "type": "functional", "pool": "kaiba", "relevant_ids": [83887306, 16226786], "llm_drafted": true}
+{"qid": "c-126", "query": "which opponent monsters would win against my Witty Phantom (1400 ATK) when they attack it", "type": "functional", "pool": "kaiba", "relevant_ids": [5053103, 67724379, 30113682, 91939608, 1184620, 1784619, 31122090, 47060154, 24611934, 97590747, 26378150, 73481154, 10202894, 89631139], "llm_drafted": true}
+{"qid": "c-127", "query": "which opponent card reacts when I flip summon a monster", "type": "functional", "pool": "kaiba", "relevant_ids": [4206964, 54098121], "llm_drafted": true}
+{"qid": "c-128", "query": "the opponent controls two monsters: what trap could they use to destroy my best monster", "type": "functional", "pool": "kaiba", "relevant_ids": [83887306], "llm_drafted": true}
+{"qid": "c-129", "query": "can the opponent make one of their monsters stronger", "type": "functional", "pool": "kaiba", "relevant_ids": [17814387], "llm_drafted": true}
+{"qid": "c-130", "query": "what can the opponent use to clear my whole backrow at once", "type": "functional", "pool": "kaiba", "relevant_ids": [42703248], "llm_drafted": true}
+{"qid": "c-131", "query": "which opponent monsters can beat my Curse of Dragon (2000 ATK) when they attack it", "type": "functional", "pool": "kaiba", "relevant_ids": [89631139, 30113682], "llm_drafted": true}
+{"qid": "c-132", "query": "which opponent monsters would tie with my Great White (1600 ATK)", "type": "functional", "pool": "kaiba", "relevant_ids": [91939608, 24611934], "llm_drafted": true}
+{"qid": "c-133", "query": "is there anything that stops me from targeting the opponent's dragons with Man-Eater Bug", "type": "functional", "pool": "kaiba", "relevant_ids": [17985575], "llm_drafted": true}
+{"qid": "c-134", "query": "can the opponent summon a monster that beats my Judge Man (2200 ATK) in battle", "type": "functional", "pool": "yugi", "relevant_ids": [46986414, 6368038], "llm_drafted": true}
+{"qid": "c-135", "query": "which opponent monsters could beat my Rogue Doll (1600 ATK) when they attack it", "type": "functional", "pool": "yugi", "relevant_ids": [46986414, 6368038, 28279543, 23115241], "llm_drafted": true}
+{"qid": "c-136", "query": "what could stop my attack from dealing damage", "type": "functional", "pool": "yugi", "relevant_ids": [12607053, 83887306], "llm_drafted": true}
+{"qid": "c-137", "query": "could the opponent heal", "type": "functional", "pool": "yugi", "relevant_ids": [84257640], "llm_drafted": true}
+{"qid": "c-138", "query": "which opponent card can send my attacking monster back to my hand", "type": "functional", "pool": "yugi", "relevant_ids": [13945283], "llm_drafted": true}
+{"qid": "c-139", "query": "how could the opponent get rid of my Reinforcements that I set", "type": "functional", "pool": "yugi", "relevant_ids": [46461247], "llm_drafted": true}
+{"qid": "c-140", "query": "could the opponent destroy my monster with an effect while it sits face-down", "type": "functional", "pool": "yugi", "relevant_ids": [53129443, 54652250, 83887306], "llm_drafted": true}
+{"qid": "c-141", "query": "which opponent monsters can block my La Jinn (1800 ATK) in defense position without being destroyed", "type": "functional", "pool": "yugi", "relevant_ids": [15025844, 46986414, 6368038, 13039848, 13945283], "llm_drafted": true}
+{"qid": "c-142", "query": "what can the opponent use to make their monster survive my attack", "type": "functional", "pool": "yugi", "relevant_ids": [12607053, 44209392, 83887306], "llm_drafted": true}
+{"qid": "c-143", "query": "can the opponent remove my monsters without attacking them", "type": "functional", "pool": "yugi", "relevant_ids": [53129443, 66788016, 4206964, 83887306, 54652250], "llm_drafted": true}
+{"qid": "c-144", "query": "what could the opponent do against my set spell cards", "type": "functional", "pool": "yugi", "relevant_ids": [19159413], "llm_drafted": true}
+{"qid": "c-145", "query": "which opponent monsters could destroy my Judge Man set in defense position (1500 DEF)", "type": "functional", "pool": "yugi", "relevant_ids": [46986414, 6368038, 28279543, 13429800, 66672569, 16972957, 23115241, 86325596], "llm_drafted": true}
+{"qid": "c-146", "query": "can the opponent look at my face-down cards", "type": "functional", "pool": "yugi", "relevant_ids": [46461247, 19159413], "llm_drafted": true}
+{"qid": "c-147", "query": "could the opponent destroy two of their own monsters on purpose", "type": "functional", "pool": "yugi", "relevant_ids": [83887306, 53129443], "llm_drafted": true}
+{"qid": "c-148", "query": "which opponent monster would tie with my Kojikocy (1500 ATK)", "type": "functional", "pool": "yugi", "relevant_ids": [47060154], "llm_drafted": true}
+{"qid": "c-149", "query": "which opponent monster would tie with my La Jinn (1800 ATK)", "type": "functional", "pool": "yugi", "relevant_ids": [23115241], "llm_drafted": true}
+{"qid": "c-150", "query": "is there an opponent card that can destroy my trap once it is face-up", "type": "functional", "pool": "yugi", "relevant_ids": [51482758, 46461247], "llm_drafted": true}

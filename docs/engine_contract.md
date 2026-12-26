@@ -121,9 +121,9 @@ A list of dicts, empty when it is not this player's decision. Example (the same 
 ```json
 [
   {"index": 0, "type": "respond", "description": "Activate your face-down trap Waboku in response",
-   "card": 17, "card_name": "Waboku", "targets": [], "tributes": [], "atk": null, "target_value": null},
+   "card": 17, "card_name": "Waboku", "targets": [], "target_cards": [], "tributes": [], "atk": null, "target_value": null},
   {"index": 1, "type": "pass", "description": "Do not activate a trap",
-   "card": null, "card_name": null, "targets": [], "tributes": [], "atk": null, "target_value": null}
+   "card": null, "card_name": null, "targets": [], "target_cards": [], "tributes": [], "atk": null, "target_value": null}
 ]
 ```
 
@@ -134,6 +134,7 @@ A list of dicts, empty when it is not this player's decision. Example (the same 
 | `description` | One English sentence, from the player's side; never names a hidden card |
 | `card` / `card_name` | The card played (uid / name), `null` for phase moves and pass |
 | `targets` / `tributes` | uids of the targets / of the tributed monsters |
+| `target_cards` | One card per target, same order as `targets`, in the same format as the view's cards (name, kind, ATK/DEF, position). An opponent's face-down card stays `{"uid": …, "face_down": true}`; graveyard cards are public |
 | `atk` | ATK of the card played if it is a monster, else `null` |
 | `target_value` | Attacks only: the target's ATK (attack position) or DEF (defense position), `null` if the target is face-down, `0` for a direct attack |
 
@@ -160,3 +161,6 @@ one move, not three.
 
 This format is frozen with the engine (tag `engine-v1`, Dec 18). Any change after that is
 discussed first and listed here.
+
+- Dec 18 (before the freeze): added `target_cards` to the move dicts, so a player can compare
+  targets (for example Monster Reborn targets in the graveyard) without looking them up by name.
