@@ -18,9 +18,9 @@ def card(qid="c-001", **kw):
             "relevant_ids": [1], "llm_drafted": False, **kw}
 
 
-def rule(qid="r-001", **kw):
-    return {"qid": qid, "question": "how many tributes for level 7?", "type": "summoning",
-            "relevant_chunk_ids": {"R-SUM-02": 2}, "answer": "Two.", "llm_drafted": False, **kw}
+def rule(qid="rq-001", **kw):
+    return {"qid": qid, "question": "how many tributes for level 7?", "query_type": "summon",
+            "relevant_chunk_ids": ["R-SUM-02"], "reference_answer": "Two.", "split": "dev", **kw}
 
 
 def test_valid_entries_pass():
@@ -41,10 +41,11 @@ def test_card_errors(bad, message):
 
 
 @pytest.mark.parametrize("bad, message", [
-    ({"relevant_chunk_ids": {"R-XXX-09": 2}}, "does not exist"),
-    ({"relevant_chunk_ids": {"R-SUM-02": 1}}, "no section with grade 2"),
-    ({"relevant_chunk_ids": {"R-SUM-02": 3}}, "must be 1 or 2"),
-    ({"answer": " "}, "empty answer"),
+    ({"relevant_chunk_ids": ["R-XXX-09"]}, "does not exist"),
+    ({"relevant_chunk_ids": []}, "no relevant section"),
+    ({"reference_answer": " "}, "empty reference answer"),
+    ({"split": "train"}, "split must be dev or test"),
+    ({"qid": "r-001"}, "qid must look like rq-001"),
 ])
 def test_rules_errors(bad, message):
     errors, _ = ann.check_rules([rule(**bad)], SECTIONS)
@@ -67,26 +68,19 @@ def test_copied_rules_phrase_is_flagged():
 
 def test_kappa_is_one_for_identical_labels_and_lower_otherwise():
     a = [card("c-001"), card("c-002", relevant_ids=[2], type="functional")]
-    same = ann.kappa_report("cards", a, a, pools=POOLS)
+    same = ann.kappa_report(a, a, pools=POOLS)
     assert same["kappa"] == 1.0 and same["pairs"] == 6 and same["type_kappa"] == 1.0
     b = [card("c-001"), card("c-002", relevant_ids=[2, 3], type="functional")]
-    diff = ann.kappa_report("cards", a, b, pools=POOLS)
+    diff = ann.kappa_report(a, b, pools=POOLS)
     assert diff["kappa"] < 1.0 and diff["agreement_on_relevant"] == pytest.approx(2 / 3, abs=1e-3)
-
-
-def test_rules_kappa_uses_every_section():
-    a = [rule()]
-    b = [rule(relevant_chunk_ids={"R-SUM-02": 2, "R-SUM-01": 1})]
-    r = ann.kappa_report("rules", a, b, sections=SECTIONS)
-    assert r["pairs"] == len(SECTIONS) and r["kappa"] < 1.0
 
 
 def test_blind_removes_labels():
     rows = [card(f"c-{i:03d}") for i in range(1, 11)]
-    out = ann.blind(rows, "cards", n=4)
+    out = ann.blind(rows, n=4)
     assert len(out) == 4
     assert all(r["relevant_ids"] == [] and r["type"] is None for r in out)
-    assert ann.blind(rows, "cards", n=4) == out                     # same seed, same subset
+    assert ann.blind(rows, n=4) == out                     # same seed, same subset
 
 
 def test_split_is_stratified_and_deterministic():
@@ -110,3 +104,12 @@ def test_committed_query_files_pass_the_check():
     errors, _, rows = ann.check_all()
     assert errors == []
     assert rows["cards"] and rows["rules"]
+
+
+def test_frozen_rules_set_is_the_one_the_retrieval_evaluation_reads():
+    from src.eval.retrieval import QUERIES_PATH, load_queries
+    assert QUERIES_PATH == ann.RULES_TESTSET
+    rows = ann.load_jsonl(ann.RULES_TESTSET)
+    assert len(load_queries("dev")) + len(load_queries("test")) == len(rows)
+    errors, _ = ann.check_rules(rows, ann.load_sections())
+    assert errors == []

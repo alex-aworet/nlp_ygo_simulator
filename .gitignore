@@ -23,3 +23,5 @@ data/decks/*.json
 reports/winrate_table.csv
 reports/ablation.csv
 reports/figures/
+
+data/indexes/

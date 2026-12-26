@@ -1,0 +1,3097 @@
+{
+  "retriever": "rerank",
+  "num_queries": 101,
+  "use_pool": true,
+  "llm_drafted_count": 101,
+  "llm_drafted_pct": 100.0,
+  "mrr": 0.6972,
+  "mrr_ci95": [
+    0.6201,
+    0.7709
+  ],
+  "recall@1": 0.4218,
+  "recall@5": 0.7377,
+  "recall@10": 0.8641,
+  "mean_latency_ms": 212.52,
+  "mrr_by_type": {
+    "attribute": {
+      "count": 35,
+      "mrr": 0.7329
+    },
+    "descriptive": {
+      "count": 25,
+      "mrr": 0.8163
+    },
+    "functional": {
+      "count": 31,
+      "mrr": 0.4634
+    },
+    "name": {
+      "count": 10,
+      "mrr": 1.0
+    }
+  },
+  "per_query": [
+    {
+      "qid": "c-001",
+      "query": "blue eyes dragon",
+      "type": "name",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        89631139
+      ],
+      "top5_ids": [
+        89631139,
+        34627841,
+        67724379,
+        43973174,
+        81057959
+      ],
+      "top5_names": [
+        "Blue-Eyes White Dragon",
+        "Kaibaman",
+        "Koumori Dragon",
+        "The Flute of Summoning Dragon",
+        "D. Human"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 212.68
+    },
+    {
+      "qid": "c-002",
+      "query": "the genie of the lamp",
+      "type": "name",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        97590747
+      ],
+      "top5_ids": [
+        97590747,
+        31122090,
+        91939608,
+        43973174,
+        24611934
+      ],
+      "top5_names": [
+        "La Jinn the Mystical Genie of the Lamp",
+        "Gyakutenno Megami",
+        "Rogue Doll",
+        "The Flute of Summoning Dragon",
+        "Ryu-Kishin Powered"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 202.55
+    },
+    {
+      "qid": "c-004",
+      "query": "spell that brings back a dead monster from either graveyard",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        83764719
+      ],
+      "top5_ids": [
+        16226786,
+        83764719,
+        53129443,
+        66788016,
+        4614116
+      ],
+      "top5_names": [
+        "Night Assailant",
+        "Monster Reborn",
+        "Dark Hole",
+        "Fissure",
+        "Dark Energy"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 222.13
+    },
+    {
+      "qid": "c-005",
+      "query": "trap that burns me for every monster I have out",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        24068492
+      ],
+      "top5_ids": [
+        24068492,
+        83887306,
+        4206964,
+        17814387,
+        51482758
+      ],
+      "top5_names": [
+        "Just Desserts",
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Reinforcements",
+        "Remove Trap"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 199.69
+    },
+    {
+      "qid": "c-006",
+      "query": "card that sends every spell and trap back to the players' hands",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        42703248
+      ],
+      "top5_ids": [
+        42703248,
+        51482758,
+        19159413,
+        5318639,
+        83887306
+      ],
+      "top5_names": [
+        "Giant Trunade",
+        "Remove Trap",
+        "De-Spell",
+        "Mystical Space Typhoon",
+        "Two-Pronged Attack"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 234.26
+    },
+    {
+      "qid": "c-007",
+      "query": "monster that heals its owner each time somebody plays a monster",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        54098121
+      ],
+      "top5_ids": [
+        6285791,
+        54098121,
+        26378150,
+        24068492,
+        5053103
+      ],
+      "top5_names": [
+        "The Wicked Worm Beast",
+        "Mysterious Puppeteer",
+        "Rude Kaiser",
+        "Just Desserts",
+        "Battle Ox"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 222.79
+    },
+    {
+      "qid": "c-008",
+      "query": "creature that keeps returning to the hand by itself every turn",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        6285791
+      ],
+      "top5_ids": [
+        6285791,
+        16226786,
+        42703248,
+        26378150,
+        15303296
+      ],
+      "top5_names": [
+        "The Wicked Worm Beast",
+        "Night Assailant",
+        "Giant Trunade",
+        "Rude Kaiser",
+        "Ryu-Kishin"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 210.36
+    },
+    {
+      "qid": "c-009",
+      "query": "flip monster that kills one of my monsters when it is turned over",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        16226786
+      ],
+      "top5_ids": [
+        16226786,
+        4206964,
+        83887306,
+        54098121,
+        66788016
+      ],
+      "top5_names": [
+        "Night Assailant",
+        "Trap Hole",
+        "Two-Pronged Attack",
+        "Mysterious Puppeteer",
+        "Fissure"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 225.83
+    },
+    {
+      "qid": "c-012",
+      "query": "what could stop my monster from winning a fight when I attack",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        17814387,
+        83887306
+      ],
+      "top5_ids": [
+        83887306,
+        24068492,
+        47060154,
+        66788016,
+        16226786
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Just Desserts",
+        "Mystic Clown",
+        "Fissure",
+        "Night Assailant"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.5,
+      "recall@5": 0.5,
+      "recall@10": 1.0,
+      "latency_ms": 243.99
+    },
+    {
+      "qid": "c-013",
+      "query": "could the opponent steal back my best monster once it is in my graveyard",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        83764719
+      ],
+      "top5_ids": [
+        16226786,
+        83887306,
+        66788016,
+        24068492,
+        4206964
+      ],
+      "top5_names": [
+        "Night Assailant",
+        "Two-Pronged Attack",
+        "Fissure",
+        "Just Desserts",
+        "Trap Hole"
+      ],
+      "rr": 0.125,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 1.0,
+      "latency_ms": 250.79
+    },
+    {
+      "qid": "c-014",
+      "query": "which cards could destroy my monsters with an effect instead of a battle",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        4206964,
+        16226786,
+        53129443,
+        66788016,
+        83887306
+      ],
+      "top5_ids": [
+        83887306,
+        16226786,
+        66788016,
+        24068492,
+        4206964
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Night Assailant",
+        "Fissure",
+        "Just Desserts",
+        "Trap Hole"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.2,
+      "recall@5": 0.8,
+      "recall@10": 1.0,
+      "latency_ms": 267.71
+    },
+    {
+      "qid": "c-016",
+      "query": "dragon type monsters",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        67724379,
+        89631139
+      ],
+      "top5_ids": [
+        67724379,
+        89631139,
+        43973174,
+        17985575,
+        81057959
+      ],
+      "top5_names": [
+        "Koumori Dragon",
+        "Blue-Eyes White Dragon",
+        "The Flute of Summoning Dragon",
+        "Lord of D.",
+        "D. Human"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.5,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 210.56
+    },
+    {
+      "qid": "c-017",
+      "query": "monsters of level 5 or 6",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        26378150,
+        30113682,
+        31122090
+      ],
+      "top5_ids": [
+        26378150,
+        5053103,
+        54098121,
+        10202894,
+        17985575
+      ],
+      "top5_names": [
+        "Rude Kaiser",
+        "Battle Ox",
+        "Mysterious Puppeteer",
+        "Skull Red Bird",
+        "Lord of D."
+      ],
+      "rr": 1.0,
+      "recall@1": 0.3333,
+      "recall@5": 0.3333,
+      "recall@10": 1.0,
+      "latency_ms": 254.74
+    },
+    {
+      "qid": "c-018",
+      "query": "light attribute monsters",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        31122090,
+        34627841,
+        89631139,
+        91939608
+      ],
+      "top5_ids": [
+        91939608,
+        89631139,
+        31122090,
+        34627841,
+        16226786
+      ],
+      "top5_names": [
+        "Rogue Doll",
+        "Blue-Eyes White Dragon",
+        "Gyakutenno Megami",
+        "Kaibaman",
+        "Night Assailant"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.25,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 242.31
+    },
+    {
+      "qid": "c-021",
+      "query": "monsters with 2000 DEF or more",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        31122090,
+        89631139
+      ],
+      "top5_ids": [
+        31122090,
+        26378150,
+        5053103,
+        54098121,
+        86318356
+      ],
+      "top5_names": [
+        "Gyakutenno Megami",
+        "Rude Kaiser",
+        "Battle Ox",
+        "Mysterious Puppeteer",
+        "Sogen"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.5,
+      "recall@5": 0.5,
+      "recall@10": 0.5,
+      "latency_ms": 280.97
+    },
+    {
+      "qid": "c-022",
+      "query": "dark magician",
+      "type": "name",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        46986414
+      ],
+      "top5_ids": [
+        46986414,
+        47060154,
+        86325596,
+        36304921,
+        16972957
+      ],
+      "top5_names": [
+        "Dark Magician",
+        "Mystic Clown",
+        "Baron of the Fiend Sword",
+        "Witty Phantom",
+        "Doma The Angel of Silence"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 195.95
+    },
+    {
+      "qid": "c-024",
+      "query": "trap that shields a player from combat for one turn",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        12607053
+      ],
+      "top5_ids": [
+        12607053,
+        44209392,
+        83887306,
+        4206964,
+        46461247
+      ],
+      "top5_names": [
+        "Waboku",
+        "Castle Walls",
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Trap Master"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 257.61
+    },
+    {
+      "qid": "c-025",
+      "query": "spell that restores health",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        84257640
+      ],
+      "top5_ids": [
+        84257640,
+        37120512,
+        19159413,
+        72892473,
+        53129443
+      ],
+      "top5_names": [
+        "Dian Keto the Cure Master",
+        "Sword of Dark Destruction",
+        "De-Spell",
+        "Card Destruction",
+        "Dark Hole"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 194.11
+    },
+    {
+      "qid": "c-026",
+      "query": "insect that kills a monster when it is flipped face-up",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        54652250
+      ],
+      "top5_ids": [
+        54652250,
+        66788016,
+        4206964,
+        44209392,
+        51482758
+      ],
+      "top5_names": [
+        "Man-Eater Bug",
+        "Fissure",
+        "Trap Hole",
+        "Castle Walls",
+        "Remove Trap"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 221.14
+    },
+    {
+      "qid": "c-027",
+      "query": "monster whose flip effect gets rid of a trap",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        46461247
+      ],
+      "top5_ids": [
+        46461247,
+        4206964,
+        54652250,
+        12607053,
+        83887306
+      ],
+      "top5_names": [
+        "Trap Master",
+        "Trap Hole",
+        "Man-Eater Bug",
+        "Waboku",
+        "Two-Pronged Attack"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 207.54
+    },
+    {
+      "qid": "c-028",
+      "query": "defender that bounces the monster attacking it back to the hand",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        13945283
+      ],
+      "top5_ids": [
+        13945283,
+        83887306,
+        41218256,
+        68005187,
+        12607053
+      ],
+      "top5_names": [
+        "Wall of Illusion",
+        "Two-Pronged Attack",
+        "Claw Reacher",
+        "Soul Exchange",
+        "Waboku"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 211.06
+    },
+    {
+      "qid": "c-029",
+      "query": "trap that boosts one monster's defense for the rest of the turn",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        44209392
+      ],
+      "top5_ids": [
+        12607053,
+        44209392,
+        4206964,
+        83887306,
+        50045299
+      ],
+      "top5_names": [
+        "Waboku",
+        "Castle Walls",
+        "Trap Hole",
+        "Two-Pronged Attack",
+        "Dragon Capture Jar"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 263.52
+    },
+    {
+      "qid": "c-032",
+      "query": "which traps could the opponent use when I attack",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        12607053,
+        44209392,
+        83887306
+      ],
+      "top5_ids": [
+        83887306,
+        4206964,
+        12607053,
+        50045299,
+        66788016
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Waboku",
+        "Dragon Capture Jar",
+        "Fissure"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.3333,
+      "recall@5": 0.6667,
+      "recall@10": 1.0,
+      "latency_ms": 236.66
+    },
+    {
+      "qid": "c-033",
+      "query": "what could destroy one of my face-down spell or trap cards",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        19159413,
+        46461247
+      ],
+      "top5_ids": [
+        51482758,
+        19159413,
+        46461247,
+        66788016,
+        83887306
+      ],
+      "top5_names": [
+        "Remove Trap",
+        "De-Spell",
+        "Trap Master",
+        "Fissure",
+        "Two-Pronged Attack"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 231.18
+    },
+    {
+      "qid": "c-036",
+      "query": "spellcaster monsters",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        15025844,
+        46986414,
+        93221206
+      ],
+      "top5_ids": [
+        59197169,
+        91595718,
+        93221206,
+        15025844,
+        46986414
+      ],
+      "top5_names": [
+        "Yami",
+        "Book of Secret Arts",
+        "Ancient Elf",
+        "Mystical Elf",
+        "Dark Magician"
+      ],
+      "rr": 0.3333,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 165.64
+    },
+    {
+      "qid": "c-037",
+      "query": "level 7 monsters that need two tributes",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        6368038,
+        46986414
+      ],
+      "top5_ids": [
+        68005187,
+        83887306,
+        41218256,
+        54652250,
+        6368038
+      ],
+      "top5_names": [
+        "Soul Exchange",
+        "Two-Pronged Attack",
+        "Claw Reacher",
+        "Man-Eater Bug",
+        "Gaia The Fierce Knight"
+      ],
+      "rr": 0.2,
+      "recall@1": 0.0,
+      "recall@5": 0.5,
+      "recall@10": 1.0,
+      "latency_ms": 201.68
+    },
+    {
+      "qid": "c-038",
+      "query": "dragon monsters",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        28279543,
+        87796900
+      ],
+      "top5_ids": [
+        50045299,
+        28279543,
+        66672569,
+        87796900,
+        41218256
+      ],
+      "top5_names": [
+        "Dragon Capture Jar",
+        "Curse of Dragon",
+        "Dragon Zombie",
+        "Winged Dragon, Guardian of the Fortress #1",
+        "Claw Reacher"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 185.52
+    },
+    {
+      "qid": "c-040",
+      "query": "monsters with 1600 ATK or more that need no tribute",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        13429800,
+        23115241,
+        66672569
+      ],
+      "top5_ids": [
+        4206964,
+        68005187,
+        66672569,
+        46474915,
+        16972957
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Soul Exchange",
+        "Dragon Zombie",
+        "Magical Ghost",
+        "Doma The Angel of Silence"
+      ],
+      "rr": 0.3333,
+      "recall@1": 0.0,
+      "recall@5": 0.3333,
+      "recall@10": 0.6667,
+      "latency_ms": 217.88
+    },
+    {
+      "qid": "c-042",
+      "query": "judgeman",
+      "type": "name",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        30113682
+      ],
+      "top5_ids": [
+        30113682,
+        34627841,
+        75499502,
+        24611934,
+        54098121
+      ],
+      "top5_names": [
+        "Judge Man",
+        "Kaibaman",
+        "Master & Expert",
+        "Ryu-Kishin Powered",
+        "Mysterious Puppeteer"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 162.37
+    },
+    {
+      "qid": "c-043",
+      "query": "ryu kishin powered",
+      "type": "name",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        24611934
+      ],
+      "top5_ids": [
+        24611934,
+        15303296,
+        1184620,
+        81057959,
+        89631139
+      ],
+      "top5_names": [
+        "Ryu-Kishin Powered",
+        "Ryu-Kishin",
+        "Kojikocy",
+        "D. Human",
+        "Blue-Eyes White Dragon"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 176.94
+    },
+    {
+      "qid": "c-046",
+      "query": "rude kaiser",
+      "type": "name",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        26378150
+      ],
+      "top5_ids": [
+        26378150,
+        75499502,
+        91939608,
+        24611934,
+        97590747
+      ],
+      "top5_names": [
+        "Rude Kaiser",
+        "Master & Expert",
+        "Rogue Doll",
+        "Ryu-Kishin Powered",
+        "La Jinn the Mystical Genie of the Lamp"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 168.8
+    },
+    {
+      "qid": "c-048",
+      "query": "celtic guardian",
+      "type": "name",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        91152256
+      ],
+      "top5_ids": [
+        91152256,
+        87796900,
+        93221206,
+        15025844,
+        86325596
+      ],
+      "top5_names": [
+        "Celtic Guardian",
+        "Winged Dragon, Guardian of the Fortress #1",
+        "Ancient Elf",
+        "Mystical Elf",
+        "Baron of the Fiend Sword"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 171.31
+    },
+    {
+      "qid": "c-050",
+      "query": "the winged dragon guardian of the fortress",
+      "type": "name",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        87796900
+      ],
+      "top5_ids": [
+        87796900,
+        91152256,
+        28279543,
+        50045299,
+        66672569
+      ],
+      "top5_names": [
+        "Winged Dragon, Guardian of the Fortress #1",
+        "Celtic Guardian",
+        "Curse of Dragon",
+        "Dragon Capture Jar",
+        "Dragon Zombie"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 186.96
+    },
+    {
+      "qid": "c-051",
+      "query": "dian keto",
+      "type": "name",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        84257640
+      ],
+      "top5_ids": [
+        84257640,
+        23115241,
+        93221206,
+        47060154,
+        91152256
+      ],
+      "top5_names": [
+        "Dian Keto the Cure Master",
+        "X-Saber Anu Piranha",
+        "Ancient Elf",
+        "Mystic Clown",
+        "Celtic Guardian"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 177.94
+    },
+    {
+      "qid": "c-052",
+      "query": "man eater bug",
+      "type": "name",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        54652250
+      ],
+      "top5_ids": [
+        54652250,
+        47060154,
+        41392891,
+        36304921,
+        46474915
+      ],
+      "top5_names": [
+        "Man-Eater Bug",
+        "Mystic Clown",
+        "Feral Imp",
+        "Witty Phantom",
+        "Magical Ghost"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 177.97
+    },
+    {
+      "qid": "c-053",
+      "query": "trap that pumps up one monster's attack for this turn only",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        17814387
+      ],
+      "top5_ids": [
+        17814387,
+        83887306,
+        4206964,
+        24068492,
+        66788016
+      ],
+      "top5_names": [
+        "Reinforcements",
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Just Desserts",
+        "Fissure"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 226.64
+    },
+    {
+      "qid": "c-055",
+      "query": "spell that wipes out every monster, mine and the opponent's",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        53129443
+      ],
+      "top5_ids": [
+        66788016,
+        83887306,
+        4206964,
+        53129443,
+        16226786
+      ],
+      "top5_names": [
+        "Fissure",
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Dark Hole",
+        "Night Assailant"
+      ],
+      "rr": 0.25,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 219.26
+    },
+    {
+      "qid": "c-056",
+      "query": "spell that kills the weakest face-up monster on my side",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        66788016
+      ],
+      "top5_ids": [
+        66788016,
+        19159413,
+        17814387,
+        51482758,
+        83887306
+      ],
+      "top5_names": [
+        "Fissure",
+        "De-Spell",
+        "Reinforcements",
+        "Remove Trap",
+        "Two-Pronged Attack"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 218.29
+    },
+    {
+      "qid": "c-057",
+      "query": "spell that checks a set card and breaks it only if it is a spell",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        19159413
+      ],
+      "top5_ids": [
+        19159413,
+        51482758,
+        42703248,
+        66788016,
+        53129443
+      ],
+      "top5_names": [
+        "De-Spell",
+        "Remove Trap",
+        "Giant Trunade",
+        "Fissure",
+        "Dark Hole"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 231.79
+    },
+    {
+      "qid": "c-058",
+      "query": "spell whose only job is getting rid of a trap",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        51482758
+      ],
+      "top5_ids": [
+        51482758,
+        19159413,
+        42703248,
+        5318639,
+        4206964
+      ],
+      "top5_names": [
+        "Remove Trap",
+        "De-Spell",
+        "Giant Trunade",
+        "Mystical Space Typhoon",
+        "Trap Hole"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 203.86
+    },
+    {
+      "qid": "c-060",
+      "query": "small warrior that sacrifices itself to bring out Kaiba's ace dragon",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        34627841
+      ],
+      "top5_ids": [
+        34627841,
+        81057959,
+        67724379,
+        89631139,
+        1184620
+      ],
+      "top5_names": [
+        "Kaibaman",
+        "D. Human",
+        "Koumori Dragon",
+        "Blue-Eyes White Dragon",
+        "Kojikocy"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 220.53
+    },
+    {
+      "qid": "c-062",
+      "query": "monster that, thrown away from the hand, gets another flip monster back",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        16226786
+      ],
+      "top5_ids": [
+        16226786,
+        4206964,
+        26378150,
+        54098121,
+        6285791
+      ],
+      "top5_names": [
+        "Night Assailant",
+        "Trap Hole",
+        "Rude Kaiser",
+        "Mysterious Puppeteer",
+        "The Wicked Worm Beast"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 216.14
+    },
+    {
+      "qid": "c-063",
+      "query": "card that lets the opponent reuse a monster from my discard pile",
+      "type": "descriptive",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        83764719
+      ],
+      "top5_ids": [
+        16226786,
+        83887306,
+        4206964,
+        24068492,
+        66788016
+      ],
+      "top5_names": [
+        "Night Assailant",
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Just Desserts",
+        "Fissure"
+      ],
+      "rr": 0.125,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 1.0,
+      "latency_ms": 216.8
+    },
+    {
+      "qid": "c-067",
+      "query": "trap that keeps monsters alive through every fight until the turn is over",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        12607053
+      ],
+      "top5_ids": [
+        12607053,
+        44209392,
+        83887306,
+        4206964,
+        50045299
+      ],
+      "top5_names": [
+        "Waboku",
+        "Castle Walls",
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Dragon Capture Jar"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 223.79
+    },
+    {
+      "qid": "c-070",
+      "query": "spell that takes care of a trap that has been flipped open",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        51482758
+      ],
+      "top5_ids": [
+        46461247,
+        4206964,
+        51482758,
+        19159413,
+        77622396
+      ],
+      "top5_names": [
+        "Trap Master",
+        "Trap Hole",
+        "Remove Trap",
+        "De-Spell",
+        "Reverse Trap"
+      ],
+      "rr": 0.3333,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 206.89
+    },
+    {
+      "qid": "c-071",
+      "query": "trap that kills two of my own monsters to destroy one of the enemy's",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        83887306
+      ],
+      "top5_ids": [
+        83887306,
+        12607053,
+        4206964,
+        66788016,
+        46461247
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Waboku",
+        "Trap Hole",
+        "Fissure",
+        "Trap Master"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 230.72
+    },
+    {
+      "qid": "c-074",
+      "query": "small monster that takes out a creature of your choice once it is revealed",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        54652250
+      ],
+      "top5_ids": [
+        66788016,
+        83887306,
+        12607053,
+        13945283,
+        54652250
+      ],
+      "top5_names": [
+        "Fissure",
+        "Two-Pronged Attack",
+        "Waboku",
+        "Wall of Illusion",
+        "Man-Eater Bug"
+      ],
+      "rr": 0.2,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 233.07
+    },
+    {
+      "qid": "c-075",
+      "query": "trap that hardens a monster's guard for one turn",
+      "type": "descriptive",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        44209392
+      ],
+      "top5_ids": [
+        44209392,
+        12607053,
+        4206964,
+        83887306,
+        68005187
+      ],
+      "top5_names": [
+        "Castle Walls",
+        "Waboku",
+        "Trap Hole",
+        "Two-Pronged Attack",
+        "Soul Exchange"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 215.27
+    },
+    {
+      "qid": "c-076",
+      "query": "fiend monsters",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        15303296,
+        16226786,
+        24611934,
+        47060154,
+        63308047,
+        89494469,
+        97590747
+      ],
+      "top5_ids": [
+        16226786,
+        15303296,
+        63308047,
+        89494469,
+        97360116
+      ],
+      "top5_names": [
+        "Night Assailant",
+        "Ryu-Kishin",
+        "Terra the Terrible",
+        "Dark Titan of Terror",
+        "Unknown Warrior of Fiend"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.1429,
+      "recall@5": 0.5714,
+      "recall@10": 1.0,
+      "latency_ms": 165.26
+    },
+    {
+      "qid": "c-077",
+      "query": "warrior type monsters of level 4 or lower",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        1184620,
+        34627841,
+        54098121,
+        81057959,
+        97360116
+      ],
+      "top5_ids": [
+        5053103,
+        54098121,
+        1184620,
+        81057959,
+        45121025
+      ],
+      "top5_names": [
+        "Battle Ox",
+        "Mysterious Puppeteer",
+        "Kojikocy",
+        "D. Human",
+        "Ogre of the Black Shadow"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 0.6,
+      "recall@10": 0.8,
+      "latency_ms": 191.43
+    },
+    {
+      "qid": "c-078",
+      "query": "dark attribute monsters of level 3",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        15303296,
+        16226786,
+        97360116
+      ],
+      "top5_ids": [
+        15303296,
+        97360116,
+        16226786,
+        63308047,
+        89494469
+      ],
+      "top5_names": [
+        "Ryu-Kishin",
+        "Unknown Warrior of Fiend",
+        "Night Assailant",
+        "Terra the Terrible",
+        "Dark Titan of Terror"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.3333,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 190.98
+    },
+    {
+      "qid": "c-079",
+      "query": "monsters with exactly 1500 ATK",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        1184620,
+        1784619,
+        47060154,
+        67724379,
+        73481154
+      ],
+      "top5_ids": [
+        54098121,
+        26378150,
+        47060154,
+        67724379,
+        73481154
+      ],
+      "top5_names": [
+        "Mysterious Puppeteer",
+        "Rude Kaiser",
+        "Mystic Clown",
+        "Koumori Dragon",
+        "Destroyer Golem"
+      ],
+      "rr": 0.3333,
+      "recall@1": 0.0,
+      "recall@5": 0.6,
+      "recall@10": 1.0,
+      "latency_ms": 187.43
+    },
+    {
+      "qid": "c-081",
+      "query": "spell cards",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        5318639,
+        19159413,
+        42703248,
+        51482758,
+        53129443,
+        66788016,
+        83764719
+      ],
+      "top5_ids": [
+        19159413,
+        42703248,
+        4614116,
+        86318356,
+        66788016
+      ],
+      "top5_names": [
+        "De-Spell",
+        "Giant Trunade",
+        "Dark Energy",
+        "Sogen",
+        "Fissure"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.1429,
+      "recall@5": 0.4286,
+      "recall@10": 1.0,
+      "latency_ms": 159.1
+    },
+    {
+      "qid": "c-082",
+      "query": "monster with 3000 ATK",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        89631139
+      ],
+      "top5_ids": [
+        4206964,
+        89631139,
+        26378150,
+        54098121,
+        5053103
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Blue-Eyes White Dragon",
+        "Rude Kaiser",
+        "Mysterious Puppeteer",
+        "Battle Ox"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 180.13
+    },
+    {
+      "qid": "c-084",
+      "query": "monsters with less than 1000 ATK",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        16226786,
+        34627841
+      ],
+      "top5_ids": [
+        4206964,
+        17814387,
+        54098121,
+        5053103,
+        86318356
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Reinforcements",
+        "Mysterious Puppeteer",
+        "Battle Ox",
+        "Sogen"
+      ],
+      "rr": 0.0,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "latency_ms": 178.89
+    },
+    {
+      "qid": "c-086",
+      "query": "level 6 monsters",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        30113682,
+        31122090
+      ],
+      "top5_ids": [
+        31122090,
+        26378150,
+        10202894,
+        54098121,
+        30113682
+      ],
+      "top5_names": [
+        "Gyakutenno Megami",
+        "Rude Kaiser",
+        "Skull Red Bird",
+        "Mysterious Puppeteer",
+        "Judge Man"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.5,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 179.36
+    },
+    {
+      "qid": "c-090",
+      "query": "monsters with less than 1000 DEF",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        1784619,
+        6285791,
+        15303296,
+        16226786,
+        34627841,
+        97360116
+      ],
+      "top5_ids": [
+        5053103,
+        54098121,
+        97360116,
+        86318356,
+        15303296
+      ],
+      "top5_names": [
+        "Battle Ox",
+        "Mysterious Puppeteer",
+        "Unknown Warrior of Fiend",
+        "Sogen",
+        "Ryu-Kishin"
+      ],
+      "rr": 0.3333,
+      "recall@1": 0.0,
+      "recall@5": 0.3333,
+      "recall@10": 0.3333,
+      "latency_ms": 173.6
+    },
+    {
+      "qid": "c-091",
+      "query": "rock type monster",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        73481154
+      ],
+      "top5_ids": [
+        73481154,
+        26378150,
+        75499502,
+        5053103,
+        10202894
+      ],
+      "top5_names": [
+        "Destroyer Golem",
+        "Rude Kaiser",
+        "Master & Expert",
+        "Battle Ox",
+        "Skull Red Bird"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 171.2
+    },
+    {
+      "qid": "c-092",
+      "query": "dinosaur monster",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        1784619
+      ],
+      "top5_ids": [
+        1784619,
+        10202894,
+        26378150,
+        75499502,
+        15303296
+      ],
+      "top5_names": [
+        "Uraby",
+        "Skull Red Bird",
+        "Rude Kaiser",
+        "Master & Expert",
+        "Ryu-Kishin"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 180.15
+    },
+    {
+      "qid": "c-094",
+      "query": "dark fiends of level 4",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        24611934,
+        47060154,
+        63308047,
+        89494469,
+        97590747
+      ],
+      "top5_ids": [
+        24611934,
+        89494469,
+        63308047,
+        47060154,
+        97590747
+      ],
+      "top5_names": [
+        "Ryu-Kishin Powered",
+        "Dark Titan of Terror",
+        "Terra the Terrible",
+        "Mystic Clown",
+        "La Jinn the Mystical Genie of the Lamp"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.2,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 197.79
+    },
+    {
+      "qid": "c-096",
+      "query": "monsters whose DEF is higher than their ATK",
+      "type": "attribute",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        16226786,
+        31122090,
+        34627841,
+        45121025,
+        54098121,
+        63308047
+      ],
+      "top5_ids": [
+        86318356,
+        4614116,
+        26378150,
+        54098121,
+        10202894
+      ],
+      "top5_names": [
+        "Sogen",
+        "Dark Energy",
+        "Rude Kaiser",
+        "Mysterious Puppeteer",
+        "Skull Red Bird"
+      ],
+      "rr": 0.25,
+      "recall@1": 0.0,
+      "recall@5": 0.1667,
+      "recall@10": 0.3333,
+      "latency_ms": 211.84
+    },
+    {
+      "qid": "c-098",
+      "query": "level 5 monsters",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        16972957,
+        28279543
+      ],
+      "top5_ids": [
+        28279543,
+        16972957,
+        46474915,
+        41218256,
+        36304921
+      ],
+      "top5_names": [
+        "Curse of Dragon",
+        "Doma The Angel of Silence",
+        "Magical Ghost",
+        "Claw Reacher",
+        "Witty Phantom"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.5,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 182.37
+    },
+    {
+      "qid": "c-099",
+      "query": "light monsters",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        15025844,
+        93221206
+      ],
+      "top5_ids": [
+        36304921,
+        37120512,
+        46474915,
+        41218256,
+        93221206
+      ],
+      "top5_names": [
+        "Witty Phantom",
+        "Sword of Dark Destruction",
+        "Magical Ghost",
+        "Claw Reacher",
+        "Ancient Elf"
+      ],
+      "rr": 0.2,
+      "recall@1": 0.0,
+      "recall@5": 0.5,
+      "recall@10": 1.0,
+      "latency_ms": 172.11
+    },
+    {
+      "qid": "c-100",
+      "query": "monsters with 2000 or more DEF",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        6368038,
+        13039848,
+        15025844,
+        46986414
+      ],
+      "top5_ids": [
+        13039848,
+        28279543,
+        15025844,
+        59197169,
+        91595718
+      ],
+      "top5_names": [
+        "Giant Soldier of Stone",
+        "Curse of Dragon",
+        "Mystical Elf",
+        "Yami",
+        "Book of Secret Arts"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.25,
+      "recall@5": 0.5,
+      "recall@10": 0.5,
+      "latency_ms": 196.73
+    },
+    {
+      "qid": "c-101",
+      "query": "water attribute monster",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        13429800
+      ],
+      "top5_ids": [
+        13429800,
+        90357090,
+        41218256,
+        54652250,
+        13945283
+      ],
+      "top5_names": [
+        "Great White",
+        "Silver Fang",
+        "Claw Reacher",
+        "Man-Eater Bug",
+        "Wall of Illusion"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 160.69
+    },
+    {
+      "qid": "c-104",
+      "query": "trap cards in the deck",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        4206964,
+        12607053,
+        44209392,
+        83887306
+      ],
+      "top5_ids": [
+        83887306,
+        46461247,
+        4206964,
+        12607053,
+        77622396
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Trap Master",
+        "Trap Hole",
+        "Waboku",
+        "Reverse Trap"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.25,
+      "recall@5": 0.75,
+      "recall@10": 1.0,
+      "latency_ms": 176.33
+    },
+    {
+      "qid": "c-105",
+      "query": "spell cards in the deck",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        19159413,
+        51482758,
+        53129443,
+        66788016,
+        84257640
+      ],
+      "top5_ids": [
+        72892473,
+        19159413,
+        91595718,
+        66788016,
+        59197169
+      ],
+      "top5_names": [
+        "Card Destruction",
+        "De-Spell",
+        "Book of Secret Arts",
+        "Fissure",
+        "Yami"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 0.4,
+      "recall@10": 1.0,
+      "latency_ms": 172.66
+    },
+    {
+      "qid": "c-106",
+      "query": "dark monsters with 1500 ATK or more",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        16972957,
+        28279543,
+        46986414,
+        47060154,
+        66672569,
+        86325596
+      ],
+      "top5_ids": [
+        47060154,
+        37120512,
+        28279543,
+        41218256,
+        4206964
+      ],
+      "top5_names": [
+        "Mystic Clown",
+        "Sword of Dark Destruction",
+        "Curse of Dragon",
+        "Claw Reacher",
+        "Trap Hole"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.1667,
+      "recall@5": 0.3333,
+      "recall@10": 0.5,
+      "latency_ms": 201.82
+    },
+    {
+      "qid": "c-108",
+      "query": "flip effect monsters",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        46461247,
+        54652250
+      ],
+      "top5_ids": [
+        54652250,
+        4206964,
+        46461247,
+        13945283,
+        68005187
+      ],
+      "top5_names": [
+        "Man-Eater Bug",
+        "Trap Hole",
+        "Trap Master",
+        "Wall of Illusion",
+        "Soul Exchange"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.5,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 201.41
+    },
+    {
+      "qid": "c-109",
+      "query": "fish, beast or rock monsters",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        13039848,
+        13429800,
+        90357090
+      ],
+      "top5_ids": [
+        13039848,
+        13429800,
+        90357090,
+        41218256,
+        59197169
+      ],
+      "top5_names": [
+        "Giant Soldier of Stone",
+        "Great White",
+        "Silver Fang",
+        "Claw Reacher",
+        "Yami"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.3333,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 197.58
+    },
+    {
+      "qid": "c-111",
+      "query": "level 4 earth monsters",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        23115241,
+        91152256
+      ],
+      "top5_ids": [
+        91152256,
+        54652250,
+        36304921,
+        23115241,
+        13945283
+      ],
+      "top5_names": [
+        "Celtic Guardian",
+        "Man-Eater Bug",
+        "Witty Phantom",
+        "X-Saber Anu Piranha",
+        "Wall of Illusion"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.5,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 193.39
+    },
+    {
+      "qid": "c-112",
+      "query": "fairy monster",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        16972957
+      ],
+      "top5_ids": [
+        59197169,
+        16972957,
+        90357090,
+        47060154,
+        46474915
+      ],
+      "top5_names": [
+        "Yami",
+        "Doma The Angel of Silence",
+        "Silver Fang",
+        "Mystic Clown",
+        "Magical Ghost"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 200.92
+    },
+    {
+      "qid": "c-113",
+      "query": "monsters with exactly 1300 ATK",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        13039848,
+        41392891,
+        46474915
+      ],
+      "top5_ids": [
+        46474915,
+        36304921,
+        13039848,
+        41392891,
+        4206964
+      ],
+      "top5_names": [
+        "Magical Ghost",
+        "Witty Phantom",
+        "Giant Soldier of Stone",
+        "Feral Imp",
+        "Trap Hole"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.3333,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 202.32
+    },
+    {
+      "qid": "c-114",
+      "query": "dragon or zombie monsters of level 4 or less",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        46474915,
+        66672569,
+        87796900
+      ],
+      "top5_ids": [
+        66672569,
+        46474915,
+        87796900,
+        28279543,
+        36304921
+      ],
+      "top5_names": [
+        "Dragon Zombie",
+        "Magical Ghost",
+        "Winged Dragon, Guardian of the Fortress #1",
+        "Curse of Dragon",
+        "Witty Phantom"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.3333,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 225.01
+    },
+    {
+      "qid": "c-115",
+      "query": "monsters whose DEF is higher than their ATK",
+      "type": "attribute",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        13039848,
+        13945283,
+        15025844,
+        41392891,
+        46461247,
+        46474915,
+        54652250
+      ],
+      "top5_ids": [
+        91595718,
+        59197169,
+        37120512,
+        41218256,
+        90357090
+      ],
+      "top5_names": [
+        "Book of Secret Arts",
+        "Yami",
+        "Sword of Dark Destruction",
+        "Claw Reacher",
+        "Silver Fang"
+      ],
+      "rr": 0.1667,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.5714,
+      "latency_ms": 220.45
+    },
+    {
+      "qid": "c-116",
+      "query": "can the opponent summon a monster my Dark Magician (2500 ATK) cannot beat in battle",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        89631139
+      ],
+      "top5_ids": [
+        4206964,
+        54098121,
+        16226786,
+        66788016,
+        24611934
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Mysterious Puppeteer",
+        "Night Assailant",
+        "Fissure",
+        "Ryu-Kishin Powered"
+      ],
+      "rr": 0.0,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "latency_ms": 251.06
+    },
+    {
+      "qid": "c-117",
+      "query": "which of the opponent's monsters could my Celtic Guardian (1400 ATK) destroy if they are in attack position",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        15303296,
+        16226786,
+        17985575,
+        34627841,
+        45121025,
+        54098121,
+        63308047,
+        75499502,
+        81057959,
+        89494469,
+        97360116
+      ],
+      "top5_ids": [
+        4206964,
+        66788016,
+        16226786,
+        83887306,
+        5053103
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Fissure",
+        "Night Assailant",
+        "Two-Pronged Attack",
+        "Battle Ox"
+      ],
+      "rr": 0.3333,
+      "recall@1": 0.0,
+      "recall@5": 0.0909,
+      "recall@10": 0.2727,
+      "latency_ms": 254.09
+    },
+    {
+      "qid": "c-118",
+      "query": "what could the opponent use to get rid of my set trap before attacking",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        5318639,
+        42703248
+      ],
+      "top5_ids": [
+        83887306,
+        4206964,
+        24068492,
+        51482758,
+        19159413
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Just Desserts",
+        "Remove Trap",
+        "De-Spell"
+      ],
+      "rr": 0.1111,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 1.0,
+      "latency_ms": 231.18
+    },
+    {
+      "qid": "c-119",
+      "query": "could the opponent gain life points",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        54098121
+      ],
+      "top5_ids": [
+        54098121,
+        24068492,
+        86318356,
+        17814387,
+        66788016
+      ],
+      "top5_names": [
+        "Mysterious Puppeteer",
+        "Just Desserts",
+        "Sogen",
+        "Reinforcements",
+        "Fissure"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 204.69
+    },
+    {
+      "qid": "c-120",
+      "query": "which opponent cards could destroy my Mystical Elf in face-up defense position",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        16226786,
+        30113682,
+        53129443,
+        66788016,
+        83887306,
+        89631139
+      ],
+      "top5_ids": [
+        66788016,
+        5318639,
+        83887306,
+        51482758,
+        17814387
+      ],
+      "top5_names": [
+        "Fissure",
+        "Mystical Space Typhoon",
+        "Two-Pronged Attack",
+        "Remove Trap",
+        "Reinforcements"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.1667,
+      "recall@5": 0.3333,
+      "recall@10": 0.5,
+      "latency_ms": 237.14
+    },
+    {
+      "qid": "c-122",
+      "query": "what could punish me for summoning a strong monster",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        4206964,
+        83887306
+      ],
+      "top5_ids": [
+        54098121,
+        43973174,
+        4206964,
+        24068492,
+        83764719
+      ],
+      "top5_names": [
+        "Mysterious Puppeteer",
+        "The Flute of Summoning Dragon",
+        "Trap Hole",
+        "Just Desserts",
+        "Monster Reborn"
+      ],
+      "rr": 0.3333,
+      "recall@1": 0.0,
+      "recall@5": 0.5,
+      "recall@10": 1.0,
+      "latency_ms": 192.45
+    },
+    {
+      "qid": "c-123",
+      "query": "which opponent monsters would survive an attack from my Gaia The Fierce Knight (2300 ATK) in defense position",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        89631139
+      ],
+      "top5_ids": [
+        4206964,
+        83887306,
+        66788016,
+        30113682,
+        16226786
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Two-Pronged Attack",
+        "Fissure",
+        "Judge Man",
+        "Night Assailant"
+      ],
+      "rr": 0.0,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "latency_ms": 263.29
+    },
+    {
+      "qid": "c-125",
+      "query": "which opponent cards could destroy my attacking monster with an effect during my battle phase",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        16226786,
+        83887306
+      ],
+      "top5_ids": [
+        16226786,
+        83887306,
+        4206964,
+        66788016,
+        24068492
+      ],
+      "top5_names": [
+        "Night Assailant",
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Fissure",
+        "Just Desserts"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.5,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 233.04
+    },
+    {
+      "qid": "c-127",
+      "query": "which opponent card reacts when I flip summon a monster",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        4206964,
+        54098121
+      ],
+      "top5_ids": [
+        4206964,
+        16226786,
+        54098121,
+        83887306,
+        66788016
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Night Assailant",
+        "Mysterious Puppeteer",
+        "Two-Pronged Attack",
+        "Fissure"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.5,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 210.68
+    },
+    {
+      "qid": "c-128",
+      "query": "the opponent controls two monsters: what trap could they use to destroy my best monster",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        83887306
+      ],
+      "top5_ids": [
+        83887306,
+        4206964,
+        24068492,
+        66788016,
+        16226786
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Trap Hole",
+        "Just Desserts",
+        "Fissure",
+        "Night Assailant"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 248.2
+    },
+    {
+      "qid": "c-130",
+      "query": "what can the opponent use to clear my whole backrow at once",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        42703248
+      ],
+      "top5_ids": [
+        83887306,
+        24068492,
+        4206964,
+        66788016,
+        16226786
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Just Desserts",
+        "Trap Hole",
+        "Fissure",
+        "Night Assailant"
+      ],
+      "rr": 0.0,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "latency_ms": 234.26
+    },
+    {
+      "qid": "c-132",
+      "query": "which opponent monsters would tie with my Great White (1600 ATK)",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        24611934,
+        91939608
+      ],
+      "top5_ids": [
+        26378150,
+        24611934,
+        66788016,
+        4206964,
+        54098121
+      ],
+      "top5_names": [
+        "Rude Kaiser",
+        "Ryu-Kishin Powered",
+        "Fissure",
+        "Trap Hole",
+        "Mysterious Puppeteer"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 0.5,
+      "recall@10": 1.0,
+      "latency_ms": 236.71
+    },
+    {
+      "qid": "c-133",
+      "query": "is there anything that stops me from targeting the opponent's dragons with Man-Eater Bug",
+      "type": "functional",
+      "pool": "kaiba",
+      "llm_drafted": true,
+      "relevant_ids": [
+        17985575
+      ],
+      "top5_ids": [
+        47060154,
+        16226786,
+        4206964,
+        17985575,
+        24068492
+      ],
+      "top5_names": [
+        "Mystic Clown",
+        "Night Assailant",
+        "Trap Hole",
+        "Lord of D.",
+        "Just Desserts"
+      ],
+      "rr": 0.25,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 278.16
+    },
+    {
+      "qid": "c-134",
+      "query": "can the opponent summon a monster that beats my Judge Man (2200 ATK) in battle",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        6368038,
+        46986414
+      ],
+      "top5_ids": [
+        4206964,
+        66788016,
+        68005187,
+        12607053,
+        41218256
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Fissure",
+        "Soul Exchange",
+        "Waboku",
+        "Claw Reacher"
+      ],
+      "rr": 0.1111,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.5,
+      "latency_ms": 268.6
+    },
+    {
+      "qid": "c-135",
+      "query": "which opponent monsters could beat my Rogue Doll (1600 ATK) when they attack it",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        6368038,
+        23115241,
+        28279543,
+        46986414
+      ],
+      "top5_ids": [
+        4206964,
+        41218256,
+        66788016,
+        47060154,
+        46474915
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Claw Reacher",
+        "Fissure",
+        "Mystic Clown",
+        "Magical Ghost"
+      ],
+      "rr": 0.0,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "latency_ms": 261.55
+    },
+    {
+      "qid": "c-136",
+      "query": "what could stop my attack from dealing damage",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        12607053,
+        83887306
+      ],
+      "top5_ids": [
+        47060154,
+        12607053,
+        83887306,
+        13945283,
+        66788016
+      ],
+      "top5_names": [
+        "Mystic Clown",
+        "Waboku",
+        "Two-Pronged Attack",
+        "Wall of Illusion",
+        "Fissure"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 198.06
+    },
+    {
+      "qid": "c-137",
+      "query": "could the opponent heal",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        84257640
+      ],
+      "top5_ids": [
+        12607053,
+        66788016,
+        83887306,
+        68005187,
+        41218256
+      ],
+      "top5_names": [
+        "Waboku",
+        "Fissure",
+        "Two-Pronged Attack",
+        "Soul Exchange",
+        "Claw Reacher"
+      ],
+      "rr": 0.0,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "latency_ms": 171.62
+    },
+    {
+      "qid": "c-138",
+      "query": "which opponent card can send my attacking monster back to my hand",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        13945283
+      ],
+      "top5_ids": [
+        13945283,
+        83887306,
+        68005187,
+        12607053,
+        4206964
+      ],
+      "top5_names": [
+        "Wall of Illusion",
+        "Two-Pronged Attack",
+        "Soul Exchange",
+        "Waboku",
+        "Trap Hole"
+      ],
+      "rr": 1.0,
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 230.28
+    },
+    {
+      "qid": "c-139",
+      "query": "how could the opponent get rid of my Reinforcements that I set",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        46461247
+      ],
+      "top5_ids": [
+        83887306,
+        68005187,
+        12607053,
+        66788016,
+        4206964
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Soul Exchange",
+        "Waboku",
+        "Fissure",
+        "Trap Hole"
+      ],
+      "rr": 0.1667,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 1.0,
+      "latency_ms": 225.41
+    },
+    {
+      "qid": "c-141",
+      "query": "which opponent monsters can block my La Jinn (1800 ATK) in defense position without being destroyed",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        6368038,
+        13039848,
+        13945283,
+        15025844,
+        46986414
+      ],
+      "top5_ids": [
+        4206964,
+        66788016,
+        12607053,
+        37120512,
+        83887306
+      ],
+      "top5_names": [
+        "Trap Hole",
+        "Fissure",
+        "Waboku",
+        "Sword of Dark Destruction",
+        "Two-Pronged Attack"
+      ],
+      "rr": 0.0,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "latency_ms": 245.66
+    },
+    {
+      "qid": "c-142",
+      "query": "what can the opponent use to make their monster survive my attack",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        12607053,
+        44209392,
+        83887306
+      ],
+      "top5_ids": [
+        83887306,
+        12607053,
+        68005187,
+        4206964,
+        66788016
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Waboku",
+        "Soul Exchange",
+        "Trap Hole",
+        "Fissure"
+      ],
+      "rr": 1.0,
+      "recall@1": 0.3333,
+      "recall@5": 0.6667,
+      "recall@10": 0.6667,
+      "latency_ms": 237.94
+    },
+    {
+      "qid": "c-143",
+      "query": "can the opponent remove my monsters without attacking them",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        4206964,
+        53129443,
+        54652250,
+        66788016,
+        83887306
+      ],
+      "top5_ids": [
+        12607053,
+        83887306,
+        68005187,
+        66788016,
+        4206964
+      ],
+      "top5_names": [
+        "Waboku",
+        "Two-Pronged Attack",
+        "Soul Exchange",
+        "Fissure",
+        "Trap Hole"
+      ],
+      "rr": 0.5,
+      "recall@1": 0.0,
+      "recall@5": 0.6,
+      "recall@10": 1.0,
+      "latency_ms": 200.05
+    },
+    {
+      "qid": "c-144",
+      "query": "what could the opponent do against my set spell cards",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        19159413
+      ],
+      "top5_ids": [
+        66788016,
+        68005187,
+        19159413,
+        83887306,
+        12607053
+      ],
+      "top5_names": [
+        "Fissure",
+        "Soul Exchange",
+        "De-Spell",
+        "Two-Pronged Attack",
+        "Waboku"
+      ],
+      "rr": 0.3333,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 196.33
+    },
+    {
+      "qid": "c-145",
+      "query": "which opponent monsters could destroy my Judge Man set in defense position (1500 DEF)",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        6368038,
+        13429800,
+        16972957,
+        23115241,
+        28279543,
+        46986414,
+        66672569,
+        86325596
+      ],
+      "top5_ids": [
+        83887306,
+        37120512,
+        54652250,
+        12607053,
+        66788016
+      ],
+      "top5_names": [
+        "Two-Pronged Attack",
+        "Sword of Dark Destruction",
+        "Man-Eater Bug",
+        "Waboku",
+        "Fissure"
+      ],
+      "rr": 0.1,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.125,
+      "latency_ms": 252.34
+    },
+    {
+      "qid": "c-148",
+      "query": "which opponent monster would tie with my Kojikocy (1500 ATK)",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        47060154
+      ],
+      "top5_ids": [
+        66788016,
+        4206964,
+        41218256,
+        47060154,
+        28279543
+      ],
+      "top5_names": [
+        "Fissure",
+        "Trap Hole",
+        "Claw Reacher",
+        "Mystic Clown",
+        "Curse of Dragon"
+      ],
+      "rr": 0.25,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 242.6
+    },
+    {
+      "qid": "c-149",
+      "query": "which opponent monster would tie with my La Jinn (1800 ATK)",
+      "type": "functional",
+      "pool": "yugi",
+      "llm_drafted": true,
+      "relevant_ids": [
+        23115241
+      ],
+      "top5_ids": [
+        66788016,
+        4206964,
+        41218256,
+        23115241,
+        90357090
+      ],
+      "top5_names": [
+        "Fissure",
+        "Trap Hole",
+        "Claw Reacher",
+        "X-Saber Anu Piranha",
+        "Silver Fang"
+      ],
+      "rr": 0.25,
+      "recall@1": 0.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "latency_ms": 231.94
+    }
+  ]
+}
