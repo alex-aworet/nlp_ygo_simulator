@@ -50,7 +50,8 @@ In the git history, Prudhomme MBA's commits are under the name `dairo95`.
 - `RULES.md` is not a copy of the rulebook: it is our own text of the rules that the game engine applies,
   with the page of the rulebook and each simplification.
 - The exploration of the cards and the cleaning that it led to are in
-  [`notebooks/01_cards_eda.ipynb`](notebooks/01_cards_eda.ipynb).
+  [`notebooks/01_cards_eda.ipynb`](notebooks/01_cards_eda.ipynb). The test sets, the rules and the two decks
+  are explored in [`notebooks/03_testsets_rules_eda.ipynb`](notebooks/03_testsets_rules_eda.ipynb).
 - All texts are in English. The data contains no personal information.
 
 ## Models
@@ -298,7 +299,8 @@ data/rules/RULES.md   the rules of the game, corpus of check_rules
 data/testsets/        the frozen test sets
 data/annotation/      guidelines, queries, second annotation, human grades
 reports/              results and error analyses
-notebooks/            01: exploration of the cards; 02: figures of the results
+notebooks/            01: exploration of the cards; 02: figures of the results;
+                      03: exploration of the test sets, the rules and the decks
 ```
 
 ### Files of the agent
