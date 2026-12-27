@@ -19,7 +19,7 @@ from src.engine.player import play_game
 
 from .agent import AgentConfig, LLMAgent
 from .bots import RandomBot
-from .llm import DEFAULT_MODEL, LocalLLM
+from .llm import DEFAULT_MODEL, load_llm
 
 DECKS = ("data/decks/yugi_playable.json", "data/decks/kaiba_playable.json")
 
@@ -41,7 +41,7 @@ def main():
            f"{'_tools' if a.tools else ''}_{a.choice}_s{a.seed}")
     out = Path(a.out) / run
     out.mkdir(parents=True, exist_ok=True)
-    llm = LocalLLM(a.model, threads=a.threads)
+    llm = load_llm(a.model, threads=a.threads)
     agent = LLMAgent(llm, cfg, log_path=out / "decisions.jsonl")
     print(f"model {a.model} loaded in {llm.load_s:.1f} s; run {run}")
     decks = [load_deck(d) for d in DECKS]

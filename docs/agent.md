@@ -40,7 +40,9 @@ index returned to the engine, one JSON line written to results/agent_logs/<run>/
 
 **A local model, no API.** The weights run on the laptop CPU with Hugging Face `transformers`
 (PyTorch). Nothing leaves the machine and the results do not depend on a provider changing its
-model.
+model. Mistral Medium through the API (`src/agent/mistral.py`) was added later for
+machines without enough memory, and is now the default of the commands (`--model
+Qwen/Qwen2.5-1.5B-Instruct` gives the agent described here). No number in this document comes from it.
 
 **Qwen2.5-Instruct, 0.5B and 1.5B.** These are the instruction-tuned models used in the course
 labs (TP9 with the 0.5B, TP10 RAG with the 1.5B), small enough for a CPU, and they follow the

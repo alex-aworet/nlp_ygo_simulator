@@ -68,9 +68,10 @@ Format, examples and the invalid-answer rule: [`docs/engine_contract.md`](docs/e
 ## LLM agent
 
 The agent is the player of the contract above: at each decision it reads the view and the legal
-moves, and returns the index of one move. It runs a small instruction-tuned language model,
-Qwen2.5-Instruct (0.5B or 1.5B parameters), **locally on the CPU** with Hugging Face
-`transformers`: no API and no external agent. Every choice, setting and measurement is explained
+moves, and returns the index of one move. By default the commands use **Mistral Medium through its
+API** (key needed, see "Models" below). With `--model Qwen/Qwen2.5-1.5B-Instruct`, they use a small
+language model **locally on the CPU** with Hugging Face `transformers`: every number in
+`docs/agent.md` and in the results below comes from Qwen2.5-Instruct (0.5B or 1.5B). Every choice, setting and measurement is explained
 in [`docs/agent.md`](docs/agent.md), and the interface with the lookup tools is fixed in
 [`docs/tools_contract.md`](docs/tools_contract.md).
 
@@ -110,13 +111,19 @@ python -m src.engine.adapt_decks --seed 42   # playable decks, used by the engin
 python -m pytest tests/agent -q              # agent tests with a fake model: no download, a few seconds
 ```
 
-**Models.** They are downloaded from Hugging Face the first time they are used, at a fixed commit
+**Models.** The default is `mistral-medium-latest`, through the API: copy `.env.example` to `.env`,
+write the key in it (it is never committed) and check it with `python -m src.agent.mistral`. Requests
+are billed by Mistral. This model chooses a legal move but gives no probabilities, and it is much
+larger than Qwen: compare its runs with each other, not with Qwen's (`src/agent/mistral.py`). The
+demo page and `battle_bench` still use the local 1.5B.
+
+The local models, chosen with `--model`, are downloaded from Hugging Face the first time they are used, at a fixed commit
 (`REVISIONS` in `src/agent/llm.py`), so everyone runs exactly the same weights.
 
 | Model | On disk | RAM for the weights (float32) | Loading | Time per decision |
 |---|---|---|---|---|
-| `Qwen/Qwen2.5-0.5B-Instruct` (default of the scripts) | 1.0 GB | about 2 GB | about 13 s | about 3 s |
-| `Qwen/Qwen2.5-1.5B-Instruct` (final configuration) | 2.9 GB | about 6 GB | about 28 s | 4 to 10 s on the benchmark, about 12 s in full games |
+| `Qwen/Qwen2.5-0.5B-Instruct` | 1.0 GB | about 2 GB | about 13 s | about 3 s |
+| `Qwen/Qwen2.5-1.5B-Instruct` (final local configuration) | 2.9 GB | about 6 GB | about 28 s | 4 to 10 s on the benchmark, about 12 s in full games |
 
 Times were measured on the laptop above and change with its load (up to 2 times). Once the models
 are downloaded, everything runs without network with `HF_HUB_OFFLINE=1` (PowerShell:
@@ -128,7 +135,7 @@ are downloaded, everything runs without network with `HF_HUB_OFFLINE=1` (PowerSh
 |---|---|---|
 | Agent tests | `python -m pytest tests/agent -q` | |
 | 2 games against the random bot | `python -m src.agent.run_games --games 2 --seed 0` | `results/agent_logs/<run>/decisions.jsonl` and `games.jsonl` |
-| The same with the final configuration | add `--model Qwen/Qwen2.5-1.5B-Instruct` | same |
+| The same with the final local configuration | add `--model Qwen/Qwen2.5-1.5B-Instruct` | same |
 | Other settings | `--zero-shot`, `--tools`, `--choice generate`, `--threads <physical cores>` | same |
 | Decision benchmark, no-model baselines | `python -m src.agent.benchmark --split dev --baselines` | `results/agent_bench/` |
 | Decision benchmark, one configuration | `python -m src.agent.benchmark --split dev --model Qwen/Qwen2.5-1.5B-Instruct` (about 5 min) | `results/agent_bench/` |
@@ -146,7 +153,8 @@ are downloaded, everything runs without network with `HF_HUB_OFFLINE=1` (PowerSh
 
 The agent comes in four versions, named by a short spec. They differ only in what they are told
 (the key rules in the system prompt) and what they may do (look up cards and rules); the rest is
-the final configuration (1.5B, few-shot, scoring).
+the same (few-shot, constrained choice). The results below were played by the local 1.5B: add
+`--model Qwen/Qwen2.5-1.5B-Instruct` to play them again.
 
 | Player | Told the rules | Lookups | What comparing it shows |
 |---|---|---|---|
@@ -388,6 +396,7 @@ agent gave no invalid answer.
 src/agent/
   agent.py        the player: fast paths, lookups, scoring, decision log
   llm.py          local model: pinned revision, prefix cache, scoring of the labels
+  mistral.py      default model: Mistral Medium through the API, same interface
   render.py       view and moves as compact text, move labels
   outcomes.py     agent v2: the result of each attack, written in its move text
   prompts.py      system prompt and few-shot examples (built from the train positions)
@@ -419,6 +428,8 @@ tests/agent/                             tests with a fake model (tests/agent/fa
 - **Not enough memory.** The 1.5B needs about 6 GB of free RAM for its weights in float32; the
   0.5B about 2 GB. `LocalLLM(..., low_memory=True)`, which the demo page uses, brings the 1.5B down
   to 3.6 GB with the same answers (`docs/agent.md` §4).
+  Or use the default model, which runs on Mistral's side.
+- **Mistral API error 402.** The key has no credits: the free plan does not include the API.
 - **No network.** Run once with network so that the models are downloaded, then set
   `HF_HUB_OFFLINE=1`.
 - **Why float32?** On this CPU, bfloat16 was much slower (`docs/agent.md` §3).

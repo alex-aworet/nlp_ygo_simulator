@@ -162,6 +162,8 @@ class LLMAgent:
     _priors: dict = field(default_factory=dict, repr=False)   # calibration, per label list
 
     def __post_init__(self):
+        if self.config.calibrate and not getattr(self.llm, "gives_probabilities", True):
+            raise ValueError("calibration needs a model that gives probabilities")
         self.prefix = build_prefix(self.config.few_shot, self.config.rules, self.config.outcomes,
                                    self.config.verdict)
         if self.log_path:
@@ -241,9 +243,10 @@ class LLMAgent:
             probs = softmax(logp)
             best = max(range(len(moves)), key=lambda i: probs[i])
             top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
-            out.update(answer=moves[best]["index"],
-                       probs={moves[i]["index"]: round(probs[i], 4) for i in top},
-                       all_probs=[round(p, 4) for p in probs])
+            out.update(answer=moves[best]["index"])
+            if getattr(self.llm, "gives_probabilities", True):       # not through the API (mistral.py)
+                out.update(probs={moves[i]["index"]: round(probs[i], 4) for i in top},
+                           all_probs=[round(p, 4) for p in probs])
         out["prompt_tokens"] = sess.prefill_tokens
         return out
 

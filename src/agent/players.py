@@ -18,8 +18,8 @@ evaluation) and src.agent.duel (one game in the terminal, for the demo):
 The four agents differ in two things only: what they are told (the rules in the system prompt)
 and what they may do (the lookups). The model, the three solved examples and the way a move is
 chosen (scoring the legal labels) stay the same, so a difference between two agents comes from
-that one change. Every agent uses Qwen2.5-1.5B-Instruct, chosen on the dev positions (6.1),
-unless --model says otherwise; one copy of the model is loaded and shared by all the agents of a
+that one change. Every agent uses Mistral Medium through the API (mistral.py) unless --model
+says otherwise (Qwen2.5-1.5B-Instruct is the local model, 6.1); one copy of the model is loaded and shared by all the agents of a
 process, so an agent-vs-agent match needs the memory of one model.
 
 The agent knows which deck it plays and which deck it faces (its "hat"): check_card searches the
@@ -30,8 +30,11 @@ import re
 from dataclasses import dataclass
 
 from .agent import AgentConfig, LLMAgent
+from .llm import DEFAULT_MODEL
 
-FINAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"     # the final configuration, docs/agent.md 6.1
+# The local model of docs/agent.md 6.1. Its results have no model name in their condition, so games
+# already played with it are never mixed with those of the default model.
+FINAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
 MODIFIERS = {"tools", "no-rules", "outcomes", "verdict", "mask"}
 BOTS = {"random", "scripted"}
 
@@ -104,11 +107,11 @@ def label(spec: str) -> str:
 _MODELS: dict = {}
 
 
-def shared_llm(model_id: str = FINAL_MODEL, threads: int = 6):
+def shared_llm(model_id: str = DEFAULT_MODEL, threads: int = 6):
     """One loaded copy per model and per process (an agent-vs-agent match loads it once)."""
     if model_id not in _MODELS:
-        from .llm import LocalLLM
-        _MODELS[model_id] = LocalLLM(model_id, threads=threads)
+        from .llm import load_llm
+        _MODELS[model_id] = load_llm(model_id, threads=threads)
     return _MODELS[model_id]
 
 
@@ -155,7 +158,7 @@ class MatchAgent:
         return {"spec": self.name, **self.agent.describe(), "decks": self.decks}
 
 
-def make_agent(spec: str, llm=None, model_id: str = FINAL_MODEL, log_path=None,
+def make_agent(spec: str, llm=None, model_id: str = DEFAULT_MODEL, log_path=None,
                decks: dict | None = None) -> LLMAgent:
     """A fresh LLMAgent for `spec` ('llm', 'llm:tools', ...). `llm` lets a test pass a fake model."""
     s = parse(spec)
@@ -167,7 +170,7 @@ def make_agent(spec: str, llm=None, model_id: str = FINAL_MODEL, log_path=None,
                     log_path=log_path, name=spec, decks=decks)
 
 
-def factory(spec: str, llm=None, model_id: str = FINAL_MODEL):
+def factory(spec: str, llm=None, model_id: str = DEFAULT_MODEL):
     """seed -> player, the form src/eval/games.py asks for (one new player per game)."""
     s = parse(spec)
     if s.kind == "human":
