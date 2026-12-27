@@ -18,13 +18,55 @@ The first three are measured on test questions that were not used to choose the 
 in [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb), already executed (to run it again:
 `pip install notebook`, no key needed).
 
-**Contents:** [Install](#install) · [Retrieval](#retrieval-results) · [RAG](#rag-against-closed-book) ·
-[Tools ablation](#the-agent-with-and-without-tools) · [Test sets](#test-sets-and-annotation) ·
-[How the agent works](#how-the-agent-works) · [Where things are](#where-things-are)
+**Contents:** [Team](#team) · [Data](#data) · [Models](#models) · [Install](#install) ·
+[Retrieval](#retrieval-results) · [Final choice](#why-the-hybrid-with-a-re-ranker) ·
+[RAG](#rag-against-closed-book) · [Tools ablation](#the-agent-with-and-without-tools) ·
+[Test sets](#test-sets-and-annotation) · [How the agent works](#how-the-agent-works) ·
+[Where things are](#where-things-are) · [Sources](#sources)
 
 **Other pages:** [design and measurements of the agent](docs/agent.md) ·
 [games, demo page and local agent](docs/games_and_demo.md) · [game engine](docs/engine.md) ·
 [contract of the tools](docs/tools_contract.md) · [contract of the engine](docs/engine_contract.md)
+
+## Team
+
+| Member | Role | Main contributions |
+|---|---|---|
+| Prudhomme MBA | Card retrieval | Exploration and cleaning of the card database, the 4 search methods of `check_card`, their evaluation and error analysis |
+| Gabrielle TAYE | Rules retrieval | Test questions on the rules, chunking, the 4 search methods of `check_rules` and their evaluation |
+| Alex AWORET | Engine and evaluation | Game engine and bots, written rules (`RULES.md`), annotation and kappa, RAG against closed book, games and tools ablation |
+| Dylan ONDO | Agent and demo | Agent loop and prompts, decision benchmarks, local model, terminal duel and demo page |
+
+In the git history, Prudhomme MBA's commits are under the name `dairo95`.
+
+## Data
+
+| Data | Source | Size | How to get it |
+|---|---|---|---|
+| Card database | [YGOPRODeck API v7](https://db.ygoprodeck.com/api/v7/cardinfo.php) | 14,735 cards when explored, 14,504 after cleaning | `python data/export_cards.py` (not in git; the database grows with new cards) |
+| Rules | [Official rulebook, version 9.0](https://img.yugioh-card.com/eu/wp-content/uploads/2022/07/Rulebook_v9_en.pdf) (Konami, PDF) | 73 sections | [`data/rules/RULES.md`](data/rules/RULES.md), in git |
+| Card queries and rules questions | Made by the team | 150 and 70 | `data/testsets/`, in git ([how](#test-sets-and-annotation)) |
+
+- `RULES.md` is not a copy of the rulebook: it is our own text of the rules that the game engine applies,
+  with the page of the rulebook and each simplification.
+- The exploration of the cards and the cleaning that it led to are in
+  [`notebooks/01_cards_eda.ipynb`](notebooks/01_cards_eda.ipynb).
+- All texts are in English. The data contains no personal information.
+
+## Models
+
+No model was trained: all are used as published.
+
+| Model | Used for | Size | Licence | Runs |
+|---|---|---|---|---|
+| [`all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) | Dense search of the rules | 22.7 M parameters, 91 MB | Apache 2.0 | locally, CPU |
+| [`bge-small-en-v1.5`](https://huggingface.co/BAAI/bge-small-en-v1.5) | Dense search of the cards | 33.4 M parameters, 133 MB | MIT | locally, CPU |
+| [`ms-marco-MiniLM-L-6-v2`](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2) | Re-ranker of both tools | 22.7 M parameters, 91 MB | Apache 2.0 | locally, CPU |
+| Mistral Medium (`mistral-medium-2604`) | The agent and the RAG answers | not measured (API) | Mistral's API terms | API, $1.5 / $7.5 per million tokens read / written |
+| Mistral Large 4 (`mistral-large-4-0`) | Judge of the answers and searches | not measured (API) | Mistral's API terms | API, $0.7 / $2.1 per million tokens read / written |
+| [`Qwen2.5-1.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) | Local agent and demo page | 3.1 GB | Apache 2.0 | locally, CPU |
+
+Prices of December 2026, from Mistral's documentation.
 
 ## Install
 
@@ -66,9 +108,9 @@ from the baseline to the method used by the agent.
 | Method | MAP@10 [95 % CI] | nDCG@10 | MRR | Recall@1 | Recall@3 | Recall@5 | ms / question |
 |---|---|---|---|---|---|---|---|
 | BM25 (baseline) | 0.711 [0.610, 0.811] | 0.775 | 0.763 | 0.503 | 0.714 | 0.823 | 0.2 |
-| Dense (all-MiniLM-L6-v2) | 0.722 [0.638, 0.808] | 0.794 | 0.778 | 0.463 | 0.854 | 0.881 | 4.9 |
-| Hybrid (BM25 + dense, RRF) | 0.805 [0.717, 0.887] | 0.853 | 0.836 | 0.565 | 0.854 | 0.908 | 5.1 |
-| **Hybrid + re-ranker** (10 candidates) | 0.835 [0.754, 0.911] | 0.877 | 0.872 | 0.636 | 0.833 | 0.898 | 111.8 |
+| Dense (all-MiniLM-L6-v2) | 0.722 [0.638, 0.808] | 0.794 | 0.778 | 0.463 | 0.854 | 0.881 | 7.8 |
+| Hybrid (BM25 + dense, RRF) | 0.805 [0.717, 0.887] | 0.853 | 0.836 | 0.565 | 0.854 | 0.908 | 8.3 |
+| **Hybrid + re-ranker** (10 candidates) | 0.835 [0.754, 0.911] | 0.877 | 0.872 | 0.636 | 0.833 | 0.898 | 188.5 |
 
 **`check_card`**, 101 queries, index of the two decks
 ([results and errors](reports/card_error_analysis.md)):
@@ -90,6 +132,29 @@ python -m src.eval.compare_retrievers                                           
 ```
 
 Every comparison with its interval, and the errors, are in the two reports.
+
+### Why the hybrid with a re-ranker
+
+| Method | Rules, MAP@10 | Cards, MRR | ms / rules question | Models to load (rules / cards) | Can the ranking be explained? |
+|---|---|---|---|---|---|
+| BM25 | 0.711 | 0.584 | 0.2 | none | Yes: the words in common |
+| Dense | 0.722 | 0.585 | 7.8 | 91 / 133 MB | Hardly: a distance between two vectors |
+| Hybrid | 0.805 | 0.618 | 8.3 | 91 / 133 MB | Partly: the rank in each of the two lists |
+| **Hybrid + re-ranker** | **0.835** | **0.697** | 188.5 | 182 / 224 MB | Hardly: one score for the question and the text |
+
+- **The gain is measurable:** +0.124 MAP on the rules and +0.113 MRR on the cards against BM25, and both
+  intervals exclude 0.
+- **The cost is small here.** The three search models run on a laptop CPU, need no training data and cost nothing
+  per search. About 0.2 s is little next to a decision of the agent (0.6 s without a search, 1.9 s on average
+  with the tools).
+- **What we give up** is interpretability: BM25 can show the words that matched, the re-ranker cannot. The agent
+  still gives the ID of each rule section that it reads, so an answer can be checked.
+- **For the rules, the hybrid alone is a serious alternative:** about 20 times faster, and the advantage of the
+  re-ranker over it (+0.030) is not shown with 49 questions. We keep the re-ranker because it has the best
+  score, and to use the same method for both tools.
+
+**Cost of the language model:** a rules answer reads 377 tokens with RAG against 81 without, so about $0.0008
+against $0.0003. A whole game costs about $0.15 with the tools and $0.05 without.
 
 ## RAG against closed book
 
@@ -265,3 +330,17 @@ docs/agent.md                            design, settings, measurements, protoco
 docs/tools_contract.md                   agent <-> tools contract
 tests/agent/                             tests with a fake model (tests/agent/fake_llm.py)
 ```
+
+## Sources
+
+- **Card data:** [YGOPRODeck API](https://ygoprodeck.com/api-guide/). It asks users to keep a local copy
+  instead of calling it again, which `data/export_cards.py` does. Card texts are the property of Konami.
+- **Rules:** *Yu-Gi-Oh! TRADING CARD GAME Official Rulebook*, version 9.0, Konami
+  ([PDF](https://img.yugioh-card.com/eu/wp-content/uploads/2022/07/Rulebook_v9_en.pdf)).
+- **Models:** see [Models](#models).
+- **Main libraries:** PyTorch, Transformers, Sentence Transformers, FAISS, rank-bm25, scikit-learn, SciPy, NumPy,
+  pandas, Matplotlib and pytest. Versions are in [`requirements.txt`](requirements.txt).
+- **AI assistants:** card queries were drafted with a language model and reviewed by the team.
+
+This is a student project, not affiliated with Konami. The code is under the
+[Apache 2.0 licence](LICENSE).
