@@ -109,9 +109,11 @@ from the baseline to the method used by the agent.
 | Method | MAP@10 [95 % CI] | nDCG@10 | MRR | Recall@1 | Recall@3 | Recall@5 | ms / question |
 |---|---|---|---|---|---|---|---|
 | BM25 (baseline) | 0.711 [0.610, 0.811] | 0.775 | 0.763 | 0.503 | 0.714 | 0.823 | 0.2 |
-| Dense (all-MiniLM-L6-v2) | 0.722 [0.638, 0.808] | 0.794 | 0.778 | 0.463 | 0.854 | 0.881 | 7.8 |
-| Hybrid (BM25 + dense, RRF) | 0.805 [0.717, 0.887] | 0.853 | 0.836 | 0.565 | 0.854 | 0.908 | 8.3 |
-| **Hybrid + re-ranker** (10 candidates) | 0.835 [0.754, 0.911] | 0.877 | 0.872 | 0.636 | 0.833 | 0.898 | 188.5 |
+| Dense (all-MiniLM-L6-v2) | 0.722 [0.638, 0.808] | 0.794 | 0.778 | 0.463 | 0.854 | 0.881 | 4.9 |
+| Hybrid (BM25 + dense, RRF) | 0.805 [0.717, 0.887] | 0.853 | 0.836 | 0.565 | 0.854 | 0.908 | 5.1 |
+| **Hybrid + re-ranker** (10 candidates) | 0.835 [0.754, 0.911] | 0.877 | 0.872 | 0.636 | 0.833 | 0.898 | 111.8 |
+
+Times are those of the dev run, one method at a time, on an Apple laptop.
 
 **`check_card`**, 101 queries, index of the two decks
 ([results and errors](reports/card_error_analysis.md)):
@@ -139,14 +141,14 @@ Every comparison with its interval, and the errors, are in the two reports.
 | Method | Rules, MAP@10 | Cards, MRR | ms / rules question | Models to load (rules / cards) | Can the ranking be explained? |
 |---|---|---|---|---|---|
 | BM25 | 0.711 | 0.584 | 0.2 | none | Yes: the words in common |
-| Dense | 0.722 | 0.585 | 7.8 | 91 / 133 MB | Hardly: a distance between two vectors |
-| Hybrid | 0.805 | 0.618 | 8.3 | 91 / 133 MB | Partly: the rank in each of the two lists |
-| **Hybrid + re-ranker** | **0.835** | **0.697** | 188.5 | 182 / 224 MB | Hardly: one score for the question and the text |
+| Dense | 0.722 | 0.585 | 4.9 | 91 / 133 MB | Hardly: a distance between two vectors |
+| Hybrid | 0.805 | 0.618 | 5.1 | 91 / 133 MB | Partly: the rank in each of the two lists |
+| **Hybrid + re-ranker** | **0.835** | **0.697** | 111.8 | 182 / 224 MB | Hardly: one score for the question and the text |
 
 - **The gain is measurable:** +0.124 MAP on the rules and +0.113 MRR on the cards against BM25, and both
   intervals exclude 0.
 - **The cost is small here.** The three search models run on a laptop CPU, need no training data and cost nothing
-  per search. About 0.2 s is little next to a decision of the agent (0.6 s without a search, 1.9 s on average
+  per search. About 0.1 s is little next to a decision of the agent (0.6 s without a search, 1.9 s on average
   with the tools).
 - **What we give up** is interpretability: BM25 can show the words that matched, the re-ranker cannot. The agent
   still gives the ID of each rule section that it reads, so an answer can be checked.
