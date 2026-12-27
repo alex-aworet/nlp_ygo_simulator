@@ -471,6 +471,24 @@ python -m src.eval.card_retrieval --retriever rerank --split dev --use-pool --de
 python -m src.eval.compare_retrievers                                             # paired differences
 ```
 
+### RAG against closed book
+
+The same 49 rules questions, answered by Mistral Medium with and without `check_rules`, graded by
+Mistral Large 4 ([protocol, errors and limits](reports/rag_evaluation.md)):
+
+| Mistral Medium answers | Correct [95 % CI] | Partial | Wrong | Supported by the sections read |
+|---|---|---|---|---|
+| Without RAG (closed book) | 22/49, 45% [31%, 59%] | 10 | 17 | reads nothing |
+| **With RAG** (2 sections found by `check_rules`) | 42/49, 86% [76%, 94%] | 4 | 3 | 48/49 |
+| With the labelled sections (upper bound) | 46/49, 94% [86%, 100%] | 3 | 0 | 48/49 |
+
+The check of the judge by a human, on 30 answers, is not done yet.
+
+```bash
+python -m src.eval.rag_faithfulness run --split dev      # needs a Mistral key, requests are billed
+python -m src.eval.rag_faithfulness agreement            # judge against human, once the file is graded
+```
+
 ## Test sets and annotation
 
 Our headline results are retrieval metrics, so we built two labelled test sets ourselves. Both are

@@ -1,0 +1,311 @@
+﻿qid,question,reference_answer,answer,correctness (correct/partial/wrong),sections_read,"faithfulness (supported/partly/unsupported, empty if nothing read)"
+rq-042,Are there chains in this version of the game?,No. Chains are replaced by a single response window for the non-turn player.,"No, there are no chains in this version of the game [R-DIF-01, R-TRP-02].",,"[R-TRP-02] Response windows
+Response windows
+**Simplification:** the official game uses chains, where both players can respond to each other's
+cards repeatedly (*Rulebook p.40–44*). This game has **no chains**. Instead, the engine opens a
+**response window** for the non-turn player at two moments:
+- a **summon window**, right after the turn player Normal Summons, Tribute Summons or Flip
+  Summons a monster;
+- an **attack window**, right after the turn player declares an attack.
+
+A window opens only if the non-turn player has at least one Set Trap that can legally be activated
+at that moment. Setting a monster, Special Summoning, activating a Spell and changing positions do
+not open a window.
+
+[R-DIF-01] List of simplifications
+List of simplifications
+The game follows the official rulebook except for these simplifications:
+1. No Standby Phase (R-TRN-01).
+2. No chains: Traps are only activated in a summon window or an attack window, one card per window,
+   during the opponent's turn (R-TRP-02, R-TRP-03).
+3. Quick-Play Spells are played like Normal Spells, in your own Main Phase only (R-SPL-04).
+4. Special Summons are always in face-up Attack Position (R-SUM-05).
+5. If an attack target disappears before damage, the attack is lost; there is no replay (R-BAT-03).
+6. A FLIP effect triggered by an attack resolves before damage calculation (R-BAT-04).
+7. Discarding down to 6 cards at the End Phase is automatic, lowest ATK first (R-END-02).
+8. Some card effects are simplified, six Effect Monsters play as vanilla, and ten Spell and Trap
+   cards were removed (section 14).
+9. Not in the game at all: Extra Deck, Fusion, Ritual, Synchro, Xyz and Pendulum monsters,
+   Monster Tokens, counters, Equip, Field and Continuous cards, Counter Traps.",
+rq-050,Is there a maximum to how many life points I can have with Dian Keto?,No. Dian Keto gives 1000 LP and LP can go above 8000.,"No, there is no maximum LP. [R-DMG-02]",,"[R-EFF-04] Dian Keto the Cure Master (Spell)
+Dian Keto the Cure Master (Spell)
+**Effect:** you gain 1000 LP. LP can go above 8000.
+**When:** during your Main Phase.
+
+[R-DMG-02] Life Points
+Life Points
+Both players start with 8000 LP. LP go down with damage and up with effects such as Dian Keto the
+Cure Master; there is no maximum, so LP can go above 8000. When a player's LP reach 0 or less, that
+player loses immediately.
+*Rulebook p.28.*",
+rq-057,I attack a face-down Man-Eater Bug. What happens to my attacking monster?,"Man-Eater Bug's FLIP effect resolves before damage and destroys the opponent's highest-ATK monster, usually the attacker.",Your attacking monster is destroyed by Man-Eater Bug's FLIP effect before damage is calculated [R-EFF-15][R-BAT-04].,,"[R-EFF-15] Man-Eater Bug (Flip monster, Level 2, 450 ATK / 600 DEF)
+Man-Eater Bug (Flip monster, Level 2, 450 ATK / 600 DEF)
+**Effect (FLIP):** destroy the monster your opponent controls with the highest ATK.
+**When:** when Man-Eater Bug is turned face-up: by a Flip Summon, or when it is attacked while
+face-down. When it is attacked face-down, the effect resolves before damage (R-BAT-04), so it
+usually destroys the attacker.
+**Simplification:** the real card lets its controller choose any monster on the field; the engine
+picks the opponent's monster with the highest ATK.
+
+[R-BAT-04] Attacking a face-down monster
+Attacking a face-down monster
+When a face-down Defense Position monster is attacked, it is turned face-up in Defense Position and
+its DEF is used for the damage calculation. If it has a FLIP effect, the effect activates.
+**Simplification:** the FLIP effect resolves **immediately when the monster is turned face-up,
+before damage is calculated**. If the FLIP effect destroys the attacking monster, no damage is
+calculated. In the official rules the FLIP effect resolves after damage calculation (*Rulebook
+p.37*).",
+rq-052,How can I get rid of my opponent's face-down trap before I summon?,With Mystical Space Typhoon (destroys any Set Spell or Trap) or Remove Trap (destroys a Set Trap).,"Use a card effect that destroys or removes face-down spells/traps, like ""Mystical Space Typhoon"" or ""Heavy Storm"". Alternatively, attack with a monster that has an effect to destroy face-down cards.",,,
+rq-044,Which of my traps can I use when the opponent declares an attack?,"Waboku, Just Desserts, Reinforcements, Castle Walls and Two-Pronged Attack, if their conditions are met; not Trap Hole.",The rule sections provided do not contain the answer.,,"[R-EFF-14] Two-Pronged Attack (Trap)
+Two-Pronged Attack (Trap)
+**Effect:** choose 2 monsters you control and 1 monster your opponent controls; destroy all three.
+**When:** in any response window, only if you control at least 2 monsters and your opponent
+controls at least 1.
+
+[R-BAT-02] Declaring an attack
+Declaring an attack
+To attack, the turn player chooses one of their monsters that has not attacked yet and one of the
+opponent's monsters as the target, face-up or face-down. If the opponent controls no monsters, the
+monster can **attack directly** instead (R-BAT-05). A player cannot attack directly while the
+opponent controls a monster. After the declaration, the opponent may get an attack window
+(R-TRP-02), then damage is calculated.
+*Rulebook p.34.*",
+rq-055,Can Castle Walls protect a face-down monster?,"No. Castle Walls targets a face-up monster, so it only helps a monster in face-up Defense Position.",No. Castle Walls cannot target a face-down monster [R-EFF-12].,,"[R-EFF-12] Castle Walls (Trap)
+Castle Walls (Trap)
+**Effect:** target 1 face-up monster on the field; it gains 500 DEF until the end of this turn.
+**When:** in any response window, if there is a face-up monster.
+It only helps a monster that is attacked in face-up Defense Position, because a face-down monster
+cannot be targeted.",
+rq-047,Does Waboku protect me from Just Desserts?,No. Waboku only stops battle damage; Just Desserts inflicts effect damage.,"No. Waboku only prevents battle damage, and Just Desserts inflicts effect damage [R-EFF-10][R-DMG-01].",,"[R-EFF-13] Waboku (Trap)
+Waboku (Trap)
+**Effect:** for the rest of this turn, you take no battle damage from your opponent's monsters and
+your monsters cannot be destroyed by battle.
+**When:** in an attack window.
+Waboku does not stop effect damage or destruction by card effects.
+
+[R-EFF-10] Just Desserts (Trap)
+Just Desserts (Trap)
+**Effect:** inflict 500 damage to your opponent for each monster they control.
+**When:** in any response window (summon or attack).
+This is effect damage, not battle damage, so Waboku does not prevent it.
+
+[R-DMG-01] Battle damage and effect damage
+Battle damage and effect damage
+**Battle damage** is LP lost because of an attack (R-BAT-05 to R-BAT-07). **Effect damage** is LP
+lost because of a card effect, such as Just Desserts. The difference matters for Waboku, which
+only prevents battle damage.
+*Rulebook p.48.*",
+rq-002,"If I place my monster face-down, can my opponent's Trap Hole destroy it?","No. Setting a monster is not a summon, so Trap Hole cannot respond to it.",No. [R-SUM-03][R-EFF-09],,"[R-SUM-03] Setting a monster
+Setting a monster
+Setting a monster places it from the hand face-down in Defense Position. Setting uses the same
+once-per-turn limit as the Normal Summon: a player can Normal Summon **or** Set, not both, in the
+same turn. Setting a Level 5 or higher monster needs the same tributes as a Tribute Summon. A Set
+monster is **not considered Summoned**, so cards that react to a summon (such as Trap Hole) do not
+react to a Set. A monster can never be played from the hand in face-up Defense Position.
+*Rulebook p.20.*
+
+[R-EFF-09] Trap Hole (Trap)
+Trap Hole (Trap)
+**Effect:** destroy the monster that was just summoned.
+**When:** in a summon window, when your opponent Normal Summons, Tribute Summons or Flip Summons a
+monster with **1000 or more ATK**.
+Trap Hole cannot respond to a Set monster (a Set is not a summon) or to a Special Summon such as
+Monster Reborn.",
+rq-060,Why is Book of Secret Arts not in Yugi's deck?,"Equip Spells are not implemented, so Book of Secret Arts was removed and replaced by a monster from the same deck.",Book of Secret Arts is not in Yugi's starter deck because it's not included in the original Starter Deck: Yugi. It's a card from a different set.,,,
+rq-022,My 1700 ATK monster attacks a 1400 ATK monster in attack position. What happens?,The 1400 ATK monster is destroyed and its controller loses 300 LP.,"The 1400 ATK monster is destroyed, and your opponent takes 300 battle damage.",,,
+rq-001,I'm the first player: do I get to pick up a card at the start of my very first turn?,No. The player who goes first does not draw on the first turn of the duel.,No. The player who goes first does not draw on the very first turn of the duel [R-TRN-02].,,"[R-TRN-02] Draw Phase
+Draw Phase
+At the start of their turn, the turn player draws 1 card from the top of their deck. This happens
+automatically. **The player who goes first does not draw on the very first turn of the duel.** If
+the turn player must draw but their deck is empty, they lose the duel (deck-out).
+*Rulebook p.31.*",
+rq-064,Can I see what card my opponent just set face-down?,No. Face-down cards on the field are hidden from the opponent.,No. The cards in the opponent's Spell & Trap Zones are hidden when face-down [R-INF-02].,,"[R-INF-02] What is hidden
+What is hidden
+Hidden from the opponent: the cards in a player's hand, the order of the cards in each deck, and
+face-down cards on the field (Set monsters and Set Spell or Trap cards). The agent sees only what
+its player would see: it never sees the opponent's hand or face-down cards.
+In this game, a card's name is revealed only when it is face-up or in a graveyard. These events stay
+anonymous: setting a card (""Set a monster"", ""Set a Spell/Trap card""), drawing, a face-down card
+targeted by an effect or returned to the hand (it is named ""the face-down Spell/Trap in zone 2""),
+and a response window that was passed. De-Spell and Remove Trap give away one fact: when nothing is
+destroyed, the player learns that the target was not a Spell (or not a Trap).
+*Rulebook p.20, p.46.*
+
+[R-EFF-06] Remove Trap (Spell)
+Remove Trap (Spell)
+**Effect:** target 1 Set card in your opponent's Spell & Trap Zones; destroy it if it is a Trap.
+If it is a Spell, it is not destroyed and stays face-down where it is, without being revealed.
+**When:** during your Main Phase, only if the opponent has a Set Spell or Trap card.
+**Simplification:** the real card destroys a face-up Trap. In this game Traps never stay face-up
+on the field (they resolve and go to the graveyard at once), so the card targets Set cards instead.",
+rq-025,What happens to me if I attack a defending monster whose DEF is bigger than my ATK?,Nothing is destroyed and the attacker's controller loses LP equal to the difference.,You lose LP equal to the difference between the DEF and your ATK. [R-BAT-07],,"[R-BAT-07] Attacking a Defense Position monster (ATK against DEF)
+Attacking a Defense Position monster (ATK against DEF)
+When the target is in Defense Position (face-up, or face-down and then turned face-up), compare the
+attacker's ATK with the target's DEF:
+- **attacker's ATK higher than DEF**: the target is destroyed, and **nobody takes damage**;
+- **ATK equal to DEF**: nothing is destroyed, and nobody takes damage;
+- **attacker's ATK lower than DEF**: nothing is destroyed, and the attacker's controller loses LP
+  equal to the difference.
+
+Example: Dark Magician (2500 ATK) attacks Mystical Elf (2000 DEF) in Defense Position: Mystical
+Elf is destroyed and no LP are lost.
+*Rulebook p.39.*
+
+[R-BAT-06] Attacking an Attack Position monster (ATK against ATK)
+Attacking an Attack Position monster (ATK against ATK)
+When the target is in face-up Attack Position, compare the attacker's ATK with the target's ATK:
+- **attacker's ATK higher**: the target is destroyed, and its controller loses LP equal to the
+  difference;
+- **equal ATK**: both monsters are destroyed, and nobody takes damage;
+- **attacker's ATK lower**: the attacker is destroyed, and the attacker's controller loses LP equal
+  to the difference.
+
+Example: Battle Ox (1700 ATK) attacks Celtic Guardian (1400 ATK) in Attack Position: Celtic
+Guardian is destroyed and its controller loses 300 LP.
+*Rulebook p.38.*",
+rq-066,How many life points does each player start with?,8000 LP.,Each player starts with 4000 life points.,,,
+rq-068,Can I put four copies of Celtic Guardian in my deck?,No. A deck may contain at most 3 copies of a card with the same name.,No. A deck may contain at most 3 copies of a card with the same name [R-GEN-02].,,"[R-GEN-02] Deck size and copies
+Deck size and copies
+Each deck has exactly 40 cards. A deck may contain at most 3 copies of a card with the same name;
+cards with the same name are considered the same card, even if they have a different artwork.
+*Rulebook p.2, p.23, p.45.*
+
+[R-EFF-21] Cards removed from the decks
+Cards removed from the decks
+These Spell and Trap cards are not in the playable decks, because their effects are not
+implemented: Book of Secret Arts, Sword of Dark Destruction, Dark Energy (Equip Spells), Yami and
+Sogen (Field Spells), Card Destruction, Soul Exchange, Reverse Trap, Dragon Capture Jar and The
+Flute of Summoning Dragon. Each one was replaced by a copy of a monster already in the same deck.",
+rq-029,Am I forced to attack with my monsters during the Battle Phase?,No. Attacking is never mandatory and the Battle Phase can be skipped.,"No, you are not forced to attack with your monsters during the Battle Phase. You can choose to skip attacking with any or all of them. The Battle Phase is optional.",,,
+rq-053,What does Giant Trunade do to the cards in the spell and trap zones?,It returns all other Spell and Trap cards on the field to their owners' hands.,Giant Trunade returns all other Spell and Trap cards on the field to their owners' hands. [R-EFF-08],,"[R-EFF-08] Giant Trunade (Spell)
+Giant Trunade (Spell)
+**Effect:** return all other Spell and Trap cards on the field, on both sides, to their owners'
+hands. Giant Trunade itself then goes to the graveyard.
+**When:** during your Main Phase. It can be activated even if there is no other Spell or Trap on
+the field; it then does nothing.
+Returned cards are not revealed to the other player. Returned Traps must be Set again and wait a turn before they can be activated.",
+rq-032,What can I still do after my Battle Phase is over?,"In Main Phase 2 you can do the same actions as in Main Phase 1, except actions already used once this turn.","After your Battle Phase ends, you can still enter your End Phase, where you can activate certain card effects and perform end-of-turn actions. You can also choose to end your turn immediately.",,,
+rq-003,My opponent has no monsters left. How many life points do they lose when I hit them?,They lose LP equal to the attacking monster's full ATK.,They lose 0 life points. Direct attacks do not deal damage in this simplified version.,,,
+rq-010,Can I flip my face-down monster face-up after already summoning another monster this turn?,Yes. A Flip Summon does not use the once-per-turn Normal Summon.,"No. You can only change the battle position of a face-down monster once per turn, and only if you haven't already summoned or flipped a monster this turn.",,,
+rq-069,"When the boosts from Reinforcements or Castle Walls wear off, when does that happen?",At the End Phase of the turn.,"At the End Phase, every effect that lasts ""until the end of this turn"" ends, including ATK and DEF bonuses from Reinforcements and Castle Walls. [R-END-01]",,"[R-END-01] Effects that last until the end of the turn
+Effects that last until the end of the turn
+At the End Phase, every effect that lasts ""until the end of this turn"" ends: ATK and DEF bonuses
+from Reinforcements and Castle Walls are removed, and Waboku's protection stops. The per-turn
+limits are reset for the next turn: the Normal Summon, each monster's attack and each monster's
+position change.
+*Rulebook p.36.*
+
+[R-EFF-12] Castle Walls (Trap)
+Castle Walls (Trap)
+**Effect:** target 1 face-up monster on the field; it gains 500 DEF until the end of this turn.
+**When:** in any response window, if there is a face-up monster.
+It only helps a monster that is attacked in face-up Defense Position, because a face-down monster
+cannot be targeted.",
+rq-013,Can a monster I just revived from the graveyard attack this turn?,Yes. A monster Special Summoned in Main Phase 1 can attack in the same turn's Battle Phase.,"No, a monster revived from the graveyard cannot attack the same turn it was summoned, unless the card effect specifically states otherwise. This is due to the Summoning Sickness rule.",,,
+rq-011,I set a monster face-down this turn. Can I turn it face-up right away?,No. A monster cannot be Flip Summoned on the same turn it was Set.,"No. A face-down monster cannot be manually changed to face-up; it can only be turned face-up by a Flip Summon, by being attacked, or by a card effect [R-POS-01].",,"[R-POS-01] Manual position change
+Manual position change
+During their Main Phase, the turn player can change a face-up monster from Attack Position to
+Defense Position, or from face-up Defense Position to Attack Position. This is not a card effect
+and does not use the Normal Summon. A face-down monster cannot be changed this way; it can only be
+turned face-up by a Flip Summon (R-SUM-04), by being attacked, or by a card effect.
+*Rulebook p.32.*
+
+[R-BAT-04] Attacking a face-down monster
+Attacking a face-down monster
+When a face-down Defense Position monster is attacked, it is turned face-up in Defense Position and
+its DEF is used for the damage calculation. If it has a FLIP effect, the effect activates.
+**Simplification:** the FLIP effect resolves **immediately when the monster is turned face-up,
+before damage is calculated**. If the FLIP effect destroys the attacking monster, no damage is
+calculated. In the official rules the FLIP effect resolves after damage calculation (*Rulebook
+p.37*).",
+rq-024,I attack a monster in defense and my ATK is higher than its DEF. Does my opponent lose life points?,No. The defending monster is destroyed but nobody takes damage.,"No, your opponent does not lose life points. [R-BAT-07]",,"[R-BAT-07] Attacking a Defense Position monster (ATK against DEF)
+Attacking a Defense Position monster (ATK against DEF)
+When the target is in Defense Position (face-up, or face-down and then turned face-up), compare the
+attacker's ATK with the target's DEF:
+- **attacker's ATK higher than DEF**: the target is destroyed, and **nobody takes damage**;
+- **ATK equal to DEF**: nothing is destroyed, and nobody takes damage;
+- **attacker's ATK lower than DEF**: nothing is destroyed, and the attacker's controller loses LP
+  equal to the difference.
+
+Example: Dark Magician (2500 ATK) attacks Mystical Elf (2000 DEF) in Defense Position: Mystical
+Elf is destroyed and no LP are lost.
+*Rulebook p.39.*",
+rq-028,My target got destroyed by a trap before the damage step. Can I pick another monster to attack?,No. The attack ends with no damage and the attacking monster counts as having attacked.,"No. Once your attack target is destroyed, your monster's attack is negated and you cannot select a new target.",,,
+rq-035,Can I play a spell in the middle of the Battle Phase to save my monster?,No. Spells can never be activated during the Battle Phase.,No. Spells can only be activated during your own Main Phase 1 or Main Phase 2 [R-SPL-01].,,"[R-SPL-01] When Spells can be activated
+When Spells can be activated
+A Spell card can only be activated during its controller's own Main Phase 1 or Main Phase 2,
+never during the Battle Phase, never during the opponent's turn and never in response to the
+opponent's actions. A Spell can be activated directly from the hand (it needs a free Spell & Trap
+Zone) or after being Set.
+*Rulebook p.24, p.27.*",
+rq-059,Can Kaibaman bring out Blue-Eyes White Dragon in this game?,No. Kaibaman plays as a vanilla monster; its effect is ignored.,No. [R-EFF-20],,"[R-EFF-20] Effect monsters played as vanilla
+Effect monsters played as vanilla
+These Effect Monsters keep their Level, ATK and DEF but their effect is ignored in this game:
+Wall of Illusion, Mysterious Puppeteer, The Wicked Worm Beast, Night Assailant, Lord of D. and
+Kaibaman. For example, Kaibaman cannot Special Summon Blue-Eyes White Dragon, and The Wicked Worm
+Beast does not return to the hand.",
+rq-012,Does bringing a monster back from the graveyard with Monster Reborn count as my summon for the turn?,No. A Special Summon does not use the Normal Summon of the turn.,"No, Monster Reborn does not count as your summon for the turn because it is a Special Summon and does not open a summon window [R-EFF-02].",,"[R-EFF-02] Monster Reborn (Spell)
+Monster Reborn (Spell)
+**Effect:** target 1 monster in either player's graveyard and Special Summon it to your side of the
+field in face-up Attack Position.
+**When:** during your Main Phase, only if a graveyard contains a monster and you have a free
+Monster Zone.
+Because it is a Special Summon, it does not open a summon window: Trap Hole cannot respond. The
+monster can attack this turn. If it was taken from the opponent's graveyard, it goes back to the
+opponent's graveyard when it leaves the field (R-GY-02).
+
+[R-GY-02] Owner and controller
+Owner and controller
+The **owner** of a card is the player whose deck it started in. The **controller** is the player
+on whose side of the field it currently is. A monster Special Summoned from the opponent's
+graveyard with Monster Reborn is controlled by the player who activated Monster Reborn, but it is
+still owned by the opponent. When a card leaves the field (destroyed, tributed or returned to the
+hand), it always goes to its **owner's** graveyard or hand.
+*Rulebook p.48.*",
+rq-062,Is a monster used as a tribute considered destroyed?,No. A tributed monster is sent to the graveyard but not destroyed.,"No, a monster used as a tribute is not considered destroyed [R-GY-01].",,"[R-GY-01] Destroyed versus sent to the graveyard
+Destroyed versus sent to the graveyard
+A card is **destroyed** when it is sent to the graveyard by battle or by an effect that says
+""destroy"". A monster sent to the graveyard as a **tribute** is not destroyed, and a card returned
+to the hand is not destroyed either.
+*Rulebook p.49, p.51.*
+
+[R-GLO-01] Terms
+Terms
+- **Turn player**: the player whose turn it is.
+- **Normal Summon**: playing a monster from the hand in face-up Attack Position; once per turn.
+- **Tribute Summon**: a Normal Summon of a Level 5+ monster, paid for by sending monsters you
+  control to the graveyard (1 tribute for Level 5–6, 2 for Level 7+).
+- **Set**: placing a card face-down. A Set monster is in face-down Defense Position and is not
+  considered summoned.
+- **Flip Summon**: turning your own face-down monster to face-up Attack Position during your Main
+  Phase.
+- **Special Summon**: putting a monster on the field through a card effect (Monster Reborn).
+- **FLIP effect**: a monster effect that activates when the monster is turned face-up.
+- **Response window**: the single moment where the non-turn player may activate one Set Trap,
+  after a summon or after an attack declaration.
+- **Destroy**: send a card to the graveyard by battle or by a ""destroy"" effect.
+- **Tribute**: send a monster you control to the graveyard as a cost; not a destruction.
+- **Battle damage**: LP lost from an attack. **Effect damage**: LP lost from a card effect.
+- **Direct attack**: an attack on the player, possible only when they control no monsters.
+- **Owner / controller**: the player whose deck the card came from / the player who has it on
+  their side of the field.
+- **Deck-out**: losing because you must draw from an empty deck.
+- **Vanilla monster**: a monster with no effect in this game.",
+rq-061,"If I take my opponent's monster with Monster Reborn and it dies, whose graveyard does it go to?","Its owner's graveyard, the opponent's.",It goes to your opponent's graveyard. [R-GY-02],,"[R-EFF-02] Monster Reborn (Spell)
+Monster Reborn (Spell)
+**Effect:** target 1 monster in either player's graveyard and Special Summon it to your side of the
+field in face-up Attack Position.
+**When:** during your Main Phase, only if a graveyard contains a monster and you have a free
+Monster Zone.
+Because it is a Special Summon, it does not open a summon window: Trap Hole cannot respond. The
+monster can attack this turn. If it was taken from the opponent's graveyard, it goes back to the
+opponent's graveyard when it leaves the field (R-GY-02).
+
+[R-GY-02] Owner and controller
+Owner and controller
+The **owner** of a card is the player whose deck it started in. The **controller** is the player
+on whose side of the field it currently is. A monster Special Summoned from the opponent's
+graveyard with Monster Reborn is controlled by the player who activated Monster Reborn, but it is
+still owned by the opponent. When a card leaves the field (destroyed, tributed or returned to the
+hand), it always goes to its **owner's** graveyard or hand.
+*Rulebook p.48.*",
