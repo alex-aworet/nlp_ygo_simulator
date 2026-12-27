@@ -35,3 +35,17 @@ def test_candidates_after_depth_keep_their_first_stage_order():
     docs = [{"id": str(i), "text": f"t{i}"} for i in range(6)]
     r = RerankRetriever(Fixed(docs), scorer=lambda q, t: list(range(len(t))), depth=3)  # reverses the first 3
     assert [h["id"] for h in r.search("q", k=5)] == ["2", "1", "0", "3", "4"]
+
+
+def test_nan_scores_are_an_error():
+    import pytest
+    import torch
+    from types import SimpleNamespace
+
+    from src.retrieval.rerank import CrossEncoderScorer
+    scorer = CrossEncoderScorer.__new__(CrossEncoderScorer)      # no model to load
+    scorer.torch = torch
+    scorer.tokenizer = lambda *a, **k: {}
+    scorer.model = lambda **k: SimpleNamespace(logits=torch.tensor([[1.0], [float("nan")]]))
+    with pytest.raises(RuntimeError, match="NaN"):
+        scorer("question", ["a", "b"])

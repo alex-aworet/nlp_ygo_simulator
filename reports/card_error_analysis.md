@@ -27,6 +27,37 @@ We select **Hybrid + Cross-Encoder Rerank** for `check_card`. It outperforms the
 
 ---
 
+### Index of the two decks (what the agent uses)
+
+The numbers above search the 14,504 cards, then keep those of the deck. The agent now searches an
+index with only the 71 cards of the two decks (`--decks-only`). The filter was already applied before the
+ranking, so the dense and re-ranker results do not change. Only BM25 changes, because the rarity of
+a word is now counted in the decks, and the hybrid with it. Same 101 test queries:
+
+| Method | MRR [95 % CI] | Recall@1 | Recall@5 | Recall@10 |
+|---|---|---|---|---|
+| BM25 (baseline) | 0.584 [0.510, 0.664] | 0.360 | 0.633 | 0.780 |
+| Dense (bge-small-en-v1.5) | 0.585 [0.507, 0.665] | 0.361 | 0.597 | 0.729 |
+| Hybrid (BM25 + dense, RRF) | 0.618 [0.536, 0.698] | 0.360 | 0.639 | 0.827 |
+| **Hybrid + re-ranker** (50 candidates) | 0.697 [0.620, 0.771] | 0.422 | 0.738 | 0.864 |
+
+Difference between two methods on the same queries, with its 95 % interval
+(`python -m src.eval.compare_retrievers`):
+
+| Comparison | MRR | Recall@10 |
+|---|---|---|
+| dense - bm25 | +0.001 [-0.086, +0.088] | -0.051 [-0.128, +0.027] |
+| hybrid - bm25 | +0.033 [-0.025, +0.091] | +0.047 [-0.009, +0.106] |
+| rerank - bm25 | +0.113 [+0.044, +0.184] * | +0.084 [+0.041, +0.134] * |
+| rerank - hybrid | +0.080 [+0.013, +0.149] * | +0.037 [-0.002, +0.078] |
+
+\* the interval does not contain 0
+
+The re-ranker is better than BM25 on both metrics, and better than the hybrid on MRR. Dense and hybrid
+are not shown to be better than BM25.
+
+---
+
 ## 2. Where Rerank Wins Over BM25
 
 * **Tokenization / spacing mismatches (`name`):**

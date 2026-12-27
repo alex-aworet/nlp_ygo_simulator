@@ -437,6 +437,40 @@ tests/agent/                             tests with a fake model (tests/agent/fa
   machine; another CPU or another number of threads can change the last decimals of the
   probabilities, and very rarely the chosen move.
 
+## Retrieval results
+
+The two tools are evaluated on their test questions, with settings chosen on dev. Each table goes
+from the baseline to the method used by the agent.
+
+**`check_rules`**, 49 questions, 73 rule sections
+([results and errors](reports/rules_error_analysis.md)):
+
+| Method | MAP@10 [95 % CI] | nDCG@10 | MRR | Recall@1 | Recall@3 | Recall@5 | ms / question |
+|---|---|---|---|---|---|---|---|
+| BM25 (baseline) | 0.711 [0.610, 0.811] | 0.775 | 0.763 | 0.503 | 0.714 | 0.823 | 0.2 |
+| Dense (all-MiniLM-L6-v2) | 0.722 [0.638, 0.808] | 0.794 | 0.778 | 0.463 | 0.854 | 0.881 | 4.9 |
+| Hybrid (BM25 + dense, RRF) | 0.805 [0.717, 0.887] | 0.853 | 0.836 | 0.565 | 0.854 | 0.908 | 5.1 |
+| **Hybrid + re-ranker** (10 candidates) | 0.835 [0.754, 0.911] | 0.877 | 0.872 | 0.636 | 0.833 | 0.898 | 111.8 |
+
+**`check_card`**, 101 queries, index of the two decks
+([results and errors](reports/card_error_analysis.md)):
+
+| Method | MRR [95 % CI] | Recall@1 | Recall@5 | Recall@10 |
+|---|---|---|---|---|
+| BM25 (baseline) | 0.584 [0.510, 0.664] | 0.360 | 0.633 | 0.780 |
+| Dense (bge-small-en-v1.5) | 0.585 [0.507, 0.665] | 0.361 | 0.597 | 0.729 |
+| Hybrid (BM25 + dense, RRF) | 0.618 [0.536, 0.698] | 0.360 | 0.639 | 0.827 |
+| **Hybrid + re-ranker** (50 candidates) | 0.697 [0.620, 0.771] | 0.422 | 0.738 | 0.864 |
+
+For both tools, the re-ranker is better than BM25 beyond the choice of the queries (paired bootstrap).
+Against the hybrid, this is shown for the cards (MRR) but not for the rules.
+
+```bash
+python -m src.eval.retrieval --retriever rerank --split dev                       # rules
+python -m src.eval.card_retrieval --retriever rerank --split dev --use-pool --decks-only   # cards
+python -m src.eval.compare_retrievers                                             # paired differences
+```
+
 ## Test sets and annotation
 
 Our headline results are retrieval metrics, so we built two labelled test sets ourselves. Both are

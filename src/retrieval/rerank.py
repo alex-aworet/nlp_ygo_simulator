@@ -30,6 +30,10 @@ class CrossEncoderScorer:
         self.torch = torch
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModelForSequenceClassification.from_pretrained(model_name).eval()
+        # The weights are read in place in the file, at an address that can be misaligned: on an
+        # Apple CPU every score was then NaN and the re-ranker changed nothing. A copy is aligned.
+        for p in self.model.parameters():
+            p.data = p.data.clone()
         self.model_name = model_name
         self.revision = getattr(self.model.config, "_commit_hash", None)  # exact weights used
 
@@ -41,6 +45,8 @@ class CrossEncoderScorer:
                 batch = self.tokenizer([question] * len(part), part, padding=True,
                                        truncation=True, max_length=MAX_TOKENS, return_tensors="pt")
                 scores.extend(self.model(**batch).logits[:, 0].tolist())
+        if any(s != s for s in scores):     # NaN: sorting would silently keep the hybrid order
+            raise RuntimeError("the re-ranker gave NaN scores")
         return scores
 
 
