@@ -246,7 +246,9 @@ def kappa_report(a_rows, b_rows, pools=None) -> dict:
         "raw_agreement": round(sum(x == y for x, y in zip(la, lb)) / len(la), 3),
         # agreement on pairs at least one annotator marked relevant (zeros excluded)
         "agreement_on_relevant": round(sum(x == y for x, y in either) / max(1, len(either)), 3),
-        "type_kappa": round(float(cohen_kappa_score(ta, tb)), 3) if len(set(ta + tb)) > 1 else 1.0,
+        # None: the second annotator did not give the types (page of human_review.py)
+        "type_kappa": (None if None in tb else
+                       round(float(cohen_kappa_score(ta, tb)), 3) if len(set(ta + tb)) > 1 else 1.0),
     }
 
 

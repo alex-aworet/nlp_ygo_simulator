@@ -63,6 +63,6 @@ only from our simplifications.
   sections do not say it, and `rq-028` (labelled sections) unsupported, although the section says it.
   The grades above are left as given. The 98 % should be read with this in mind.
 - The judge and the model come from the same company. 30 answers are to be graded by hand
-  (`data/annotation/rag_human_review.csv`), without the grades of the judge. **Not done yet.**
+  (`python -m src.eval.human_review`), without the grades of the judge. **Not done yet.**
 - 49 questions, one answer per question and per condition. This is measured on written questions,
   not on those that the agent asks during a duel, and for Mistral Medium only.

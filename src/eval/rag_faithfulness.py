@@ -3,7 +3,7 @@
     python -m src.eval.rag_faithfulness run --split dev        # answers, then the judge
     python -m src.eval.rag_faithfulness check-judge            # the judge on answers known in advance
     python -m src.eval.rag_faithfulness run --split test       # once, with the prompts fixed on dev
-    python -m src.eval.rag_faithfulness human                  # the 30 answers to grade by hand
+    python -m src.eval.human_review                            # page to grade 30 answers by hand
     python -m src.eval.rag_faithfulness agreement              # judge against human
 
 The same model answers each question of data/testsets/rules.jsonl in three conditions:
@@ -23,7 +23,6 @@ it stopped. Everything goes to reports/rag_eval_<split>.json at the end. Request
 (MISTRAL_API_KEY, see src/agent/mistral.py).
 """
 import argparse
-import csv
 import json
 import random
 import re
@@ -43,7 +42,7 @@ K = 2                                   # sections read, as the agent (AgentConf
 WORKERS = 8
 POINTS = {"correct": 1.0, "partial": 0.5, "wrong": 0.0}
 SUPPORT = {"supported": 1.0, "partly": 0.5, "unsupported": 0.0}
-HUMAN_FILE = Path("data/annotation/rag_human_review.csv")
+HUMAN_FILE = Path("data/annotation/rag_human_review.jsonl")
 RULE_ID = re.compile(r"R-[A-Z]+-\d+")
 
 ANSWER_SYSTEM = ("You answer questions about the rules of a simplified version of the Yu-Gi-Oh! "
@@ -222,55 +221,42 @@ def check_judge() -> None:
             print(f"  {q['qid']} {g['grade']} instead of {expected}: {q['question']} | {a} | {g['reason']}")
 
 
-def human_file(seed: int = 42) -> None:
-    """30 test answers, 10 per condition, on different questions, without the judge's grades."""
-    if HUMAN_FILE.exists():
-        raise SystemExit(f"{HUMAN_FILE} exists: it may hold grades, move it first")
+def human_sample(seed: int = 42) -> list[dict]:
+    """30 test answers to grade by hand (src/eval/human_review.py): 10 per condition, on different
+    questions, in a random order."""
     rows = json.loads(Path("reports/rag_eval_test.json").read_text(encoding="utf-8"))["per_answer"]
     rng = random.Random(seed)
     qids = rng.sample(sorted({r["qid"] for r in rows}), 30)
     pick = {(q, CONDITIONS[i % 3]) for i, q in enumerate(qids)}
     chosen = [r for r in rows if (r["qid"], r["condition"]) in pick]
     rng.shuffle(chosen)
-    rules = {c["id"]: c for c in chunk_by_section()}
-    with HUMAN_FILE.open("w", newline="", encoding="utf-8-sig") as f:       # utf-8-sig: for Excel
-        w = csv.writer(f)
-        w.writerow(["qid", "question", "reference_answer", "answer", "correctness (correct/partial/wrong)",
-                    "sections_read", "faithfulness (supported/partly/unsupported, empty if nothing read)"])
-        for r in chosen:
-            w.writerow([r["qid"], r["question"], r["reference"], r["answer"], "",
-                        sections_text(r["read"], rules), ""])
-    print(f"{len(chosen)} answers in {HUMAN_FILE}")
+    return chosen
 
 
 def agreement() -> None:
     from sklearn.metrics import cohen_kappa_score
-    rows = json.loads(Path("reports/rag_eval_test.json").read_text(encoding="utf-8"))["per_answer"]
-    judge_of = {(r["qid"], r["answer"]): r for r in rows}
-    with HUMAN_FILE.open(encoding="utf-8-sig", newline="") as f:
-        human = list(csv.DictReader(f))
-    for name, grades in (("correctness", POINTS), ("faithfulness", SUPPORT)):
-        col = next(c for c in human[0] if c.startswith(name))
-        pairs = [(h[col].strip().lower(), judge_of[h["qid"], h["answer"]].get(name, {}).get("grade"))
-                 for h in human if h[col].strip()]
-        if not pairs:
-            print(f"{name}: no human grade yet")
-            continue
-        assert all(a in grades for a, _ in pairs), f"{name}: grades are {list(grades)}"
-        a, b = zip(*[p for p in pairs if p[1]])
+    judged = {(r["qid"], r["answer"]): r for r in human_sample()}
+    human = [json.loads(l) for l in HUMAN_FILE.read_text(encoding="utf-8").splitlines() if l.strip()]
+    print(f"{len(human)} answers graded by hand")
+    for name in ("correctness", "faithfulness"):
+        a, b = zip(*[(h[name], judged[h["qid"], h["answer"]][name]["grade"]) for h in human if h[name]])
         print(f"{name}: {sum(x == y for x, y in zip(a, b))}/{len(a)} equal, "
               f"kappa {cohen_kappa_score(a, b):.3f}")
+        for h in human:
+            grade = judged[h["qid"], h["answer"]].get(name, {}).get("grade")
+            if h[name] and h[name] != grade:
+                print(f"  {h['qid']}: human {h[name]}, judge {grade}")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("command", choices=["run", "check-judge", "human", "agreement"])
+    ap.add_argument("command", choices=["run", "check-judge", "agreement"])
     ap.add_argument("--split", choices=["dev", "test"], default="dev")
     a = ap.parse_args()
     if a.command == "run":
         print(json.dumps(run(a.split), indent=1))
     else:
-        {"check-judge": check_judge, "human": human_file, "agreement": agreement}[a.command]()
+        {"check-judge": check_judge, "agreement": agreement}[a.command]()
 
 
 if __name__ == "__main__":
