@@ -594,6 +594,16 @@ python -m src.eval.winrate cost --in-tokens 4000 --out-tokens 300 --in-price 3 -
   scripted bot until the agent has played) x API calls per decision x tokens x price.
 - Every game has a winner (by LP or deck-out), so there are no draws to handle.
 
+**Result for Mistral Medium against the scripted bot** (30 paired games,
+[details and analysis of the searches](reports/tools_ablation.md)): 8 games won without tools, 7 with
+(McNemar p = 1.0), so no effect is seen. The tools answer most of the agent's queries (the 2 rule sections
+contain the answer for 61 questions out of 73), but it mostly asks whether a move of its list of
+legal moves is allowed.
+
+```bash
+python -m src.eval.agent_queries report     # what the agent searched in its games
+```
+
 Bot baselines (30 games each, seed 42): scripted vs random 100% [89%, 100%], scripted vs scripted
 37% [22%, 54%], random vs scripted 0% [0%, 11%], random vs random 60% [42%, 75%].
 
