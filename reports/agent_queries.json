@@ -1,0 +1,1796 @@
+{
+ "opp_card | I am looking for a face-down Spell/Trap card that could disrupt my play. | Remove Trap, De-Spell, Reinforcements": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down Spell/Trap card that could disrupt my play.",
+  "results": [
+   "Remove Trap",
+   "De-Spell",
+   "Reinforcements"
+  ],
+  "relevant": []
+ },
+ "my_card | I am looking for a card that can destroy the opponent's face-down Spell/Trap. | De-Spell, Fissure, Remove Trap": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's face-down Spell/Trap.",
+  "results": [
+   "De-Spell",
+   "Fissure",
+   "Remove Trap"
+  ],
+  "relevant": []
+ },
+ "opp_card | I am looking for a trap or spell card that could disrupt my attack or summon. | Trap Hole, Two-Pronged Attack, Remove Trap": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a trap or spell card that could disrupt my attack or summon.",
+  "results": [
+   "Trap Hole",
+   "Two-Pronged Attack",
+   "Remove Trap"
+  ],
+  "relevant": [
+   "Trap Hole",
+   "Two-Pronged Attack"
+  ]
+ },
+ "rules | Can I Normal Summon Curse of Dragon without a tribute? | R-SUM-01, R-SUM-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon Curse of Dragon without a tribute?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-02"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that monsters of Level 5 or higher require tributes to be Normal Summoned (Level 5 or 6 need 1 tribute), and since Curse of Dragon is a Level 5 monster, it cannot be Normal Summoned without a tribute."
+ },
+ "rules | Can I tribute summon Curse of Dragon (L5) without tributing a monster? | R-SUM-01, R-SUM-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Curse of Dragon (L5) without tributing a monster?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-02"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-SUM-02] explicitly states that Level 5 monsters require 1 tribute to be Normal Summoned, directly answering that Curse of Dragon cannot be tribute summoned without tributing a monster."
+ },
+ "rules | Can I tribute my face-down Wall of Illusion for a tribute summon? | R-SUM-02, R-SUM-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute my face-down Wall of Illusion for a tribute summon?",
+  "results": [
+   "R-SUM-02",
+   "R-SUM-03"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-02 explicitly states that face-down monsters can be tributed for a Tribute Summon."
+ },
+ "rules | Can I tribute my face-down Wall of Illusion to summon Curse of Dragon? | R-SUM-02, R-EFF-20": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute my face-down Wall of Illusion to summon Curse of Dragon?",
+  "results": [
+   "R-SUM-02",
+   "R-EFF-20"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-02 explicitly states that face-down monsters can be tributed, and R-EFF-20 confirms Wall of Illusion is a monster that can be controlled on the field, so a face-down Wall of Illusion can be tributed to summon Curse of Dragon (Level 5, requiring 1 tribute)."
+ },
+ "rules | Can I Normal Summon and Set a monster in the same turn? | R-SUM-03, R-SUM-04": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon and Set a monster in the same turn?",
+  "results": [
+   "R-SUM-03",
+   "R-SUM-04"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-03 explicitly states that Setting uses the same once-per-turn limit as the Normal Summon, meaning a player can Normal Summon or Set, but not both, in the same turn."
+ },
+ "rules | Can I tribute summon Curse of Dragon with Mystic Clown as tribute? | R-SUM-02, R-SUM-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Curse of Dragon with Mystic Clown as tribute?",
+  "results": [
+   "R-SUM-02",
+   "R-SUM-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-02 states that Level 5 or 6 monsters require exactly 1 tribute and that any monster the player controls on the field can be sent to the graveyard as that tribute, which directly answers that Mystic Clown can be used to Tribute Summon the Level 5 Curse of Dragon."
+ },
+ "my_card | A card that can destroy the opponent's face-down monster. | Fissure, Two-Pronged Attack, Night Assailant": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A card that can destroy the opponent's face-down monster.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Night Assailant"
+  ],
+  "relevant": [
+   "Two-Pronged Attack",
+   "Night Assailant"
+  ]
+ },
+ "rules | Can I activate Fissure on a face-down monster? | R-EFF-03, R-BAT-04": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Fissure on a face-down monster?",
+  "results": [
+   "R-EFF-03",
+   "R-BAT-04"
+  ],
+  "answered": "yes",
+  "reason": "Section R-EFF-03 explicitly states that Fissure destroys only face-up monsters and that face-down monsters are ignored, directly answering that it cannot be used on a face-down monster."
+ },
+ "my_card | A card that can destroy or flip up the opponent's face-down monster. | Fissure, Night Assailant, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A card that can destroy or flip up the opponent's face-down monster.",
+  "results": [
+   "Fissure",
+   "Night Assailant",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Night Assailant"
+  ]
+ },
+ "rules | Can I attack a face-down monster with multiple monsters in the same Battle Phase? | R-BAT-01, R-TRN-04": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack a face-down monster with multiple monsters in the same Battle Phase?",
+  "results": [
+   "R-BAT-01",
+   "R-TRN-04"
+  ],
+  "answered": "no",
+  "reason": "The sections only state that each face-up Attack Position monster can attack once per turn and that face-down monsters cannot attack, but they do not address whether multiple monsters may attack the same face-down monster during the same Battle Phase."
+ },
+ "rules | Can I Normal Summon Ryu-Kishin without tributing? | R-SUM-01, R-SUM-05": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon Ryu-Kishin without tributing?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-05"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-01 states that monsters of Level 4 or lower can be Normal Summoned without tributes, and Ryu-Kishin is a Level 4 monster, so the rule directly answers the question."
+ },
+ "rules | Can I activate Fissure during Main Phase 1 to destroy Great White? | R-EFF-03, R-SPL-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Fissure during Main Phase 1 to destroy Great White?",
+  "results": [
+   "R-EFF-03",
+   "R-SPL-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-EFF-03 states Fissure can be activated during your Main Phase, and R-SPL-01 confirms Spells may be activated during Main Phase 1, so together they confirm Fissure can be activated in Main Phase 1."
+ },
+ "opp_card | I am looking for a face-down monster with DEF less than 1600. | Magical Ghost, Dragon Zombie, Witty Phantom": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down monster with DEF less than 1600.",
+  "results": [
+   "Magical Ghost",
+   "Dragon Zombie",
+   "Witty Phantom"
+  ],
+  "relevant": [
+   "Magical Ghost",
+   "Dragon Zombie",
+   "Witty Phantom"
+  ]
+ },
+ "my_card | A card that can flip or destroy the opponent's face-down monster. | Fissure, Night Assailant, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A card that can flip or destroy the opponent's face-down monster.",
+  "results": [
+   "Fissure",
+   "Night Assailant",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Night Assailant"
+  ]
+ },
+ "rules | Can I attack a face-down monster in defense position with a monster in attack position? | R-BAT-01, R-BAT-04": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack a face-down monster in defense position with a monster in attack position?",
+  "results": [
+   "R-BAT-01",
+   "R-BAT-04"
+  ],
+  "answered": "yes",
+  "reason": "Section R-BAT-04 explicitly describes the procedure for when a face-down Defense Position monster is attacked, confirming such attacks are permitted, while R-BAT-01 confirms that monsters in face-up Attack Position are the ones that can attack."
+ },
+ "rules | Can I attack the opponent directly if they have a monster in defense position? | R-BAT-05, R-BAT-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack the opponent directly if they have a monster in defense position?",
+  "results": [
+   "R-BAT-05",
+   "R-BAT-02"
+  ],
+  "answered": "yes",
+  "reason": "The sections explicitly state that a player cannot attack directly while the opponent controls any monster, which includes monsters in defense position."
+ },
+ "my_card | A card that can destroy the opponent's Curse of Dragon (ATK 2000). | Fissure, Trap Hole, Night Assailant": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A card that can destroy the opponent's Curse of Dragon (ATK 2000).",
+  "results": [
+   "Fissure",
+   "Trap Hole",
+   "Night Assailant"
+  ],
+  "relevant": [
+   "Fissure",
+   "Trap Hole",
+   "Night Assailant"
+  ]
+ },
+ "opp_card | I am looking for a face-down Spell/Trap card that could disrupt my play. | Remove Trap, De-Spell, Castle Walls": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down Spell/Trap card that could disrupt my play.",
+  "results": [
+   "Remove Trap",
+   "De-Spell",
+   "Castle Walls"
+  ],
+  "relevant": [
+   "De-Spell"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's monsters. | Two-Pronged Attack, Fissure, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's monsters.",
+  "results": [
+   "Two-Pronged Attack",
+   "Fissure",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Two-Pronged Attack",
+   "Fissure",
+   "Trap Hole"
+  ]
+ },
+ "rules | Can I tribute summon Blue-Eyes White Dragon with Kaibaman as tribute? | R-SUM-02, R-EFF-20": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Blue-Eyes White Dragon with Kaibaman as tribute?",
+  "results": [
+   "R-SUM-02",
+   "R-EFF-20"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-02 explicitly states that Blue-Eyes White Dragon is Level 8 and requires 2 tributes to be Normal Summoned, and specifically notes that with only 1 monster on the field it cannot be summoned, while R-EFF-20 confirms Kaibaman is a monster that can be used as tribute."
+ },
+ "opp_card | I am looking for a card that could be a trap or spell that can disrupt my play. | Remove Trap, Waboku, De-Spell": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a card that could be a trap or spell that can disrupt my play.",
+  "results": [
+   "Remove Trap",
+   "Waboku",
+   "De-Spell"
+  ],
+  "relevant": [
+   "Remove Trap",
+   "De-Spell"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's monster. | Two-Pronged Attack, Fissure, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's monster.",
+  "results": [
+   "Two-Pronged Attack",
+   "Fissure",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Two-Pronged Attack",
+   "Fissure",
+   "Trap Hole"
+  ]
+ },
+ "rules | Can I tribute summon Judge Man (L6) with Mystic Clown (L4) as tribute? | R-SUM-02, R-SUM-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Judge Man (L6) with Mystic Clown (L4) as tribute?",
+  "results": [
+   "R-SUM-02",
+   "R-SUM-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-02 states that Level 6 monsters require exactly 1 tribute and that any monster the player controls can be sent to the graveyard as a tribute, which directly confirms that Mystic Clown can be used to Tribute Summon the Level 6 Judge Man."
+ },
+ "rules | Can I Normal Summon Dark Magician without tributing? | R-SUM-01, R-SUM-05": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon Dark Magician without tributing?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-05"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-SUM-01] states that only monsters of Level 4 or lower can be Normal Summoned without tributes, which directly implies that Dark Magician (Level 7) cannot be Normal Summoned without tributing."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's monsters. | Two-Pronged Attack, Waboku, Fissure": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's monsters.",
+  "results": [
+   "Two-Pronged Attack",
+   "Waboku",
+   "Fissure"
+  ],
+  "relevant": [
+   "Two-Pronged Attack",
+   "Fissure"
+  ]
+ },
+ "rules | Can I activate a trap card from my hand during the Battle Phase? | R-TRP-01, R-SPL-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate a trap card from my hand during the Battle Phase?",
+  "results": [
+   "R-TRP-01",
+   "R-SPL-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-TRP-01 explicitly states that a Trap card cannot be activated from the hand, which directly answers the question regardless of the phase."
+ },
+ "rules | Can I attack directly with both monsters since the opponent has no monsters? | R-BAT-02, R-BAT-05": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack directly with both monsters since the opponent has no monsters?",
+  "results": [
+   "R-BAT-02",
+   "R-BAT-05"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that when the opponent controls no monsters, any monster that has not yet attacked can attack directly, which applies to both monsters sequentially."
+ },
+ "rules | Can I tribute my Mystic Clown to summon Dark Magician? | R-SUM-02, R-SUM-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute my Mystic Clown to summon Dark Magician?",
+  "results": [
+   "R-SUM-02",
+   "R-SUM-01"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that monsters of Level 7 or higher require 2 tributes for a Tribute Summon, and the example explicitly confirms that a high-level monster (Level 8) cannot be summoned with only 1 monster on the field, directly answering that tributing only Mystic Clown is insufficient for Dark Magician."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Uraby (ATK 1500). | Trap Hole, Fissure, Trap Master": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Uraby (ATK 1500).",
+  "results": [
+   "Trap Hole",
+   "Fissure",
+   "Trap Master"
+  ],
+  "relevant": [
+   "Trap Hole",
+   "Fissure"
+  ]
+ },
+ "my_card | I am looking for a card that can flip or destroy the opponent's face-down monster. | Fissure, Trap Hole, Waboku": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can flip or destroy the opponent's face-down monster.",
+  "results": [
+   "Fissure",
+   "Trap Hole",
+   "Waboku"
+  ],
+  "relevant": []
+ },
+ "rules | Can I activate De-Spell to flip my own face-down spell? | R-SPL-03, R-EFF-05": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate De-Spell to flip my own face-down spell?",
+  "results": [
+   "R-SPL-03",
+   "R-EFF-05"
+  ],
+  "answered": "partly",
+  "reason": "The sections confirm De-Spell can target a Set Spell 'on either side' (including your own), but state its effect is to destroy the Spell, not flip it."
+ },
+ "rules | Can I attack directly with multiple monsters if the opponent has no monsters? | R-BAT-05, R-BAT-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack directly with multiple monsters if the opponent has no monsters?",
+  "results": [
+   "R-BAT-05",
+   "R-BAT-02"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that when the opponent controls no monsters, an attacking monster can attack directly, and since the turn player can choose each of their monsters that has not attacked yet to declare an attack, multiple monsters can attack directly one after another."
+ },
+ "opp_card | I am looking for a monster that can be flipped face-up in defense position. | Night Assailant, The Wicked Worm Beast, Mysterious Puppeteer": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a monster that can be flipped face-up in defense position.",
+  "results": [
+   "Night Assailant",
+   "The Wicked Worm Beast",
+   "Mysterious Puppeteer"
+  ],
+  "relevant": [
+   "Night Assailant"
+  ]
+ },
+ "opp_card | I am looking for a face-down Spell/Trap card that could disrupt my plays. | Remove Trap, De-Spell, Castle Walls": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down Spell/Trap card that could disrupt my plays.",
+  "results": [
+   "Remove Trap",
+   "De-Spell",
+   "Castle Walls"
+  ],
+  "relevant": [
+   "De-Spell"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's face-down monster. | Fissure, Two-Pronged Attack, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's face-down monster.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Two-Pronged Attack"
+  ]
+ },
+ "rules | Can I Set a monster in the same turn I Normal Summoned? | R-SUM-03, R-SUM-04": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a monster in the same turn I Normal Summoned?",
+  "results": [
+   "R-SUM-03",
+   "R-SUM-04"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-03 explicitly states that Setting uses the same once-per-turn limit as the Normal Summon, meaning a player can Normal Summon or Set, but not both, in the same turn."
+ },
+ "opp_card | I am looking for a monster that can be flipped face-up in defense position. | Man-Eater Bug, Trap Master, Wall of Illusion": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a monster that can be flipped face-up in defense position.",
+  "results": [
+   "Man-Eater Bug",
+   "Trap Master",
+   "Wall of Illusion"
+  ],
+  "relevant": [
+   "Man-Eater Bug",
+   "Trap Master"
+  ]
+ },
+ "rules | Can I Normal Summon a monster if I already have 3 monsters on the field? | R-FLD-02, R-SUM-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon a monster if I already have 3 monsters on the field?",
+  "results": [
+   "R-FLD-02",
+   "R-SUM-01"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that a player cannot Normal Summon only when all 5 Monster Zones are full, and that a free Monster Zone is required; with only 3 monsters on the field, free zones remain available so a Normal Summon is allowed."
+ },
+ "rules | Can I Normal Summon a Level 5 monster without tributing? | R-SUM-01, R-SUM-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon a Level 5 monster without tributing?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-03"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-01 explicitly states that only monsters of Level 4 or lower can be Normal Summoned without tributes, which directly implies that a Level 5 monster cannot be Normal Summoned without tributing."
+ },
+ "opp_card | I am looking for a monster that can be Set face-down in defense position. | Claw Reacher, Man-Eater Bug, Wall of Illusion": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a monster that can be Set face-down in defense position.",
+  "results": [
+   "Claw Reacher",
+   "Man-Eater Bug",
+   "Wall of Illusion"
+  ],
+  "relevant": [
+   "Claw Reacher",
+   "Man-Eater Bug",
+   "Wall of Illusion"
+  ]
+ },
+ "opp_card | Looking for low-DEF monsters that Battle Ox (ATK 1700) can destroy in battle. | Man-Eater Bug, Wall of Illusion, Claw Reacher": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "Looking for low-DEF monsters that Battle Ox (ATK 1700) can destroy in battle.",
+  "results": [
+   "Man-Eater Bug",
+   "Wall of Illusion",
+   "Claw Reacher"
+  ],
+  "relevant": [
+   "Man-Eater Bug",
+   "Claw Reacher"
+  ]
+ },
+ "opp_card | Looking for low-level monsters with DEF less than 1700 to attack with Battle Ox. | Claw Reacher, Wall of Illusion, Man-Eater Bug": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "Looking for low-level monsters with DEF less than 1700 to attack with Battle Ox.",
+  "results": [
+   "Claw Reacher",
+   "Wall of Illusion",
+   "Man-Eater Bug"
+  ],
+  "relevant": [
+   "Claw Reacher",
+   "Man-Eater Bug"
+  ]
+ },
+ "opp_card | Looking for likely Level 4 or lower monsters that can be Set face-down in defense position. | Wall of Illusion, Man-Eater Bug, Magical Ghost": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "Looking for likely Level 4 or lower monsters that can be Set face-down in defense position.",
+  "results": [
+   "Wall of Illusion",
+   "Man-Eater Bug",
+   "Magical Ghost"
+  ],
+  "relevant": [
+   "Wall of Illusion",
+   "Man-Eater Bug",
+   "Magical Ghost"
+  ]
+ },
+ "my_card | Looking for a card that can destroy or flip the opponent's face-down monster. | Fissure, Trap Hole, Night Assailant": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "Looking for a card that can destroy or flip the opponent's face-down monster.",
+  "results": [
+   "Fissure",
+   "Trap Hole",
+   "Night Assailant"
+  ],
+  "relevant": [
+   "Night Assailant"
+  ]
+ },
+ "rules | Can I Set a spell card in Main Phase 1 after already Normal Summoning? | R-TRN-03, R-SPL-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a spell card in Main Phase 1 after already Normal Summoning?",
+  "results": [
+   "R-TRN-03",
+   "R-SPL-01"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-TRN-03] explicitly states that in Main Phase 1 the turn player can Normal Summon and Set Spell cards in any order, directly confirming that Setting a Spell after Normal Summoning is permitted."
+ },
+ "opp_card | I am looking for common backrow cards (traps or quick-play spells) that the opponent could have set face-down. | Reinforcements, De-Spell, Trap Hole": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for common backrow cards (traps or quick-play spells) that the opponent could have set face-down.",
+  "results": [
+   "Reinforcements",
+   "De-Spell",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Reinforcements",
+   "Trap Hole"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's face-up monster (Uraby) without tributing. | Fissure, Waboku, Two-Pronged Attack": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's face-up monster (Uraby) without tributing.",
+  "results": [
+   "Fissure",
+   "Waboku",
+   "Two-Pronged Attack"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack"
+  ]
+ },
+ "opp_card | I am looking for common set Spell/Traps that could be in the opponent's deck. | Trap Hole, De-Spell, Two-Pronged Attack": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for common set Spell/Traps that could be in the opponent's deck.",
+  "results": [
+   "Trap Hole",
+   "De-Spell",
+   "Two-Pronged Attack"
+  ],
+  "relevant": [
+   "Trap Hole",
+   "Two-Pronged Attack"
+  ]
+ },
+ "rules | Can I Normal Summon and Set a Spell/Trap in the same turn? | R-SUM-03, R-SUM-04": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon and Set a Spell/Trap in the same turn?",
+  "results": [
+   "R-SUM-03",
+   "R-SUM-04"
+  ],
+  "answered": "no",
+  "reason": "The sections only address the once-per-turn limit between Normal Summoning and Setting a monster, and do not mention whether Spell/Trap cards can be Set in the same turn as a Normal Summon."
+ },
+ "opp_card | I am looking for a trap or spell card that could disrupt my next turn. | Remove Trap, Reinforcements, De-Spell": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a trap or spell card that could disrupt my next turn.",
+  "results": [
+   "Remove Trap",
+   "Reinforcements",
+   "De-Spell"
+  ],
+  "relevant": []
+ },
+ "opp_card | I am looking for a face-down Spell/Trap card that could disrupt my attack or summon. | De-Spell, Remove Trap, Two-Pronged Attack": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down Spell/Trap card that could disrupt my attack or summon.",
+  "results": [
+   "De-Spell",
+   "Remove Trap",
+   "Two-Pronged Attack"
+  ],
+  "relevant": [
+   "Two-Pronged Attack"
+  ]
+ },
+ "opp_card | I am looking for a monster with DEF higher than 2000. | Gyakutenno Megami, Rude Kaiser, Battle Ox": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a monster with DEF higher than 2000.",
+  "results": [
+   "Gyakutenno Megami",
+   "Rude Kaiser",
+   "Battle Ox"
+  ],
+  "relevant": []
+ },
+ "opp_card | I am looking for a face-down Spell/Trap card that could be flipped to disrupt my strategy. | Remove Trap, De-Spell, Trap Hole": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down Spell/Trap card that could be flipped to disrupt my strategy.",
+  "results": [
+   "Remove Trap",
+   "De-Spell",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Trap Hole"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy or flip the opponent's face-down monster. | Fissure, Trap Hole, Two-Pronged Attack": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy or flip the opponent's face-down monster.",
+  "results": [
+   "Fissure",
+   "Trap Hole",
+   "Two-Pronged Attack"
+  ],
+  "relevant": [
+   "Two-Pronged Attack"
+  ]
+ },
+ "my_card | A card that can destroy multiple opponent monsters. | Two-Pronged Attack, Just Desserts, Fissure": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A card that can destroy multiple opponent monsters.",
+  "results": [
+   "Two-Pronged Attack",
+   "Just Desserts",
+   "Fissure"
+  ],
+  "relevant": []
+ },
+ "rules | Can I activate Two-Pronged Attack during the Battle Phase? | R-EFF-14, R-SPL-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Two-Pronged Attack during the Battle Phase?",
+  "results": [
+   "R-EFF-14",
+   "R-SPL-01"
+  ],
+  "answered": "no",
+  "reason": "The sections state that Two-Pronged Attack can be activated 'in any response window' but do not specify whether the Battle Phase contains such windows, and the rule restricting activation during the Battle Phase applies only to Spells, not Traps."
+ },
+ "my_card | I am looking for a card that can destroy or remove the opponent's monsters. | Two-Pronged Attack, Fissure, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy or remove the opponent's monsters.",
+  "results": [
+   "Two-Pronged Attack",
+   "Fissure",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Two-Pronged Attack",
+   "Fissure",
+   "Trap Hole"
+  ]
+ },
+ "rules | Can I activate Two-Pronged Attack during my Main Phase? | R-EFF-14, R-TRP-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Two-Pronged Attack during my Main Phase?",
+  "results": [
+   "R-EFF-14",
+   "R-TRP-03"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that Traps can only be activated during the opponent's turn in response windows, and Two-Pronged Attack specifically requires a response window, so it cannot be activated during your own Main Phase."
+ },
+ "rules | Can I Set a Spell/Trap card in Main Phase 1 after already setting one this turn? | R-SPL-03, R-TRN-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a Spell/Trap card in Main Phase 1 after already setting one this turn?",
+  "results": [
+   "R-SPL-03",
+   "R-TRN-03"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-TRN-03] states that in Main Phase 1 the turn player can Set Spell and Trap cards \"as many times as allowed\" without the \"once per turn\" restriction that applies to Normal Summoning or Setting monsters, directly implying that setting multiple Spell/Trap cards in the same Main Phase 1 is permitted."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Feral Imp. | Two-Pronged Attack, Fissure, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Feral Imp.",
+  "results": [
+   "Two-Pronged Attack",
+   "Fissure",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Two-Pronged Attack",
+   "Fissure",
+   "Trap Hole"
+  ]
+ },
+ "rules | Can I Normal Summon Judge Man without a tribute? | R-SUM-01, R-SUM-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon Judge Man without a tribute?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-02"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that monsters of Level 5 or higher require tributes to be Normal Summoned, and since Judge Man is a Level 6 monster, it cannot be Normal Summoned without a tribute."
+ },
+ "my_card | I am looking for a card that can flip the opponent's face-down monster face-up. | Fissure, Castle Walls, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can flip the opponent's face-down monster face-up.",
+  "results": [
+   "Fissure",
+   "Castle Walls",
+   "Trap Hole"
+  ],
+  "relevant": []
+ },
+ "rules | Can I flip the opponent's face-down monster face-up in Main Phase 1? | R-SUM-04, R-POS-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I flip the opponent's face-down monster face-up in Main Phase 1?",
+  "results": [
+   "R-SUM-04",
+   "R-POS-01"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that Flip Summon only applies to 'your' face-down monsters and that face-down monsters cannot be manually changed position, directly implying you cannot flip the opponent's face-down monster face-up in Main Phase 1."
+ },
+ "my_card | A card that can flip or destroy the opponent's face-down monster. | Fissure, Trap Hole, Waboku": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A card that can flip or destroy the opponent's face-down monster.",
+  "results": [
+   "Fissure",
+   "Trap Hole",
+   "Waboku"
+  ],
+  "relevant": [
+   "Trap Hole"
+  ]
+ },
+ "rules | Can I Set a Spell card in the same turn I Normal Summoned? | R-SUM-03, R-SPL-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a Spell card in the same turn I Normal Summoned?",
+  "results": [
+   "R-SUM-03",
+   "R-SPL-03"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-SUM-03] explicitly limits the once-per-turn Normal Summon/Set restriction to Setting monsters only, while [R-SPL-03] describes Setting Spells with no such restriction, directly implying you can Set a Spell in the same turn you Normal Summoned."
+ },
+ "opp_card | I am looking for a monster that can be Set face-down in defense position. | The Wicked Worm Beast, Night Assailant, Skull Red Bird": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a monster that can be Set face-down in defense position.",
+  "results": [
+   "The Wicked Worm Beast",
+   "Night Assailant",
+   "Skull Red Bird"
+  ],
+  "relevant": [
+   "The Wicked Worm Beast",
+   "Night Assailant",
+   "Skull Red Bird"
+  ]
+ },
+ "rules | Can I Set a Spell/Trap card in Main Phase 2 if I already Normal Summoned this turn? | R-SPL-01, R-SPL-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a Spell/Trap card in Main Phase 2 if I already Normal Summoned this turn?",
+  "results": [
+   "R-SPL-01",
+   "R-SPL-03"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SPL-03 states that a player can Set a Spell during their Main Phase (which includes Main Phase 2) and does not list Normal Summoning as a restriction, directly implying that Setting is permitted in Main Phase 2 even after a Normal Summon."
+ },
+ "my_card | I am looking for a card that can flip the opponent's face-down monster face-up or destroy it. | Fissure, Trap Hole, Castle Walls": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can flip the opponent's face-down monster face-up or destroy it.",
+  "results": [
+   "Fissure",
+   "Trap Hole",
+   "Castle Walls"
+  ],
+  "relevant": []
+ },
+ "my_card | A card that can destroy the opponent's Blue-Eyes White Dragon. | Fissure, Two-Pronged Attack, Waboku": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A card that can destroy the opponent's Blue-Eyes White Dragon.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Waboku"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack"
+  ]
+ },
+ "rules | Can I activate a trap card during my own turn? | R-TRP-01, R-TRP-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate a trap card during my own turn?",
+  "results": [
+   "R-TRP-01",
+   "R-TRP-03"
+  ],
+  "answered": "yes",
+  "reason": "Section R-TRP-03 explicitly states the simplification that 'a player can only activate Traps during the opponent's turn,' which directly answers that a Trap cannot be activated during the player's own turn in this simplified game."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Curse of Dragon. | Fissure, Two-Pronged Attack, Just Desserts": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Curse of Dragon.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Just Desserts"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack"
+  ]
+ },
+ "rules | Can I tribute my Unknown Warrior of Fiend to summon Blue-Eyes White Dragon in Main Phase 2? | R-SUM-02, R-EFF-20": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute my Unknown Warrior of Fiend to summon Blue-Eyes White Dragon in Main Phase 2?",
+  "results": [
+   "R-SUM-02",
+   "R-EFF-20"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-SUM-02] explicitly states that Blue-Eyes White Dragon (Level 8) requires 2 tributes and gives the specific example that with only 1 monster on the field it cannot be summoned, which directly answers that tributing only Unknown Warrior of Fiend is insufficient."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Dark Magician. | Night Assailant, Fissure, Two-Pronged Attack": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Dark Magician.",
+  "results": [
+   "Night Assailant",
+   "Fissure",
+   "Two-Pronged Attack"
+  ],
+  "relevant": [
+   "Night Assailant",
+   "Fissure",
+   "Two-Pronged Attack"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy multiple opponent monsters. | Two-Pronged Attack, Fissure, Just Desserts": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy multiple opponent monsters.",
+  "results": [
+   "Two-Pronged Attack",
+   "Fissure",
+   "Just Desserts"
+  ],
+  "relevant": []
+ },
+ "rules | Can I attack multiple monsters with Ryu-Kishin Powered? | R-BAT-02, R-BAT-05": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack multiple monsters with Ryu-Kishin Powered?",
+  "results": [
+   "R-BAT-02",
+   "R-BAT-05"
+  ],
+  "answered": "no",
+  "reason": "The sections only describe standard attack declarations where one monster attacks a single target, and do not mention Ryu-Kishin Powered or any effect allowing multiple attacks."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's La Jinn the Mystical Genie of the Lamp. | Fissure, Two-Pronged Attack, Waboku": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's La Jinn the Mystical Genie of the Lamp.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Waboku"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy multiple opponent monsters. | Two-Pronged Attack, Waboku, Fissure": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy multiple opponent monsters.",
+  "results": [
+   "Two-Pronged Attack",
+   "Waboku",
+   "Fissure"
+  ],
+  "relevant": []
+ },
+ "rules | Can I attack multiple monsters with Winged Dragon, Guardian of the Fortress #1 in one turn? | R-SUM-06, R-BAT-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack multiple monsters with Winged Dragon, Guardian of the Fortress #1 in one turn?",
+  "results": [
+   "R-SUM-06",
+   "R-BAT-01"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-BAT-01] explicitly states that each monster can attack only once per turn, which directly answers that a single monster cannot attack multiple monsters in one turn."
+ },
+ "rules | Can I tribute summon Gaia The Fierce Knight in Main Phase 2? | R-TRN-05, R-SUM-06": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Gaia The Fierce Knight in Main Phase 2?",
+  "results": [
+   "R-TRN-05",
+   "R-SUM-06"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-TRN-05] states that Main Phase 2 allows the same actions as Main Phase 1, which includes Tribute Summoning (a type of Normal Summon), provided the once-per-turn Normal Summon/Set has not already been used in Main Phase 1."
+ },
+ "rules | Can I activate a trap card during my own Battle Phase? | R-SPL-01, R-TRP-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate a trap card during my own Battle Phase?",
+  "results": [
+   "R-SPL-01",
+   "R-TRP-03"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-TRP-03] explicitly states that official rules allow Traps to be activated in almost any phase of either player's turn, which directly includes the Battle Phase of the player's own turn."
+ },
+ "my_card | I am looking for a card that can flip the opponent's face-down monster face-up or destroy it. | Fissure, Night Assailant, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can flip the opponent's face-down monster face-up or destroy it.",
+  "results": [
+   "Fissure",
+   "Night Assailant",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Night Assailant"
+  ]
+ },
+ "rules | Can I Set a Spell/Trap card in Main Phase 1 if I already Normal Summoned this turn? | R-TRN-03, R-SPL-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a Spell/Trap card in Main Phase 1 if I already Normal Summoned this turn?",
+  "results": [
+   "R-TRN-03",
+   "R-SPL-03"
+  ],
+  "answered": "yes",
+  "reason": "Section R-TRN-03 explicitly lists both 'Normal Summon or Set one monster (once per turn)' and 'Set Spell and Trap cards' as actions the turn player can perform in Main Phase 1, indicating that Setting a Spell/Trap is not prevented by having already Normal Summoned."
+ },
+ "opp_card | I am looking for a face-down monster with DEF less than 1200 or 1800. | Silver Fang, X-Saber Anu Piranha, Celtic Guardian": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down monster with DEF less than 1200 or 1800.",
+  "results": [
+   "Silver Fang",
+   "X-Saber Anu Piranha",
+   "Celtic Guardian"
+  ],
+  "relevant": [
+   "Silver Fang",
+   "X-Saber Anu Piranha",
+   "Celtic Guardian"
+  ]
+ },
+ "my_card | I am looking for a card that can flip the opponent's face-down monster face-up. | Fissure, Reinforcements, Night Assailant": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can flip the opponent's face-down monster face-up.",
+  "results": [
+   "Fissure",
+   "Reinforcements",
+   "Night Assailant"
+  ],
+  "relevant": []
+ },
+ "rules | Can I activate Trap Hole on a face-down monster that is flipped face-up during the Battle Phase? | R-SUM-04, R-EFF-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Trap Hole on a face-down monster that is flipped face-up during the Battle Phase?",
+  "results": [
+   "R-SUM-04",
+   "R-EFF-02"
+  ],
+  "answered": "no",
+  "reason": "The sections only describe Flip Summon during the Main Phase and do not address whether Trap Hole can be activated when a face-down monster is flipped face-up during the Battle Phase."
+ },
+ "opp_card | I am looking for a card that could be a trap or spell that can disrupt my attacks or summons. | Trap Hole, Two-Pronged Attack, Remove Trap": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a card that could be a trap or spell that can disrupt my attacks or summons.",
+  "results": [
+   "Trap Hole",
+   "Two-Pronged Attack",
+   "Remove Trap"
+  ],
+  "relevant": [
+   "Trap Hole"
+  ]
+ },
+ "opp_card | I am looking for a card that could be a trap or spell that can disrupt my attacks. | Two-Pronged Attack, Waboku, Remove Trap": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a card that could be a trap or spell that can disrupt my attacks.",
+  "results": [
+   "Two-Pronged Attack",
+   "Waboku",
+   "Remove Trap"
+  ],
+  "relevant": [
+   "Two-Pronged Attack"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Wall of Illusion. | Fissure, Two-Pronged Attack, Night Assailant": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Wall of Illusion.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Night Assailant"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Night Assailant"
+  ]
+ },
+ "rules | Can I attack the same monster multiple times in one Battle Phase? | R-TRN-05, R-BAT-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack the same monster multiple times in one Battle Phase?",
+  "results": [
+   "R-TRN-05",
+   "R-BAT-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-BAT-01 explicitly states that each monster can attack only 'once per turn,' which directly answers that you cannot attack the same monster multiple times in one Battle Phase."
+ },
+ "rules | Can I Set a monster in Main Phase 2? | R-TRN-05, R-TRN-04": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a monster in Main Phase 2?",
+  "results": [
+   "R-TRN-05",
+   "R-TRN-04"
+  ],
+  "answered": "yes",
+  "reason": "Section R-TRN-05 explicitly states that Main Phase 2 allows the same actions as Main Phase 1 and specifically references Setting a monster in Main Phase 2, confirming it is permitted (provided no monster was already Set in Main Phase 1)."
+ },
+ "rules | Can I Set a monster in Main Phase 1 if I already Normal Summoned this turn? | R-TRN-05, R-TRN-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a monster in Main Phase 1 if I already Normal Summoned this turn?",
+  "results": [
+   "R-TRN-05",
+   "R-TRN-03"
+  ],
+  "answered": "yes",
+  "reason": "The rules state that a player can 'Normal Summon or Set one monster (once per turn)', meaning the two actions share a single once-per-turn limit, so you cannot Set if you already Normal Summoned."
+ },
+ "rules | Can I attack with multiple monsters in the same Battle Phase? | R-TRN-05, R-BAT-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack with multiple monsters in the same Battle Phase?",
+  "results": [
+   "R-TRN-05",
+   "R-BAT-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-BAT-01 states that during the Battle Phase, each monster in face-up Attack Position can attack once per turn, which directly implies that multiple monsters can attack in the same Battle Phase."
+ },
+ "my_card | A card that can destroy the opponent's Dark Magician (ATK 2500). | Night Assailant, Trap Hole, Fissure": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A card that can destroy the opponent's Dark Magician (ATK 2500).",
+  "results": [
+   "Night Assailant",
+   "Trap Hole",
+   "Fissure"
+  ],
+  "relevant": [
+   "Night Assailant",
+   "Trap Hole",
+   "Fissure"
+  ]
+ },
+ "rules | Can I activate Fissure in Main Phase 2? | R-EFF-03, R-SPL-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Fissure in Main Phase 2?",
+  "results": [
+   "R-EFF-03",
+   "R-SPL-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SPL-01 explicitly states that Spells can be activated during Main Phase 2, and section R-EFF-03 confirms Fissure can be activated during your Main Phase, which includes Main Phase 2."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Dark Magician (ATK 2500) or face-down monster. | Fissure, Night Assailant, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Dark Magician (ATK 2500) or face-down monster.",
+  "results": [
+   "Fissure",
+   "Night Assailant",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Night Assailant"
+  ]
+ },
+ "rules | Can I activate Fissure during my Main Phase to destroy the opponent's Dark Magician? | R-EFF-03, R-EFF-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Fissure during my Main Phase to destroy the opponent's Dark Magician?",
+  "results": [
+   "R-EFF-03",
+   "R-EFF-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-EFF-03 states that Fissure can be activated during the Main Phase and destroys the opponent's face-up monster with the lowest ATK, which directly answers whether it can destroy Dark Magician (if Dark Magician has the lowest ATK)."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Dark Magician (ATK 2500) or flip their face-down monster | Night Assailant, Fissure, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Dark Magician (ATK 2500) or flip their face-down monster",
+  "results": [
+   "Night Assailant",
+   "Fissure",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Night Assailant",
+   "Fissure",
+   "Trap Hole"
+  ]
+ },
+ "rules | Can I activate Fissure during Main Phase 2? | R-EFF-03, R-SPL-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Fissure during Main Phase 2?",
+  "results": [
+   "R-EFF-03",
+   "R-SPL-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SPL-01 explicitly states that Spell cards can be activated during Main Phase 2, and section R-EFF-03 confirms Fissure can be activated during your Main Phase, which includes Main Phase 2."
+ },
+ "rules | Can I attack the opponent directly if they have a face-down monster? | R-BAT-02, R-BAT-05": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack the opponent directly if they have a face-down monster?",
+  "results": [
+   "R-BAT-02",
+   "R-BAT-05"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that a player cannot attack directly while the opponent controls a monster, and since a face-down monster is still a monster the opponent controls, direct attack is not permitted."
+ },
+ "rules | Can I Normal Summon Unknown Warrior of Fiend in Main Phase 2 after attacking with Kaibaman? | R-TRN-05, R-POS-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon Unknown Warrior of Fiend in Main Phase 2 after attacking with Kaibaman?",
+  "results": [
+   "R-TRN-05",
+   "R-POS-01"
+  ],
+  "answered": "yes",
+  "reason": "Section R-TRN-05 states that Main Phase 2 allows the same actions as Main Phase 1, and the only restriction on Normal Summoning is that it cannot be performed if a monster was already Normal Summoned or Set in Main Phase 1; attacking with a monster in the Battle Phase only prevents that monster from changing battle position in Main Phase 2, not from allowing a Normal Summon."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Dark Magician (ATK 2500). | Night Assailant, Trap Hole, Fissure": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Dark Magician (ATK 2500).",
+  "results": [
+   "Night Assailant",
+   "Trap Hole",
+   "Fissure"
+  ],
+  "relevant": [
+   "Night Assailant",
+   "Trap Hole",
+   "Fissure"
+  ]
+ },
+ "opp_card | I am looking for a face-down Spell/Trap card that could disrupt my next move. | Remove Trap, De-Spell, Castle Walls": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down Spell/Trap card that could disrupt my next move.",
+  "results": [
+   "Remove Trap",
+   "De-Spell",
+   "Castle Walls"
+  ],
+  "relevant": []
+ },
+ "rules | Can I activate Fissure during the Battle Phase? | R-EFF-03, R-SPL-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Fissure during the Battle Phase?",
+  "results": [
+   "R-EFF-03",
+   "R-SPL-01"
+  ],
+  "answered": "yes",
+  "reason": "Both sections explicitly state that Fissure, as a Spell card, can only be activated during the Main Phase and never during the Battle Phase."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Dark Magician or face-down monster. | Fissure, Night Assailant, Two-Pronged Attack": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Dark Magician or face-down monster.",
+  "results": [
+   "Fissure",
+   "Night Assailant",
+   "Two-Pronged Attack"
+  ],
+  "relevant": [
+   "Fissure",
+   "Night Assailant",
+   "Two-Pronged Attack"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Mystic Clown (ATK 1500) or its face-down Spell | Fissure, Mystic Clown, Night Assailant": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Mystic Clown (ATK 1500) or its face-down Spell",
+  "results": [
+   "Fissure",
+   "Mystic Clown",
+   "Night Assailant"
+  ],
+  "relevant": [
+   "Fissure",
+   "Night Assailant"
+  ]
+ },
+ "rules | Can I tribute my Ryu-Kishin to summon Rude Kaiser? | R-SUM-01, R-SUM-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute my Ryu-Kishin to summon Rude Kaiser?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-02"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-SUM-02] states that monsters of Level 7 or higher require 2 tributes to be Tribute Summoned, so tributing only Ryu-Kishin (a single monster) is not sufficient to summon Rude Kaiser (Level 7)."
+ },
+ "rules | Can I tribute summon a Level 5 monster with only one tribute? | R-SUM-02, R-SUM-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon a Level 5 monster with only one tribute?",
+  "results": [
+   "R-SUM-02",
+   "R-SUM-03"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SUM-02 explicitly states that Level 5 or 6 monsters require 1 tribute for a Tribute Summon, directly answering the question."
+ },
+ "rules | Can I tribute summon Rude Kaiser with Ryu-Kishin as tribute? | R-SUM-02, R-SUM-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Rude Kaiser with Ryu-Kishin as tribute?",
+  "results": [
+   "R-SUM-02",
+   "R-SUM-01"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that Level 5 or 6 monsters require exactly 1 tribute and that any monster the player controls can be sent to the graveyard as tribute, which directly implies that Ryu-Kishin can be used as the single tribute for Rude Kaiser (a Level 6 monster)."
+ },
+ "rules | Can I tribute summon Dark Magician (L7) without any monsters on my field? | R-SUM-01, R-SUM-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Dark Magician (L7) without any monsters on my field?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-02"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-SUM-02] states that Level 7 or higher monsters require 2 tributes, which must be monsters the player controls on the field, so with zero monsters on the field the Tribute Summon cannot be performed."
+ },
+ "rules | Can I tribute summon Dark Magician with Giant Soldier of Stone as tribute? | R-SUM-02, R-SUM-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Dark Magician with Giant Soldier of Stone as tribute?",
+  "results": [
+   "R-SUM-02",
+   "R-SUM-01"
+  ],
+  "answered": "partly",
+  "reason": "The sections confirm that any monster you control can be sent to the graveyard as a tribute and explain that Level 7+ monsters require 2 tributes, but they do not state Dark Magician's level, so they do not fully answer whether a single tribute is sufficient."
+ },
+ "rules | Can I activate a spell card from my hand during Main Phase 2? | R-SPL-01, R-SPL-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate a spell card from my hand during Main Phase 2?",
+  "results": [
+   "R-SPL-01",
+   "R-SPL-03"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SPL-01 explicitly states that a Spell card can be activated during the controller's own Main Phase 2 and can be activated directly from the hand."
+ },
+ "rules | Can I Set a monster from my hand in Main Phase 1? | R-TRN-03, R-TRN-05": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a monster from my hand in Main Phase 1?",
+  "results": [
+   "R-TRN-03",
+   "R-TRN-05"
+  ],
+  "answered": "yes",
+  "reason": "Section R-TRN-03 explicitly states that in Main Phase 1 the turn player can 'Set one monster (once per turn)', which directly answers the question."
+ },
+ "rules | Can I tribute summon Gaia The Fierce Knight in Main Phase 1? | R-TRN-03, R-SUM-05": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Gaia The Fierce Knight in Main Phase 1?",
+  "results": [
+   "R-TRN-03",
+   "R-SUM-05"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-TRN-03] explicitly states that the turn player can perform a Normal Summon in Main Phase 1, and since a Tribute Summon is a type of Normal Summon, this directly implies that Tribute Summoning Gaia The Fierce Knight is allowed in Main Phase 1."
+ },
+ "rules | Can I activate Mystical Space Typhoon during Main Phase 1? | R-SPL-04, R-EFF-07": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate Mystical Space Typhoon during Main Phase 1?",
+  "results": [
+   "R-SPL-04",
+   "R-EFF-07"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that Mystical Space Typhoon can be activated during your Main Phase, which includes Main Phase 1."
+ },
+ "rules | Can I Normal Summon and also activate Dark Hole in the same turn? | R-SUM-04, R-SUM-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon and also activate Dark Hole in the same turn?",
+  "results": [
+   "R-SUM-04",
+   "R-SUM-03"
+  ],
+  "answered": "no",
+  "reason": "The sections only discuss summoning mechanics (Flip Summon and Setting) and their relationship to the once-per-turn Normal Summon limit, but do not mention Spell card activation or Dark Hole at all."
+ },
+ "rules | Can I attack directly if the opponent has a monster in defense position? | R-BAT-05, R-BAT-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I attack directly if the opponent has a monster in defense position?",
+  "results": [
+   "R-BAT-05",
+   "R-BAT-02"
+  ],
+  "answered": "yes",
+  "reason": "The sections explicitly state that a player cannot attack directly while the opponent controls a monster, and direct attacks are only allowed when the opponent controls no monsters, which directly answers that you cannot attack directly when the opponent has a monster in defense position."
+ },
+ "opp_card | I am looking for a Spell/Trap card that the opponent could have Set face-down. | De-Spell, Fissure, Remove Trap": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a Spell/Trap card that the opponent could have Set face-down.",
+  "results": [
+   "De-Spell",
+   "Fissure",
+   "Remove Trap"
+  ],
+  "relevant": [
+   "De-Spell",
+   "Fissure",
+   "Remove Trap"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's face-up monster. | Fissure, Two-Pronged Attack, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's face-up monster.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Trap Hole"
+  ]
+ },
+ "rules | Can I Set a Spell card in Main Phase 2? | R-SPL-01, R-SPL-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a Spell card in Main Phase 2?",
+  "results": [
+   "R-SPL-01",
+   "R-SPL-03"
+  ],
+  "answered": "yes",
+  "reason": "Section R-SPL-03 states that a player can Set a Spell card during their Main Phase, which encompasses both Main Phase 1 and Main Phase 2, so it directly answers that Setting is allowed in Main Phase 2."
+ },
+ "rules | Can I Set a Spell/Trap card in the same turn I Normal Summoned? | R-SPL-03, R-TRP-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a Spell/Trap card in the same turn I Normal Summoned?",
+  "results": [
+   "R-SPL-03",
+   "R-TRP-01"
+  ],
+  "answered": "no",
+  "reason": "The sections describe when Spell and Trap cards can be Set and activated but do not mention any rule about Normal Summoning or whether Setting is allowed after a Normal Summon."
+ },
+ "rules | Can I Set a monster in Main Phase 2 if I already Normal Summoned this turn? | R-TRN-05, R-TRN-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a monster in Main Phase 2 if I already Normal Summoned this turn?",
+  "results": [
+   "R-TRN-05",
+   "R-TRN-03"
+  ],
+  "answered": "yes",
+  "reason": "Section R-TRN-05 explicitly states that if a monster was Normal Summoned in Main Phase 1, no other monster can be Set in Main Phase 2, directly answering that you cannot."
+ },
+ "rules | Can I tribute summon Dark Magician by tributing Claw Reacher? | R-SUM-01, R-SUM-02": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute summon Dark Magician by tributing Claw Reacher?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-02"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-SUM-02] states that monsters of Level 7 or higher require 2 tributes for a Tribute Summon, which means Dark Magician (Level 7) cannot be summoned by tributing only one monster such as Claw Reacher."
+ },
+ "my_card | A monster with ATK higher than 3000 or a card that can destroy Blue-Eyes White Dragon. | Trap Hole, Fissure, Wall of Illusion": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A monster with ATK higher than 3000 or a card that can destroy Blue-Eyes White Dragon.",
+  "results": [
+   "Trap Hole",
+   "Fissure",
+   "Wall of Illusion"
+  ],
+  "relevant": [
+   "Trap Hole"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's monster without battle. | Waboku, Two-Pronged Attack, Fissure": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's monster without battle.",
+  "results": [
+   "Waboku",
+   "Two-Pronged Attack",
+   "Fissure"
+  ],
+  "relevant": [
+   "Two-Pronged Attack",
+   "Fissure"
+  ]
+ },
+ "rules | Can I tribute my Winged Dragon, Guardian of the Fortress #1 to summon Dark Magician? | R-SUM-02, R-SUM-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute my Winged Dragon, Guardian of the Fortress #1 to summon Dark Magician?",
+  "results": [
+   "R-SUM-02",
+   "R-SUM-01"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that monsters of Level 7 or higher require 2 tributes for a Tribute Summon, so tributing only one monster (Winged Dragon) is insufficient to summon Dark Magician (a Level 7 monster)."
+ },
+ "rules | Can I Normal Summon Dark Magician in Main Phase 2 after attacking with Trap Master? | R-TRN-05, R-SUM-05": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon Dark Magician in Main Phase 2 after attacking with Trap Master?",
+  "results": [
+   "R-TRN-05",
+   "R-SUM-05"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-TRN-05] states that Main Phase 2 allows the same actions as Main Phase 1 and that the only restriction on Normal Summoning in Main Phase 2 is if a monster was already Normal Summoned or Set in Main Phase 1; it does not list attacking in the Battle Phase as a restriction, directly implying that a Normal Summon is still allowed in Main Phase 2 after attacking."
+ },
+ "my_card | A monster that can destroy Blue-Eyes White Dragon without taking damage. | Waboku, Winged Dragon, Guardian of the Fortress #1, Fissure": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A monster that can destroy Blue-Eyes White Dragon without taking damage.",
+  "results": [
+   "Waboku",
+   "Winged Dragon, Guardian of the Fortress #1",
+   "Fissure"
+  ],
+  "relevant": []
+ },
+ "my_card | I am looking for a card that can flip or destroy the opponent's face-down monster. | Fissure, Night Assailant, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can flip or destroy the opponent's face-down monster.",
+  "results": [
+   "Fissure",
+   "Night Assailant",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Night Assailant"
+  ]
+ },
+ "rules | Can I flip the opponent's face-down monster face-up without attacking it? | R-SUM-04, R-BAT-04": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I flip the opponent's face-down monster face-up without attacking it?",
+  "results": [
+   "R-SUM-04",
+   "R-BAT-04"
+  ],
+  "answered": "no",
+  "reason": "The sections only describe flipping your own monster via Flip Summon or flipping the opponent's monster by attacking it, but do not state whether the opponent's face-down monster can be turned face-up by any other means without attacking."
+ },
+ "opp_card | I am looking for a face-down spell/trap card in the opponent's deck. | De-Spell, Remove Trap, Fissure": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down spell/trap card in the opponent's deck.",
+  "results": [
+   "De-Spell",
+   "Remove Trap",
+   "Fissure"
+  ],
+  "relevant": []
+ },
+ "opp_card | I am looking for a face-down spell/trap card that could disrupt my attacks. | Remove Trap, Two-Pronged Attack, De-Spell": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down spell/trap card that could disrupt my attacks.",
+  "results": [
+   "Remove Trap",
+   "Two-Pronged Attack",
+   "De-Spell"
+  ],
+  "relevant": []
+ },
+ "opp_card | I am looking for a face-down spell or trap card that could disrupt my strategy. | Remove Trap, De-Spell, Two-Pronged Attack": {
+  "tool": "check_card",
+  "option": "opp_card",
+  "query": "I am looking for a face-down spell or trap card that could disrupt my strategy.",
+  "results": [
+   "Remove Trap",
+   "De-Spell",
+   "Two-Pronged Attack"
+  ],
+  "relevant": [
+   "Two-Pronged Attack"
+  ]
+ },
+ "rules | Can I activate De-Spell on my own face-down trap? | R-EFF-05, R-SPL-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate De-Spell on my own face-down trap?",
+  "results": [
+   "R-EFF-05",
+   "R-SPL-03"
+  ],
+  "answered": "yes",
+  "reason": "Section [R-EFF-05] explicitly states that De-Spell can target 1 Set Trap card on the field on either side, which includes your own face-down trap."
+ },
+ "rules | Can I Set a Spell/ Trap in Main Phase 2? | R-SPL-01, R-SPL-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Set a Spell/ Trap in Main Phase 2?",
+  "results": [
+   "R-SPL-01",
+   "R-SPL-03"
+  ],
+  "answered": "partly",
+  "reason": "Section [R-SPL-03] states that a Spell can be Set during the controller's Main Phase (which includes Main Phase 2), but the provided sections do not mention Traps at all."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Winged Dragon, Guardian of the Fortress #1. | Fissure, Two-Pronged Attack, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Winged Dragon, Guardian of the Fortress #1.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Trap Hole"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Trap Hole"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Silver Fang. | Fissure, Two-Pronged Attack, Just Desserts": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Silver Fang.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Just Desserts"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack"
+  ]
+ },
+ "my_card | A monster with ATK 1800 or higher that can be Normal Summoned without tribute. | Rude Kaiser, Mysterious Puppeteer, Trap Hole": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "A monster with ATK 1800 or higher that can be Normal Summoned without tribute.",
+  "results": [
+   "Rude Kaiser",
+   "Mysterious Puppeteer",
+   "Trap Hole"
+  ],
+  "relevant": []
+ },
+ "rules | Can I activate De-Spell on my own set trap? | R-EFF-05, R-SPL-01": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I activate De-Spell on my own set trap?",
+  "results": [
+   "R-EFF-05",
+   "R-SPL-01"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that De-Spell targets '1 Set Spell or Trap card on the field, on either side' and specifically describe what happens when the target is a Set Trap, confirming you can activate it on your own set trap."
+ },
+ "rules | Can I Normal Summon Rude Kaiser without a tribute in this situation? | R-SUM-01, R-SUM-03": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I Normal Summon Rude Kaiser without a tribute in this situation?",
+  "results": [
+   "R-SUM-01",
+   "R-SUM-03"
+  ],
+  "answered": "yes",
+  "reason": "The sections state that only monsters of Level 4 or lower can be Normal Summoned without tributes, directly implying that a Level 5 or higher monster such as Rude Kaiser requires a tribute."
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Magical Ghost (ATK 1300). | Fissure, Trap Hole, Night Assailant": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Magical Ghost (ATK 1300).",
+  "results": [
+   "Fissure",
+   "Trap Hole",
+   "Night Assailant"
+  ],
+  "relevant": [
+   "Fissure",
+   "Trap Hole",
+   "Night Assailant"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Magical Ghost. | Fissure, Two-Pronged Attack, Night Assailant": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Magical Ghost.",
+  "results": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Night Assailant"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack",
+   "Night Assailant"
+  ]
+ },
+ "my_card | I am looking for a card that can destroy the opponent's Battle Ox. | Waboku, Fissure, Two-Pronged Attack": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy the opponent's Battle Ox.",
+  "results": [
+   "Waboku",
+   "Fissure",
+   "Two-Pronged Attack"
+  ],
+  "relevant": [
+   "Fissure",
+   "Two-Pronged Attack"
+  ]
+ },
+ "rules | Can I tribute my Man-Eater Bug to summon Curse of Dragon? | R-SUM-02, R-EFF-15": {
+  "tool": "check_rules",
+  "option": "rules",
+  "query": "Can I tribute my Man-Eater Bug to summon Curse of Dragon?",
+  "results": [
+   "R-SUM-02",
+   "R-EFF-15"
+  ],
+  "answered": "partly",
+  "reason": "The sections explain that any controlled monster (including Man-Eater Bug) can be tributed and that Level 5–6 monsters require one tribute, but they do not state Curse of Dragon's level to confirm whether a single tribute is sufficient for that specific monster."
+ },
+ "my_card | I am looking for a card that can destroy or remove the opponent's monsters. | Two-Pronged Attack, Waboku, Fissure": {
+  "tool": "check_card",
+  "option": "my_card",
+  "query": "I am looking for a card that can destroy or remove the opponent's monsters.",
+  "results": [
+   "Two-Pronged Attack",
+   "Waboku",
+   "Fissure"
+  ],
+  "relevant": [
+   "Two-Pronged Attack",
+   "Fissure"
+  ]
+ }
+}

@@ -252,11 +252,14 @@ here? That is exactly what the evaluation should measure.
    `c-076`, `c-077` to `c-114`, `c-115` to `c-150`. For each entry: is it something a player would
    really ask, in natural words? Is the type right? Is **every** relevant card of the deck listed,
    and no other (`pool` command, section 2)?
-2. **No inter-annotator agreement.** We decided not to re-annotate a subset blind, so no Cohen's
-   kappa is measured. The report states this as a limit. Informal check: 16 rules questions
+2. **Agreement on 30 card queries.** Alex labelled them again without seeing the labels
+   (`python -m src.eval.human_review`, `data/annotation/cards_second_annotation.jsonl`): Cohen's
+   kappa 0.90. Alex had taken part in the review above, so this is not a fully independent
+   annotation. The labels were not changed: the differences are a missed card (`c-115`) and two
+   functional queries (`c-140`, `c-145`), where the original labels follow the rules of 3.3 and 7.
+   The rules questions were not labelled twice. Informal check: 16 rules questions
    written by Gabrielle had a near-identical twin in an LLM-drafted draft set; their relevant
-   sections matched in 15 of 16. (`src/eval/annotation.py` still has the `blind` and `kappa`
-   commands for card queries.)
+   sections matched in 15 of 16.
 3. **Freeze.** The card queries are split with
    ```bash
    python -m src.eval.annotation split --seed 42

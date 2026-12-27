@@ -2,6 +2,13 @@
 
 Provides a single entry point for the LLM duel agent and evaluation scripts,
 always returning canonical YGOPRODeck integer card IDs.
+
+`decks_only=True` indexes only the cards of the deck files (data/decks/*.json), about 100
+cards instead of the whole database. The pool filter is applied before ranking, so a query
+filtered to a deck is ranked among the same cards either way: the dense and cross-encoder scores
+are the same, only BM25's IDF changes (it is computed on the indexed corpus). The duel agent uses
+this index (it only plays these decks, and the tool loads in seconds); the retrieval evaluation
+uses the whole database.
 """
 
 from __future__ import annotations
@@ -26,6 +33,43 @@ def _load_deck_ids(decks_dir: Path) -> dict[str, set[int]]:
     return pools
 
 
+def deck_documents(cards_path: Path | str = DEFAULT_CARDS_PATH,
+                   decks_dir: Path | str = DEFAULT_DECKS_DIR) -> list:
+    """The preprocessed documents of the cards found in the deck files, and only those."""
+    from src.preprocessing.cards import load_and_preprocess_cards
+
+    ids = set().union(*_load_deck_ids(Path(decks_dir)).values())
+    docs = [d for d in load_and_preprocess_cards(cards_path) if d.card_id in ids]
+    missing = ids - {d.card_id for d in docs}
+    if missing:
+        raise ValueError(f"deck cards missing from {cards_path}: {sorted(missing)}")
+    return docs
+
+
+def retriever_from_documents(retriever_name: str, docs: list) -> CardRetriever:
+    """The same four retrievers, built on a given list of documents. The dense index is small
+    and encoded in memory (no cache on disk: the cache of the whole database stays untouched)."""
+    from src.retrieval.bm25_cards import BM25CardRetriever
+
+    if retriever_name == "bm25":
+        return BM25CardRetriever(docs)
+    from src.retrieval.dense_cards import DenseCardRetriever
+
+    dense = DenseCardRetriever(docs, index_dir=None)
+    if retriever_name == "dense":
+        return dense
+    from src.retrieval.hybrid_cards import HybridCardRetriever
+
+    hybrid = HybridCardRetriever(bm25=BM25CardRetriever(docs), dense=dense)
+    if retriever_name == "hybrid":
+        return hybrid
+    if retriever_name == "rerank":
+        from src.retrieval.rerank_cards import RerankCardRetriever
+
+        return RerankCardRetriever(hybrid=hybrid)
+    raise ValueError(f"Unknown retriever: {retriever_name}")
+
+
 class CheckCardTool:
     """High-level wrapper around a CardRetriever supporting game-state filters."""
 
@@ -43,7 +87,11 @@ class CheckCardTool:
         retriever_name: str = "rerank",
         cards_path: Path | str = DEFAULT_CARDS_PATH,
         decks_dir: Path | str = DEFAULT_DECKS_DIR,
+        decks_only: bool = False,
     ) -> CheckCardTool:
+        if decks_only:
+            retriever = retriever_from_documents(retriever_name, deck_documents(cards_path, decks_dir))
+            return cls(retriever=retriever, deck_pools=_load_deck_ids(Path(decks_dir)))
         if retriever_name == "bm25":
             from src.retrieval.bm25_cards import BM25CardRetriever
 

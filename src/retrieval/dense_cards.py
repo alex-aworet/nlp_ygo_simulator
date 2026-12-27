@@ -6,9 +6,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-import faiss
 import numpy as np
-from sentence_transformers import SentenceTransformer
+# torch (through sentence_transformers) must be loaded before faiss: both ship their own OpenMP
+# runtime, and when faiss's is initialised first, torch later crashes the process (segmentation
+# fault on macOS as soon as the agent's or the rules' models run after a card search).
+from sentence_transformers import SentenceTransformer  # noqa: I001  (order matters, see above)
+import faiss  # noqa: E402
 
 from src.preprocessing.cards import CardDocument, load_and_preprocess_cards
 from src.retrieval.base import RetrievalResult, matches_filters

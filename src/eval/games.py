@@ -1,7 +1,7 @@
 """Seeded game runner (F10): play N games for one condition, one JSON line per game.
 
     python -m src.eval.games --agent scripted --opponent random --n 30
-    python -m src.eval.games --agent llm --tools on --opponent scripted --n 30   # once the agent exists
+    python -m src.agent.matches --agent llm:tools --opponent scripted --n 30     # the agent, same runner
 
 Paired design: game i is set up the same way in every condition (same deck shuffles, same
 opponent seed, same deck and same first player for the agent), so two conditions differ only by
@@ -170,8 +170,8 @@ def make_player(kind: str, tools: str = "on"):
     if kind == "scripted":
         return lambda seed: ScriptedBot()
     if kind == "llm":
-        raise SystemExit("The LLM agent is not available yet (src/agent/). "
-                         "Use --agent random or --agent scripted.")
+        raise SystemExit("The LLM agent plays through src.agent.matches: "
+                         "python -m src.agent.matches --agent llm:tools --opponent scripted")
     raise ValueError(kind)
 
 

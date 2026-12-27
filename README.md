@@ -1,69 +1,194 @@
 # Yu-Gi-Oh! Duel Agent
 
-## Game engine: decks and effects
+A language model plays simplified Yu-Gi-Oh! duels and writes its own searches in two tools:
+`check_card` (what is this kind of card?) and `check_rules` (is this allowed?). The project measures
+these tools: which retrieval method works best, whether reading the rules makes the answers right, and
+whether searching helps the agent to play.
 
-The engine plays two early starter decks, Yugi and Kaiba, with simplified rules: Normal, Tribute
-and Flip Summons, Set cards, position changes, battle and direct attacks, life points, 16 scripted
-card effects, and one response window instead of chains. Each player only ever sees what their
-side of the table would see: the move list and the game log never name a face-down card.
+## Results in short
 
-**Building the decks**
+| Question | Answer | Details |
+|---|---|---|
+| Which method finds the right rule? | Hybrid + re-ranker: MAP@10 **0.835**, against 0.711 for BM25 | [rules](reports/rules_error_analysis.md) |
+| Which method finds the right card? | Hybrid + re-ranker: MRR **0.697**, against 0.584 for BM25 | [cards](reports/card_error_analysis.md) |
+| Does reading the rules give right answers? | **86 %** of correct answers with RAG, 45 % without | [RAG](reports/rag_evaluation.md) |
+| Do the tools help the agent to win? | **No effect seen**: 7 games won out of 30 with tools, 8 without | [ablation](reports/tools_ablation.md) |
+
+The first three are measured on test questions that were not used to choose the settings. The figures are
+in [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb), already executed (to run it again:
+`pip install notebook`, no key needed).
+
+**Contents:** [Team](#team) · [Data](#data) · [Models](#models) · [Install](#install) ·
+[Retrieval](#retrieval-results) · [Final choice](#why-the-hybrid-with-a-re-ranker) ·
+[RAG](#rag-against-closed-book) · [Tools ablation](#the-agent-with-and-without-tools) ·
+[Test sets](#test-sets-and-annotation) · [How the agent works](#how-the-agent-works) ·
+[Where things are](#where-things-are) · [Sources](#sources)
+
+**Other pages:** [design and measurements of the agent](docs/agent.md) ·
+[games, demo page and local agent](docs/games_and_demo.md) · [game engine](docs/engine.md) ·
+[contract of the tools](docs/tools_contract.md) · [contract of the engine](docs/engine_contract.md)
+
+## Team
+
+| Member | Role | Main contributions |
+|---|---|---|
+| Prudhomme MBA | Card retrieval | Exploration and cleaning of the card database, the 4 search methods of `check_card`, their evaluation and error analysis |
+| Gabrielle TAYE | Rules retrieval | Test questions on the rules, chunking, the 4 search methods of `check_rules` and their evaluation |
+| Alex AWORET | Engine and evaluation | Game engine and bots, written rules (`RULES.md`), annotation and kappa, RAG against closed book, games and tools ablation |
+| Dylan ONDO | Agent and demo | Agent loop and prompts, decision benchmarks, local model, terminal duel and demo page |
+
+In the git history, Prudhomme MBA's commits are under the name `dairo95`.
+
+## Data
+
+| Data | Source | Size | How to get it |
+|---|---|---|---|
+| Card database | [YGOPRODeck API v7](https://db.ygoprodeck.com/api/v7/cardinfo.php) | 14,735 cards when explored, 14,504 after cleaning | `python data/export_cards.py` (not in git; the database grows with new cards) |
+| Rules | [Official rulebook, version 9.0](https://img.yugioh-card.com/eu/wp-content/uploads/2022/07/Rulebook_v9_en.pdf) (Konami, PDF) | 73 sections | [`data/rules/RULES.md`](data/rules/RULES.md), in git |
+| Card queries and rules questions | Made by the team | 150 and 70 | `data/testsets/`, in git ([how](#test-sets-and-annotation)) |
+
+- `RULES.md` is not a copy of the rulebook: it is our own text of the rules that the game engine applies,
+  with the page of the rulebook and each simplification.
+- The exploration of the cards and the cleaning that it led to are in
+  [`notebooks/01_cards_eda.ipynb`](notebooks/01_cards_eda.ipynb). The test sets, the rules and the two decks
+  are explored in [`notebooks/03_testsets_rules_eda.ipynb`](notebooks/03_testsets_rules_eda.ipynb).
+- All texts are in English. The data contains no personal information.
+
+## Models
+
+No model was trained: all are used as published.
+
+| Model | Used for | Size | Licence | Runs |
+|---|---|---|---|---|
+| [`all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) | Dense search of the rules | 22.7 M parameters, 91 MB | Apache 2.0 | locally, CPU |
+| [`bge-small-en-v1.5`](https://huggingface.co/BAAI/bge-small-en-v1.5) | Dense search of the cards | 33.4 M parameters, 133 MB | MIT | locally, CPU |
+| [`ms-marco-MiniLM-L-6-v2`](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-6-v2) | Re-ranker of both tools | 22.7 M parameters, 91 MB | Apache 2.0 | locally, CPU |
+| Mistral Medium (`mistral-medium-2604`) | The agent and the RAG answers | not measured (API) | Mistral's API terms | API, $1.5 / $7.5 per million tokens read / written |
+| Mistral Large 4 (`mistral-large-4-0`) | Judge of the answers and searches | not measured (API) | Mistral's API terms | API, $0.7 / $2.1 per million tokens read / written |
+| [`Qwen2.5-1.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) | Local agent and demo page | 3.1 GB | Apache 2.0 | locally, CPU |
+
+Prices of December 2026, from Mistral's documentation.
+
+## Install
+
+Python 3.12 or 3.13, about 1.5 GB of disk for the packages. No GPU is needed.
 
 ```bash
-python src/engine/build_decks.py            # original decklists from the card database
-python -m src.engine.adapt_decks --seed 42  # playable 40-card decks used by the engine
+python -m venv .venv
+source .venv/bin/activate                    # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python data/export_cards.py                  # card database -> data/cards.json (not in git)
+python src/engine/build_decks.py             # original decklists
+python -m src.engine.adapt_decks --seed 42   # the two playable decks
+python -m pytest -q                          # about 1 min
 ```
 
-**Which effects are implemented, and why.** The brief targets 15 to 25 scripted effects so the
-engine stays small and the time goes to the NLP work. The two decks contain 32 different effect
-cards, so we sorted them (full list and reasons in [`data/decks/effects.md`](data/decks/effects.md)):
+**The language model.** The agent uses `mistral-medium-latest` through the API by default. Copy
+`.env.example` to `.env`, write the key in it (it is never committed) and check it with
+`python -m src.agent.mistral`. Requests are billed, and error 402 means that the key has no credits: the
+free plan does not include the API. Mistral deprecated this model in October 2026 and plans to retire it
+on April 30, 2027.
 
-- **16 scripted effects**: the cards used in the example scenarios (Dark Hole, Monster Reborn,
-  Trap Hole) and the effects that reduce to simple engine actions (destroy, damage, heal,
-  temporary ATK/DEF change, return to hand).
-  Each one is a small class in `src/engine/effects.py` that only calls the engine's actions, so
-  an effect cannot break a rule; a test checks that the registered effects match the list in
-  `src/engine/cards.py` exactly.
-- **6 effect monsters played as vanilla**: an unscripted monster keeps its stats, so it stays useful.
-- **10 spells and traps removed**: an unscripted spell or trap would do nothing. Equip spells and
-  field spells are among them: they need modifiers that last while the card stays on the field,
-  which the MVP engine does not have. They are the first cards we will add back if time allows.
+**Without a key**, retrieval, tests and the demo page still work: `--model Qwen/Qwen2.5-1.5B-Instruct` runs
+a small model on this computer ([details](docs/games_and_demo.md#the-local-models)).
 
-**Replacements.** Each removed card is replaced by a copy of a monster already in the same deck,
-drawn at random with a fixed seed (`--seed 42`), with at most 3 copies of any card. This keeps
-both decks at 40 cards without adding cards from outside the original lists, and the draw is
-reproducible.
+```bash
+python -m src.retrieval.check_rules "how many tributes for a level 7 monster?"   # try a tool
+python -m src.agent.duel --yugi human --kaiba llm:tools                          # play against the agent
+python -m app.demo                                                               # the demo page
+```
 
-## Game engine: simplified rules
+## Retrieval results
 
-The engine follows the official Yu-Gi-Oh! TCG Rulebook v9.0, with the simplifications below. The
-full rules of the game, written as the corpus for the `check_rules` tool, are in
-[`data/rules/RULES.md`](data/rules/RULES.md) (one section per rule, with a stable ID and the
-rulebook page).
+The two tools are evaluated on their test questions, with settings chosen on dev. Each table goes
+from the baseline to the method used by the agent.
 
-| Official rule | In our engine | Why |
-|---|---|---|
-| Draw, Standby, Main 1, Battle, Main 2, End phases | No Standby Phase | No card in the two decks uses it |
-| Chains: both players respond to each other with Traps and Quick-Play Spells | No chains. The non-turn player gets one **response window** after a summon and after an attack declaration, and may activate one Set Trap | Chains are the most complex part of the rules and out of the MVP scope |
-| Traps can be activated in almost any phase | Traps only in those two windows, during the opponent's turn | Follows from the response-window design |
-| Quick-Play Spells can be used in any phase, and on the opponent's turn once Set | Played like Normal Spells, in your own Main Phase | No chains, so no need for fast spells |
-| A Special Summon can be in face-up Attack or Defense Position | Always face-up Attack Position | One move per target instead of two |
-| If the attack target leaves the field before damage, the attacker may choose a new target ("replay") | The attack is lost; the attacker counts as having attacked | Avoids a second declaration step |
-| A FLIP effect triggered by an attack resolves after damage calculation | It resolves as soon as the monster is turned face-up, before damage | Simpler battle sequence; only 2 Flip monsters are affected |
-| At the End Phase, the player chooses which cards to discard above 6 | Automatic discard, lowest ATK first (Spells/Traps count as 0) | Avoids a discard move type for a rare situation |
-| Both players at 0 LP at once is a draw | Not handled | Damage always hits one player at a time with our cards; every game ends by LP or deck-out |
-| A 0 ATK monster cannot destroy by battle | Not handled | No monster in the two decks has 0 ATK and no effect lowers ATK |
+**`check_rules`**, 49 questions, 73 rule sections
+([results and errors](reports/rules_error_analysis.md)):
 
-The engine also distinguishes **destroying** a card (battle or a "destroy" effect) from
-**tributing** it (a cost), as the rulebook does, so the move log records each correctly.
+| Method | MAP@10 [95 % CI] | nDCG@10 | MRR | Recall@1 | Recall@3 | Recall@5 | ms / question |
+|---|---|---|---|---|---|---|---|
+| BM25 (baseline) | 0.711 [0.610, 0.811] | 0.775 | 0.763 | 0.503 | 0.714 | 0.823 | 0.2 |
+| Dense (all-MiniLM-L6-v2) | 0.722 [0.638, 0.808] | 0.794 | 0.778 | 0.463 | 0.854 | 0.881 | 4.9 |
+| Hybrid (BM25 + dense, RRF) | 0.805 [0.717, 0.887] | 0.853 | 0.836 | 0.565 | 0.854 | 0.908 | 5.1 |
+| **Hybrid + re-ranker** (10 candidates) | 0.835 [0.754, 0.911] | 0.877 | 0.872 | 0.636 | 0.833 | 0.898 | 111.8 |
 
-## Engine ↔ agent contract
+Times are those of the dev run, one method at a time, on an Apple laptop.
 
-The agent plays through `Engine.view(player)` (what its player sees, as JSON) and
-`Engine.moves_for(player)` (the legal moves, each with an index and an English description), and
-answers with an index. The view hides the opponent's hand and face-down cards, and contains **no
-card effect text**, so the agent must use `check_card` and `check_rules` to learn what a card does.
-Format, examples and the invalid-answer rule: [`docs/engine_contract.md`](docs/engine_contract.md).
+**`check_card`**, 101 queries, index of the two decks
+([results and errors](reports/card_error_analysis.md)):
+
+| Method | MRR [95 % CI] | Recall@1 | Recall@5 | Recall@10 |
+|---|---|---|---|---|
+| BM25 (baseline) | 0.584 [0.510, 0.664] | 0.360 | 0.633 | 0.780 |
+| Dense (bge-small-en-v1.5) | 0.585 [0.507, 0.665] | 0.361 | 0.597 | 0.729 |
+| Hybrid (BM25 + dense, RRF) | 0.618 [0.536, 0.698] | 0.360 | 0.639 | 0.827 |
+| **Hybrid + re-ranker** (50 candidates) | 0.697 [0.620, 0.771] | 0.422 | 0.738 | 0.864 |
+
+For both tools, the re-ranker is better than BM25 beyond the choice of the queries (paired bootstrap).
+Against the hybrid, this is shown for the cards (MRR) but not for the rules.
+
+```bash
+python -m src.eval.retrieval --retriever rerank --split dev                       # rules
+python -m src.eval.card_retrieval --retriever rerank --split dev --use-pool --decks-only   # cards
+python -m src.eval.compare_retrievers                                             # paired differences
+```
+
+Every comparison with its interval, and the errors, are in the two reports.
+
+### Why the hybrid with a re-ranker
+
+| Method | Rules, MAP@10 | Cards, MRR | ms / rules question | Models to load (rules / cards) | Can the ranking be explained? |
+|---|---|---|---|---|---|
+| BM25 | 0.711 | 0.584 | 0.2 | none | Yes: the words in common |
+| Dense | 0.722 | 0.585 | 4.9 | 91 / 133 MB | Hardly: a distance between two vectors |
+| Hybrid | 0.805 | 0.618 | 5.1 | 91 / 133 MB | Partly: the rank in each of the two lists |
+| **Hybrid + re-ranker** | **0.835** | **0.697** | 111.8 | 182 / 224 MB | Hardly: one score for the question and the text |
+
+- **The gain is measurable:** +0.124 MAP on the rules and +0.113 MRR on the cards against BM25, and both
+  intervals exclude 0.
+- **The cost is small here.** The three search models run on a laptop CPU, need no training data and cost nothing
+  per search. About 0.1 s is little next to a decision of the agent (0.6 s without a search, 1.9 s on average
+  with the tools).
+- **What we give up** is interpretability: BM25 can show the words that matched, the re-ranker cannot. The agent
+  still gives the ID of each rule section that it reads, so an answer can be checked.
+- **For the rules, the hybrid alone is a serious alternative:** about 20 times faster, and the advantage of the
+  re-ranker over it (+0.030) is not shown with 49 questions. We keep the re-ranker because it has the best
+  score, and to use the same method for both tools.
+
+**Cost of the language model:** a rules answer reads 377 tokens with RAG against 81 without, so about $0.0008
+against $0.0003. A whole game costs about $0.15 with the tools and $0.05 without.
+
+## RAG against closed book
+
+The same 49 rules questions, answered by Mistral Medium with and without `check_rules`, graded by
+Mistral Large 4 ([protocol, errors and limits](reports/rag_evaluation.md)):
+
+| Mistral Medium answers | Correct [95 % CI] | Partial | Wrong | Supported by the sections read |
+|---|---|---|---|---|
+| Without RAG (closed book) | 22/49, 45% [31%, 59%] | 10 | 17 | reads nothing |
+| **With RAG** (2 sections found by `check_rules`) | 42/49, 86% [76%, 94%] | 4 | 3 | 48/49 |
+| With the labelled sections (upper bound) | 46/49, 94% [86%, 100%] | 3 | 0 | 48/49 |
+
+A human graded 30 of these answers without the grades of the judge: same grade for 26 (Cohen's kappa
+0.67), and for all 20 answers written with sections.
+
+```bash
+python -m src.eval.rag_faithfulness run --split dev      # needs a Mistral key, requests are billed
+python -m src.eval.rag_faithfulness agreement            # judge against human, once the file is graded
+```
+
+## The agent with and without tools
+
+**Result for Mistral Medium against the scripted bot** (30 paired games,
+[details and analysis of the searches](reports/tools_ablation.md)): 8 games won without tools, 7 with
+(McNemar p = 1.0), so no effect is seen. The tools answer most of the agent's queries (the 2 rule sections
+contain the answer for 61 questions out of 73), but it mostly asks whether a move of its list of
+legal moves is allowed.
+
+```bash
+python -m src.eval.agent_queries report     # what the agent searched in its games
+```
 
 ## Test sets and annotation
 
@@ -99,7 +224,7 @@ frozen in `data/testsets/` (git tag `testsets-v2`); how they are written and lab
   on the dev part only; the test part is run once per final setup. The rules split was set before
   any retriever was built; the card split is stratified by query type (`split --seed 42`).
 
-**Commands** (`src/eval/annotation.py`; the card commands need the playable decks, see below):
+**Commands** (`src/eval/annotation.py`; the card commands need the playable decks, see [Install](#install)):
 
 ```bash
 python -m src.eval.annotation pool kaiba     # every card of a deck, with id, stats and text
@@ -109,102 +234,117 @@ python -m src.eval.annotation split --seed 42  # freeze the card queries into da
 
 **Limits.** The card queries and their labels were drafted by an LLM: the team reviewed every
 entry, attribute and stat-based queries were checked against the card stats by script, and `check`
-rejects copied wording, but the same model wrote queries and labels. No inter-annotator agreement
-(Cohen's kappa) was measured: no subset was labelled twice independently. Informal check: 16 of
+rejects copied wording, but the same model wrote queries and labels. Alex labelled 30 card
+queries again without seeing the labels: Cohen's kappa 0.90 (95 % CI [0.75, 1.00], 1,014 query-card
+pairs), same set of cards for 27 queries out of 30. The 3 others are `attribute` (1) and
+`functional` (2) queries. This second annotation is not fully independent: Alex took part in the
+review of the test set. The rules questions were not labelled twice. Informal check: 16 of
 Gabrielle's rules questions had a near-identical twin in an earlier LLM-drafted rules set, and the
 relevant sections matched in 15 of 16. (`testsets-v1` held that LLM-drafted rules set of 100
 questions; `testsets-v2` replaced it with Gabrielle's.)
 
-## Game runner (evaluation)
+## How the agent works
 
-`src/eval/games.py` plays N seeded games for one **condition** (an agent against an opponent) and
-writes one JSON line per game to `results/games/<condition>.jsonl` (not in git):
+At each decision, the agent reads what its player sees and the numbered legal moves, and returns one
+number. The view hides the opponent's hand and face-down cards, and contains **no card effect text**:
+this is what the tools are for.
 
-```bash
-python -m src.eval.games --agent scripted --opponent random --n 30 --seed 42
-python -m src.eval.games --agent llm --tools on  --opponent scripted --n 30   # once the agent exists
-python -m src.eval.games --agent llm --tools off --opponent scripted --n 30
+1. **No model when the choice cannot matter.** With one legal move, it is played. With only "go to
+   the next phase" and "end your turn", the next phase is played: ending the turn can never be
+   better, since the next phase still allows it.
+2. **The board as compact text** (`src/agent/render.py`). The view and the moves become plain
+   English, about 600 tokens on average in a game, 58 % fewer than the raw JSON. Each move gets a
+   label: `0`, `1`, … or `00`, `01`, … from 10 moves on, so that no label is the start of another.
+3. **Optional lookups** (`--tools`). The model chooses from a short menu: no lookup,
+   `check_card` in one of the two decks, or `check_rules`, with a query it writes, at most 2 times per
+   decision. The answer is added to the conversation with its rule ID (for example `[R-EFF-09]`).
+4. **Constrained choice.** The answer is always a legal move. Mistral Medium answers through a JSON
+   schema that only accepts the legal labels. The local model scores every legal label
+   (log P(label | prompt), then a softmax over the legal moves), which also gives probabilities.
+5. **Decision log.** One JSON line per decision: the move, the lookups, the
+   number of tokens read and the time.
+
+### The tools
+
+The agent calls the team's retrieval systems through `src/agent/tools.py`: `check_card` (hybrid +
+cross-encoder re-ranker, on the index of the deck cards) and `check_rules` (re-ranker). The model
+writes its own queries: what the opponent's face-down card could be, what in its own deck answers a
+threat, a rules question. Reading the text of a named card is a dictionary lookup (`card_text`), not
+offered by default (`max_card_options`). Details and measurements: `docs/agent.md` §2, `docs/tools_contract.md`. The tests use
+the first temporary backend (`src/agent/lookup.py`, BM25) and load no model; `tests/agent/test_tools.py`
+checks the real tools when `data/cards.json` is downloaded.
+
+What the agent reads in the answers:
+- `check_card`: for each of the 3 results, `name`, `kind`, `engine` (`scripted`, `vanilla` or
+  `normal`) and `rules_id`. For a scripted card, the effect shown to the model is the `RULES.md`
+  section of that ID, in full.
+- `check_rules`: the `id`, `title` and full `text` of each of the 2 results.
+
+## Where things are
+
+```
+src/retrieval/        check_card and check_rules: BM25, dense, hybrid, re-ranker
+src/preprocessing/    card documents and rule sections (one section = one chunk)
+src/eval/
+  retrieval.py              evaluation of check_rules
+  card_retrieval.py         evaluation of check_card
+  compare_retrievers.py     paired differences between the methods
+  rag_faithfulness.py       RAG against closed book, judge, agreement with a human
+  agent_queries.py          what the agent searches in its games
+  annotation.py             checks, split and kappa of the test sets
+  human_review.py           page to annotate by hand
+  games.py, winrate.py      series of games, win rates, McNemar test
+src/agent/            the agent (details in docs/games_and_demo.md and docs/agent.md)
+src/engine/           the game engine and the bots
+app/                  the demo page
+data/rules/RULES.md   the rules of the game, corpus of check_rules
+data/testsets/        the frozen test sets
+data/annotation/      guidelines, queries, second annotation, human grades
+reports/              results and error analyses
+notebooks/            01: exploration of the cards; 02: figures of the results;
+                      03: exploration of the test sets, the rules and the decks
 ```
 
-- **Paired games.** Game *i* uses seed `42 + i` in every condition: same deck shuffles, same
-  opponent, same deck and first player for the agent. Two conditions therefore differ only by the
-  agent, and can be compared game by game (McNemar test).
-- **Balanced.** Over every 4 games the agent plays Yugi then Kaiba, going first then second (the
-  Kaiba deck is stronger: it wins about 65% of scripted-vs-scripted games).
-- **Agent's point of view.** Each line gives `agent_won`, `agent_deck`, `agent_first`, the reason
-  and number of turns, LP, decisions, invalid answers, default moves and thinking time for both
-  sides. A player can also expose `config` (model, temperature, tools) and a `trace` per decision
-  (tool calls, tokens), which are stored in the line.
-- **Restartable.** If a run stops (crash, Ctrl+C, rate limit), the same command plays only the
-  missing games. A game that raised an error is recorded with an `error` field and retried on the
-  next run.
+### Files of the agent
 
-Sanity check: the scripted bot beats the random bot in 30 games out of 30.
-
-## Win rates and the tools ablation
-
-`src/eval/winrate.py` turns the runner's files into the numbers and the figure of the report:
-
-```bash
-python -m src.eval.winrate report        # reads results/games/*.jsonl
-python -m src.eval.winrate report --pair scripted_vs_scripted random_vs_scripted   # any extra pair
-python -m src.eval.winrate cost --in-tokens 4000 --out-tokens 300 --in-price 3 --out-price 15 --calls-per-decision 1.5
+```
+src/agent/
+  agent.py        the player: fast paths, lookups, scoring, decision log
+  llm.py          local model: pinned revision, prefix cache, scoring of the labels
+  mistral.py      default model: Mistral Medium through the API, same interface
+  render.py       view and moves as compact text, move labels
+  outcomes.py     agent v2: the result of each attack, written in its move text
+  prompts.py      system prompt and few-shot examples (built from the train positions)
+  tools.py        the agent's tools: the team's check_card and check_rules, and card texts
+  lookup.py       first temporary check_card / check_rules (BM25), used by the tests
+  players.py      the agents (v1 and v2), the bots and a human, named by a short spec
+  matches.py      series of games between two players, through src/eval/games.py
+  duel.py         one duel in the terminal: you against an agent, or two players to watch
+  bots.py         random bot
+  run_games.py    full games against the random bot (first runs; matches.py replaces it)
+  positions.py    builds a benchmark position card by card with the engine
+  benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
+  battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
+app/demo.py       the demo page's server: the positions, the duel and the model's queue
+app/demo.html     the demo page, with app/demo.css (its look), app/scene.js (the table in 3D) and
+                  app/demo.js (what happens on it, in both languages)
+data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
+data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
+docs/agent.md                            design, settings, measurements, protocol, results
+docs/tools_contract.md                   agent <-> tools contract
+tests/agent/                             tests with a fake model (tests/agent/fake_llm.py)
 ```
 
-- **Win rate with a 95% Wilson interval** per condition, in `reports/winrate_table.csv`, with
-  secondary numbers: win rate by deck and by who goes first, turns, LP left, decisions, invalid
-  answers and default moves per game, seconds per decision, and, from the agent's `trace`, tool
-  calls and tokens per decision. With 30 games the interval is wide (about +-17 points), so win
-  rate supports the retrieval metrics rather than replacing them.
-- **Tools on vs tools off: exact McNemar test** on the paired games, in `reports/ablation.csv`.
-  Only the games whose result changed between the two conditions count: if tools made no
-  difference, each of those games would go either way with probability 1/2. Fisher's exact test
-  on the totals is given as a complement (it ignores the pairing). The pairs
-  `llm_tools-on_vs_X` / `llm_tools-off_vs_X` are compared automatically.
-- **Figure** `reports/figures/winrate.png`: one row per condition, dot = win rate, line = interval.
-- **Cost estimate before launching** the LLM runs: games x decisions per game (measured on the
-  scripted bot until the agent has played) x API calls per decision x tokens x price.
-- Every game has a winner (by LP or deck-out), so there are no draws to handle.
+## Sources
 
-Bot baselines (30 games each, seed 42): scripted vs random 100% [89%, 100%], scripted vs scripted
-37% [22%, 54%], random vs scripted 0% [0%, 11%], random vs random 60% [42%, 75%].
+- **Card data:** [YGOPRODeck API](https://ygoprodeck.com/api-guide/). It asks users to keep a local copy
+  instead of calling it again, which `data/export_cards.py` does. Card texts are the property of Konami.
+- **Rules:** *Yu-Gi-Oh! TRADING CARD GAME Official Rulebook*, version 9.0, Konami
+  ([PDF](https://img.yugioh-card.com/eu/wp-content/uploads/2022/07/Rulebook_v9_en.pdf)).
+- **Models:** see [Models](#models).
+- **Main libraries:** PyTorch, Transformers, Sentence Transformers, FAISS, rank-bm25, scikit-learn, SciPy, NumPy,
+  pandas, Matplotlib and pytest. Versions are in [`requirements.txt`](requirements.txt).
+- **AI assistants:** card queries were drafted with a language model and reviewed by the team.
 
-## Trying the engine (development only)
-
-> Temporary section for the team, until the LLM agent is connected. It will be replaced by the
-> demo app instructions.
-
-**1. Generate the decks** (they are not in git):
-
-```bash
-python data/export_cards.py                 # downloads data/cards.json (run from the repo root)
-python src/engine/build_decks.py            # original decklists
-python -m src.engine.adapt_decks --seed 42  # playable 40-card decks
-```
-
-**2. Run the tests:**
-
-```bash
-pytest -q                              # everyday suite (about 30 s), includes 50 random games
-pytest tests/engine/test_step.py -v    # one file, one line per test
-pytest -m fuzz -q                      # full fuzz run: 950 more random games (about 4 min)
-```
-
-**3. Play a duel in the terminal:**
-
-```bash
-python -m src.engine.play                 # you play both sides (hot seat)
-python -m src.engine.play --you 0         # you are Yugi, Kaiba plays random moves
-python -m src.engine.play --you 1         # you are Kaiba
-python -m src.engine.play --you 0 --bot scripted   # you are Yugi, against the scripted bot
-python -m src.engine.play --you none --bot scripted  # watch two scripted bots, turn by turn
-python -m src.engine.play --seed 7 --first 1
-```
-
-Every game is saved as a replay in `results/replays/` (not in git); watch one again with
-`python -m src.engine.play --replay results/replays/<file>.json`.
-
-At each prompt, type the number of a move, `l` to print the whole log, or `q` to quit. The board
-is shown from the side of the player who must choose: the opponent's hand and face-down cards
-stay hidden, exactly as the agent will see them. During a response window, a
-`>>> RESPONSE WINDOW` line shows what the opponent just did.
+This is a student project, not affiliated with Konami. The code is under the
+[Apache 2.0 licence](LICENSE).

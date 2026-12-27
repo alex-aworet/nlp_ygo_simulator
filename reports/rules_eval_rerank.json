@@ -1,0 +1,1373 @@
+{
+  "summary": {
+    "retriever": "rerank",
+    "split": "test",
+    "n_queries": 49,
+    "seed": 42,
+    "depth": 10,
+    "MAP@10": 0.8349449303530936,
+    "MAP@10_ci95": [
+      0.7537414965986394,
+      0.910795270489148
+    ],
+    "nDCG@10": 0.8770570165979837,
+    "MRR": 0.8724489795918368,
+    "MRR_ci95": [
+      0.7925170068027212,
+      0.9455782312925171
+    ],
+    "Recall@1": 0.6360544217687075,
+    "Recall@3": 0.8333333333333334,
+    "Recall@5": 0.8979591836734694,
+    "latency_ms_mean": 188.52486900001094
+  },
+  "per_query": [
+    {
+      "qid": "rq-001",
+      "question": "I'm the first player: do I get to pick up a card at the start of my very first turn?",
+      "query_type": "turn",
+      "relevant": [
+        "R-TRN-02"
+      ],
+      "ranked": [
+        "R-TRN-02",
+        "R-GEN-03",
+        "R-END-02",
+        "R-SUM-06",
+        "R-TRN-04",
+        "R-TRN-01",
+        "R-TRP-01",
+        "R-CRD-04",
+        "R-TRN-03",
+        "R-FLD-03"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 145.7492499998807
+    },
+    {
+      "qid": "rq-002",
+      "question": "If I place my monster face-down, can my opponent's Trap Hole destroy it?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-SUM-03",
+        "R-EFF-09"
+      ],
+      "ranked": [
+        "R-EFF-16",
+        "R-EFF-06",
+        "R-EFF-02",
+        "R-EFF-09",
+        "R-EFF-15",
+        "R-SUM-04",
+        "R-SUM-03",
+        "R-EFF-14",
+        "R-SUM-05",
+        "R-CRD-04"
+      ],
+      "ap": 0.26785714285714285,
+      "ndcg": 0.46845052016107697,
+      "rr": 0.25,
+      "r1": 0.0,
+      "r3": 0.0,
+      "r5": 0.5,
+      "latency_ms": 154.88783299997522
+    },
+    {
+      "qid": "rq-003",
+      "question": "My opponent has no monsters left. How many life points do they lose when I hit them?",
+      "query_type": "battle",
+      "relevant": [
+        "R-BAT-05"
+      ],
+      "ranked": [
+        "R-BAT-05",
+        "R-GEN-01",
+        "R-BAT-02",
+        "R-BAT-08",
+        "R-DMG-02",
+        "R-END-02",
+        "R-CRD-01",
+        "R-SUM-06",
+        "R-GEN-04",
+        "R-TRN-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 204.93258299984518
+    },
+    {
+      "qid": "rq-004",
+      "question": "I'm holding 8 cards when my turn finishes. What happens to the extra ones?",
+      "query_type": "end_phase",
+      "relevant": [
+        "R-END-02"
+      ],
+      "ranked": [
+        "R-END-02",
+        "R-TRN-02",
+        "R-TRN-03",
+        "R-GEN-04",
+        "R-GEN-05",
+        "R-DIF-01",
+        "R-FLD-05",
+        "R-GEN-02",
+        "R-GEN-01",
+        "R-SUM-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 550.9327500003565
+    },
+    {
+      "qid": "rq-006",
+      "question": "Can I attack on the first turn of the game?",
+      "query_type": "turn",
+      "relevant": [
+        "R-TRN-04",
+        "R-SUM-06"
+      ],
+      "ranked": [
+        "R-TRN-04",
+        "R-SUM-06",
+        "R-BAT-02",
+        "R-BAT-01",
+        "R-TRN-02",
+        "R-TRP-02",
+        "R-TRP-03",
+        "R-POS-01",
+        "R-TRN-06",
+        "R-BAT-03"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 248.58883300021262
+    },
+    {
+      "qid": "rq-010",
+      "question": "Can I flip my face-down monster face-up after already summoning another monster this turn?",
+      "query_type": "summon",
+      "relevant": [
+        "R-SUM-04"
+      ],
+      "ranked": [
+        "R-SUM-04",
+        "R-POS-01",
+        "R-GLO-01",
+        "R-BAT-04",
+        "R-EFF-15",
+        "R-SUM-06",
+        "R-POS-02",
+        "R-SUM-03",
+        "R-SUM-05",
+        "R-BAT-01"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 339.71762500004843
+    },
+    {
+      "qid": "rq-011",
+      "question": "I set a monster face-down this turn. Can I turn it face-up right away?",
+      "query_type": "summon",
+      "relevant": [
+        "R-SUM-04",
+        "R-POS-02"
+      ],
+      "ranked": [
+        "R-POS-01",
+        "R-BAT-04",
+        "R-SUM-04",
+        "R-SUM-03",
+        "R-GLO-01",
+        "R-EFF-12",
+        "R-SUM-06",
+        "R-BAT-01",
+        "R-CRD-02",
+        "R-SPL-03"
+      ],
+      "ap": 0.16666666666666666,
+      "ndcg": 0.3065735963827292,
+      "rr": 0.3333333333333333,
+      "r1": 0.0,
+      "r3": 0.5,
+      "r5": 0.5,
+      "latency_ms": 336.85754199996154
+    },
+    {
+      "qid": "rq-012",
+      "question": "Does bringing a monster back from the graveyard with Monster Reborn count as my summon for the turn?",
+      "query_type": "summon",
+      "relevant": [
+        "R-SUM-05",
+        "R-EFF-02"
+      ],
+      "ranked": [
+        "R-EFF-02",
+        "R-GY-02",
+        "R-GLO-01",
+        "R-SUM-05",
+        "R-SUM-02",
+        "R-SUM-01",
+        "R-POS-02",
+        "R-EFF-09",
+        "R-SUM-04",
+        "R-SUM-03"
+      ],
+      "ap": 0.75,
+      "ndcg": 0.8772153153380493,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 0.5,
+      "r5": 1.0,
+      "latency_ms": 311.633083000288
+    },
+    {
+      "qid": "rq-013",
+      "question": "Can a monster I just revived from the graveyard attack this turn?",
+      "query_type": "summon",
+      "relevant": [
+        "R-SUM-05",
+        "R-EFF-02",
+        "R-SUM-06"
+      ],
+      "ranked": [
+        "R-EFF-02",
+        "R-SUM-06",
+        "R-GLO-01",
+        "R-SUM-05",
+        "R-FLD-04",
+        "R-GY-01",
+        "R-BAT-02",
+        "R-POS-01",
+        "R-BAT-01",
+        "R-SUM-04"
+      ],
+      "ap": 0.9166666666666666,
+      "ndcg": 0.9674679834891693,
+      "rr": 1.0,
+      "r1": 0.3333333333333333,
+      "r3": 0.6666666666666666,
+      "r5": 1.0,
+      "latency_ms": 299.1301669999302
+    },
+    {
+      "qid": "rq-014",
+      "question": "Can I play a monster from my hand directly in face-up defense?",
+      "query_type": "summon",
+      "relevant": [
+        "R-SUM-03"
+      ],
+      "ranked": [
+        "R-SUM-03",
+        "R-BAT-02",
+        "R-POS-01",
+        "R-BAT-01",
+        "R-SUM-04",
+        "R-EFF-12",
+        "R-TRN-04",
+        "R-CRD-02",
+        "R-BAT-04",
+        "R-BAT-07"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 129.3244999997114
+    },
+    {
+      "qid": "rq-015",
+      "question": "Can I hide a big level 7 monster face-down without paying anything?",
+      "query_type": "summon",
+      "relevant": [
+        "R-SUM-03"
+      ],
+      "ranked": [
+        "R-SUM-02",
+        "R-INF-02",
+        "R-SUM-03",
+        "R-EFF-12",
+        "R-POS-01",
+        "R-EFF-16",
+        "R-CRD-02",
+        "R-BAT-01",
+        "R-EFF-06",
+        "R-SUM-05"
+      ],
+      "ap": 0.3333333333333333,
+      "ndcg": 0.5,
+      "rr": 0.3333333333333333,
+      "r1": 0.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 173.82783299990479
+    },
+    {
+      "qid": "rq-018",
+      "question": "How do I turn a face-down monster face-up without attacking it?",
+      "query_type": "position",
+      "relevant": [
+        "R-POS-01",
+        "R-SUM-04"
+      ],
+      "ranked": [
+        "R-BAT-04",
+        "R-POS-01",
+        "R-BAT-02",
+        "R-SUM-04",
+        "R-EFF-15",
+        "R-CRD-02",
+        "R-EFF-12",
+        "R-BAT-01",
+        "R-SUM-05",
+        "R-EFF-06"
+      ],
+      "ap": 0.5,
+      "ndcg": 0.6509209298071326,
+      "rr": 0.5,
+      "r1": 0.0,
+      "r3": 0.5,
+      "r5": 1.0,
+      "latency_ms": 155.72383300013826
+    },
+    {
+      "qid": "rq-020",
+      "question": "Can my monster in defense position attack?",
+      "query_type": "battle",
+      "relevant": [
+        "R-BAT-01",
+        "R-CRD-02"
+      ],
+      "ranked": [
+        "R-CRD-02",
+        "R-BAT-01",
+        "R-BAT-07",
+        "R-BAT-04",
+        "R-POS-01",
+        "R-SUM-03",
+        "R-SUM-06",
+        "R-POS-02",
+        "R-SUM-05",
+        "R-BAT-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 120.95408300001509
+    },
+    {
+      "qid": "rq-022",
+      "question": "My 1700 ATK monster attacks a 1400 ATK monster in attack position. What happens?",
+      "query_type": "battle",
+      "relevant": [
+        "R-BAT-06"
+      ],
+      "ranked": [
+        "R-BAT-06",
+        "R-BAT-07",
+        "R-CRD-02",
+        "R-BAT-05",
+        "R-EFF-15",
+        "R-EFF-11",
+        "R-BAT-08",
+        "R-END-01",
+        "R-BAT-01",
+        "R-CRD-01"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 130.87979200008704
+    },
+    {
+      "qid": "rq-024",
+      "question": "I attack a monster in defense and my ATK is higher than its DEF. Does my opponent lose life points?",
+      "query_type": "battle",
+      "relevant": [
+        "R-BAT-07"
+      ],
+      "ranked": [
+        "R-BAT-07",
+        "R-CRD-02",
+        "R-BAT-06",
+        "R-BAT-05",
+        "R-EFF-15",
+        "R-CRD-01",
+        "R-BAT-04",
+        "R-GEN-01",
+        "R-BAT-01",
+        "R-DMG-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 137.05491700011407
+    },
+    {
+      "qid": "rq-025",
+      "question": "What happens to me if I attack a defending monster whose DEF is bigger than my ATK?",
+      "query_type": "battle",
+      "relevant": [
+        "R-BAT-07"
+      ],
+      "ranked": [
+        "R-BAT-07",
+        "R-BAT-06",
+        "R-CRD-02",
+        "R-EFF-15",
+        "R-BAT-05",
+        "R-CRD-01",
+        "R-EFF-11",
+        "R-BAT-08",
+        "R-END-01",
+        "R-END-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 132.86687499976324
+    },
+    {
+      "qid": "rq-027",
+      "question": "What happens when I attack a card that is face-down in defense?",
+      "query_type": "battle",
+      "relevant": [
+        "R-BAT-04",
+        "R-BAT-07"
+      ],
+      "ranked": [
+        "R-BAT-04",
+        "R-POS-01",
+        "R-EFF-16",
+        "R-CRD-02",
+        "R-BAT-07",
+        "R-INF-02",
+        "R-BAT-02",
+        "R-BAT-01",
+        "R-SUM-04",
+        "R-EFF-12"
+      ],
+      "ap": 0.7,
+      "ndcg": 0.8503449055347546,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 0.5,
+      "r5": 1.0,
+      "latency_ms": 179.43362500000148
+    },
+    {
+      "qid": "rq-028",
+      "question": "My target got destroyed by a trap before the damage step. Can I pick another monster to attack?",
+      "query_type": "battle",
+      "relevant": [
+        "R-BAT-03"
+      ],
+      "ranked": [
+        "R-BAT-03",
+        "R-EFF-13",
+        "R-EFF-16",
+        "R-BAT-06",
+        "R-BAT-07",
+        "R-EFF-06",
+        "R-BAT-02",
+        "R-BAT-04",
+        "R-EFF-11",
+        "R-EFF-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 130.66220800010342
+    },
+    {
+      "qid": "rq-029",
+      "question": "Am I forced to attack with my monsters during the Battle Phase?",
+      "query_type": "battle",
+      "relevant": [
+        "R-BAT-01",
+        "R-TRN-04"
+      ],
+      "ranked": [
+        "R-BAT-01",
+        "R-TRN-04",
+        "R-SUM-06",
+        "R-TRN-05",
+        "R-SUM-04",
+        "R-BAT-02",
+        "R-EFF-13",
+        "R-CRD-02",
+        "R-BAT-03",
+        "R-CRD-01"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 137.73037500004648
+    },
+    {
+      "qid": "rq-031",
+      "question": "Is there a Standby Phase in this game?",
+      "query_type": "simplification",
+      "relevant": [
+        "R-TRN-01",
+        "R-DIF-01"
+      ],
+      "ranked": [
+        "R-TRN-01",
+        "R-DIF-01",
+        "R-TRN-04",
+        "R-TRN-03",
+        "R-TRN-05",
+        "R-TRN-06",
+        "R-GEN-05",
+        "R-FLD-03",
+        "R-GEN-01",
+        "R-DMG-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 249.21100000028673
+    },
+    {
+      "qid": "rq-032",
+      "question": "What can I still do after my Battle Phase is over?",
+      "query_type": "turn",
+      "relevant": [
+        "R-TRN-05"
+      ],
+      "ranked": [
+        "R-TRP-03",
+        "R-TRN-04",
+        "R-TRN-03",
+        "R-SUM-06",
+        "R-BAT-01",
+        "R-TRN-05",
+        "R-TRN-01",
+        "R-POS-02",
+        "R-TRN-06",
+        "R-DMG-01"
+      ],
+      "ap": 0.16666666666666666,
+      "ndcg": 0.3562071871080222,
+      "rr": 0.16666666666666666,
+      "r1": 0.0,
+      "r3": 0.0,
+      "r5": 0.0,
+      "latency_ms": 188.54491599995526
+    },
+    {
+      "qid": "rq-033",
+      "question": "If I didn't summon anything in Main Phase 1, can I still summon in Main Phase 2?",
+      "query_type": "turn",
+      "relevant": [
+        "R-TRN-05",
+        "R-SUM-01"
+      ],
+      "ranked": [
+        "R-TRN-05",
+        "R-TRN-03",
+        "R-SUM-05",
+        "R-SUM-04",
+        "R-SPL-01",
+        "R-TRP-03",
+        "R-TRN-04",
+        "R-TRN-01",
+        "R-SUM-01",
+        "R-SUM-02"
+      ],
+      "ap": 0.6111111111111112,
+      "ndcg": 0.7977228895450266,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 0.5,
+      "r5": 0.5,
+      "latency_ms": 166.86883399961516
+    },
+    {
+      "qid": "rq-035",
+      "question": "Can I play a spell in the middle of the Battle Phase to save my monster?",
+      "query_type": "spell",
+      "relevant": [
+        "R-SPL-01"
+      ],
+      "ranked": [
+        "R-TRN-03",
+        "R-EFF-02",
+        "R-SUM-06",
+        "R-TRN-04",
+        "R-SUM-05",
+        "R-SPL-01",
+        "R-TRN-05",
+        "R-BAT-01",
+        "R-SPL-04",
+        "R-CRD-03"
+      ],
+      "ap": 0.16666666666666666,
+      "ndcg": 0.3562071871080222,
+      "rr": 0.16666666666666666,
+      "r1": 0.0,
+      "r3": 0.0,
+      "r5": 0.0,
+      "latency_ms": 128.8331669998115
+    },
+    {
+      "qid": "rq-036",
+      "question": "If I set a spell face-down, do I have to wait until my next turn to use it?",
+      "query_type": "spell",
+      "relevant": [
+        "R-SPL-03"
+      ],
+      "ranked": [
+        "R-SPL-03",
+        "R-TRP-01",
+        "R-EFF-05",
+        "R-FLD-03",
+        "R-EFF-06",
+        "R-CRD-04",
+        "R-POS-01",
+        "R-SUM-04",
+        "R-END-01",
+        "R-CRD-03"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 158.80925000010393
+    },
+    {
+      "qid": "rq-037",
+      "question": "Can I activate Dark Hole when the field is empty?",
+      "query_type": "spell",
+      "relevant": [
+        "R-SPL-02",
+        "R-EFF-01"
+      ],
+      "ranked": [
+        "R-EFF-01",
+        "R-SPL-02",
+        "R-EFF-08",
+        "R-EFF-02",
+        "R-EFF-07",
+        "R-TRP-03",
+        "R-SUM-05",
+        "R-EFF-05",
+        "R-EFF-09",
+        "R-SUM-04"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 159.9903749997793
+    },
+    {
+      "qid": "rq-038",
+      "question": "Can Mystical Space Typhoon be used on my opponent's turn like in the real game?",
+      "query_type": "simplification",
+      "relevant": [
+        "R-SPL-04",
+        "R-EFF-07"
+      ],
+      "ranked": [
+        "R-SPL-04",
+        "R-EFF-07",
+        "R-TRN-06",
+        "R-SUM-06",
+        "R-SPL-01",
+        "R-EFF-13",
+        "R-EFF-16",
+        "R-SPL-03",
+        "R-EFF-15",
+        "R-CRD-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 98.28066699992632
+    },
+    {
+      "qid": "rq-039",
+      "question": "Can I use a trap straight from my hand?",
+      "query_type": "trap",
+      "relevant": [
+        "R-TRP-01"
+      ],
+      "ranked": [
+        "R-TRP-01",
+        "R-FLD-03",
+        "R-SUM-03",
+        "R-SPL-01",
+        "R-INF-02",
+        "R-CRD-04",
+        "R-EFF-06",
+        "R-TRP-03",
+        "R-SUM-04",
+        "R-POS-01"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 176.22291699990456
+    },
+    {
+      "qid": "rq-042",
+      "question": "Are there chains in this version of the game?",
+      "query_type": "simplification",
+      "relevant": [
+        "R-TRP-02",
+        "R-DIF-01"
+      ],
+      "ranked": [
+        "R-TRP-02",
+        "R-DIF-01",
+        "R-GEN-01",
+        "R-GEN-05",
+        "R-EFF-20",
+        "R-FLD-03",
+        "R-GEN-03",
+        "R-TRN-03",
+        "R-FLD-05",
+        "R-DMG-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 246.8761660002201
+    },
+    {
+      "qid": "rq-044",
+      "question": "Which of my traps can I use when the opponent declares an attack?",
+      "query_type": "trap",
+      "relevant": [
+        "R-TRP-04"
+      ],
+      "ranked": [
+        "R-EFF-14",
+        "R-BAT-02",
+        "R-TRP-03",
+        "R-EFF-06",
+        "R-CRD-04",
+        "R-DIF-01",
+        "R-EFF-02",
+        "R-SUM-04",
+        "R-CRD-02",
+        "R-TRP-01"
+      ],
+      "ap": 0.0,
+      "ndcg": 0.0,
+      "rr": 0.0,
+      "r1": 0.0,
+      "r3": 0.0,
+      "r5": 0.0,
+      "latency_ms": 257.7881659999548
+    },
+    {
+      "qid": "rq-046",
+      "question": "My opponent revived a monster with Monster Reborn. Can I respond with Trap Hole?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-09",
+        "R-SUM-05"
+      ],
+      "ranked": [
+        "R-EFF-02",
+        "R-EFF-09",
+        "R-SUM-05",
+        "R-SUM-04",
+        "R-EFF-14",
+        "R-TRP-03",
+        "R-SUM-03",
+        "R-EFF-16",
+        "R-TRP-04",
+        "R-CRD-04"
+      ],
+      "ap": 0.5833333333333333,
+      "ndcg": 0.6934264036172708,
+      "rr": 0.5,
+      "r1": 0.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 158.19508399999904
+    },
+    {
+      "qid": "rq-047",
+      "question": "Does Waboku protect me from Just Desserts?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-13",
+        "R-EFF-10",
+        "R-DMG-01"
+      ],
+      "ranked": [
+        "R-EFF-10",
+        "R-DMG-01",
+        "R-TRP-04",
+        "R-EFF-13",
+        "R-END-01",
+        "R-CRD-05",
+        "R-EFF-09",
+        "R-GEN-01",
+        "R-FLD-04",
+        "R-FLD-02"
+      ],
+      "ap": 0.9166666666666666,
+      "ndcg": 0.9674679834891693,
+      "rr": 1.0,
+      "r1": 0.3333333333333333,
+      "r3": 0.6666666666666666,
+      "r5": 1.0,
+      "latency_ms": 89.76645799975813
+    },
+    {
+      "qid": "rq-048",
+      "question": "How much damage does Just Desserts deal if my opponent has three monsters?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-10"
+      ],
+      "ranked": [
+        "R-EFF-10",
+        "R-DMG-01",
+        "R-EFF-14",
+        "R-EFF-03",
+        "R-BAT-02",
+        "R-EFF-13",
+        "R-EFF-15",
+        "R-BAT-08",
+        "R-CRD-02",
+        "R-BAT-04"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 107.1925830001419
+    },
+    {
+      "qid": "rq-050",
+      "question": "Is there a maximum to how many life points I can have with Dian Keto?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-04",
+        "R-DMG-02"
+      ],
+      "ranked": [
+        "R-DMG-02",
+        "R-EFF-04",
+        "R-GEN-01",
+        "R-END-02",
+        "R-GEN-05",
+        "R-SUM-01",
+        "R-EFF-02",
+        "R-FLD-02",
+        "R-TRN-03",
+        "R-GEN-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 132.1173340002133
+    },
+    {
+      "qid": "rq-052",
+      "question": "How can I get rid of my opponent's face-down trap before I summon?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-07",
+        "R-EFF-06"
+      ],
+      "ranked": [
+        "R-EFF-06",
+        "R-EFF-16",
+        "R-INF-02",
+        "R-EFF-15",
+        "R-SUM-04",
+        "R-SPL-03",
+        "R-CRD-04",
+        "R-EFF-02",
+        "R-EFF-09",
+        "R-TRP-01"
+      ],
+      "ap": 0.5,
+      "ndcg": 0.6131471927654584,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 0.5,
+      "r5": 0.5,
+      "latency_ms": 178.3622079997258
+    },
+    {
+      "qid": "rq-053",
+      "question": "What does Giant Trunade do to the cards in the spell and trap zones?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-08"
+      ],
+      "ranked": [
+        "R-EFF-08",
+        "R-FLD-03",
+        "R-EFF-06",
+        "R-FLD-01",
+        "R-INF-02",
+        "R-EFF-21",
+        "R-EFF-07",
+        "R-EFF-05",
+        "R-CRD-04",
+        "R-CRD-03"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 186.31804100004956
+    },
+    {
+      "qid": "rq-055",
+      "question": "Can Castle Walls protect a face-down monster?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-12"
+      ],
+      "ranked": [
+        "R-EFF-12",
+        "R-TRP-04",
+        "R-POS-01",
+        "R-BAT-01",
+        "R-BAT-04",
+        "R-CRD-02",
+        "R-SUM-03",
+        "R-EFF-11",
+        "R-SUM-04",
+        "R-BAT-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 136.273374999746
+    },
+    {
+      "qid": "rq-056",
+      "question": "What do I need on my side to use Two-Pronged Attack?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-14"
+      ],
+      "ranked": [
+        "R-EFF-14",
+        "R-TRP-04",
+        "R-BAT-03",
+        "R-GEN-01",
+        "R-BAT-02",
+        "R-SUM-04",
+        "R-CRD-02",
+        "R-BAT-01",
+        "R-TRN-04",
+        "R-BAT-06"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 136.95729199980633
+    },
+    {
+      "qid": "rq-057",
+      "question": "I attack a face-down Man-Eater Bug. What happens to my attacking monster?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-15",
+        "R-BAT-04"
+      ],
+      "ranked": [
+        "R-EFF-15",
+        "R-BAT-04",
+        "R-BAT-02",
+        "R-POS-01",
+        "R-EFF-12",
+        "R-BAT-05",
+        "R-BAT-01",
+        "R-CRD-02",
+        "R-BAT-03",
+        "R-EFF-16"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 108.60600000023624
+    },
+    {
+      "qid": "rq-058",
+      "question": "What does Trap Master do when it gets flipped?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-16"
+      ],
+      "ranked": [
+        "R-EFF-16",
+        "R-EFF-09",
+        "R-TRP-03",
+        "R-EFF-06",
+        "R-CRD-04",
+        "R-EFF-08",
+        "R-TRP-01",
+        "R-EFF-14",
+        "R-INF-02",
+        "R-FLD-03"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 168.3641249996981
+    },
+    {
+      "qid": "rq-059",
+      "question": "Can Kaibaman bring out Blue-Eyes White Dragon in this game?",
+      "query_type": "card_effect",
+      "relevant": [
+        "R-EFF-20"
+      ],
+      "ranked": [
+        "R-EFF-20",
+        "R-SUM-02",
+        "R-GEN-01",
+        "R-BAT-08",
+        "R-SUM-05",
+        "R-SUM-06",
+        "R-EFF-21",
+        "R-BAT-01",
+        "R-TRP-02",
+        "R-POS-01"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 129.8954170001707
+    },
+    {
+      "qid": "rq-060",
+      "question": "Why is Book of Secret Arts not in Yugi's deck?",
+      "query_type": "simplification",
+      "relevant": [
+        "R-EFF-21"
+      ],
+      "ranked": [
+        "R-EFF-21",
+        "R-GEN-01",
+        "R-FLD-05",
+        "R-GEN-02",
+        "R-GY-02",
+        "R-INF-02",
+        "R-FLD-01",
+        "R-TRN-02",
+        "R-DIF-01",
+        "R-INF-01"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 270.42329200003223
+    },
+    {
+      "qid": "rq-061",
+      "question": "If I take my opponent's monster with Monster Reborn and it dies, whose graveyard does it go to?",
+      "query_type": "graveyard",
+      "relevant": [
+        "R-GY-02",
+        "R-EFF-02"
+      ],
+      "ranked": [
+        "R-EFF-02",
+        "R-GY-02",
+        "R-FLD-04",
+        "R-EFF-09",
+        "R-GY-01",
+        "R-GLO-01",
+        "R-SUM-05",
+        "R-FLD-01",
+        "R-SPL-02",
+        "R-CRD-01"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 316.5617080003358
+    },
+    {
+      "qid": "rq-062",
+      "question": "Is a monster used as a tribute considered destroyed?",
+      "query_type": "graveyard",
+      "relevant": [
+        "R-GY-01"
+      ],
+      "ranked": [
+        "R-GY-01",
+        "R-GLO-01",
+        "R-SUM-03",
+        "R-FLD-04",
+        "R-EFF-09",
+        "R-SUM-02",
+        "R-SUM-06",
+        "R-FLD-02",
+        "R-CRD-02",
+        "R-CRD-01"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 322.294666000289
+    },
+    {
+      "qid": "rq-064",
+      "question": "Can I see what card my opponent just set face-down?",
+      "query_type": "information",
+      "relevant": [
+        "R-INF-02"
+      ],
+      "ranked": [
+        "R-INF-02",
+        "R-EFF-06",
+        "R-SPL-03",
+        "R-EFF-16",
+        "R-CRD-04",
+        "R-CRD-02",
+        "R-FLD-05",
+        "R-POS-01",
+        "R-TRP-01",
+        "R-SUM-03"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 190.1799160000337
+    },
+    {
+      "qid": "rq-065",
+      "question": "What makes a player lose the duel besides running out of life points?",
+      "query_type": "general",
+      "relevant": [
+        "R-GEN-04",
+        "R-TRN-02"
+      ],
+      "ranked": [
+        "R-GEN-01",
+        "R-TRN-02",
+        "R-DMG-02",
+        "R-GEN-04",
+        "R-GEN-05",
+        "R-TRN-04",
+        "R-GEN-03",
+        "R-SUM-06",
+        "R-TRP-03",
+        "R-TRN-01"
+      ],
+      "ap": 0.5,
+      "ndcg": 0.6509209298071326,
+      "rr": 0.5,
+      "r1": 0.0,
+      "r3": 0.5,
+      "r5": 1.0,
+      "latency_ms": 162.78033299977324
+    },
+    {
+      "qid": "rq-066",
+      "question": "How many life points does each player start with?",
+      "query_type": "general",
+      "relevant": [
+        "R-GEN-03",
+        "R-DMG-02"
+      ],
+      "ranked": [
+        "R-DMG-02",
+        "R-GEN-01",
+        "R-GEN-03",
+        "R-FLD-02",
+        "R-TRN-01",
+        "R-INF-01",
+        "R-GEN-04",
+        "R-TRN-03",
+        "R-TRN-02",
+        "R-FLD-05"
+      ],
+      "ap": 0.8333333333333333,
+      "ndcg": 0.9197207891481876,
+      "rr": 1.0,
+      "r1": 0.5,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 94.94070900018414
+    },
+    {
+      "qid": "rq-068",
+      "question": "Can I put four copies of Celtic Guardian in my deck?",
+      "query_type": "general",
+      "relevant": [
+        "R-GEN-02"
+      ],
+      "ranked": [
+        "R-GEN-02",
+        "R-EFF-21",
+        "R-BAT-06",
+        "R-FLD-05",
+        "R-GEN-03",
+        "R-INF-01",
+        "R-TRN-02",
+        "R-GEN-01",
+        "R-FLD-01",
+        "R-SUM-01"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 162.04687500021464
+    },
+    {
+      "qid": "rq-069",
+      "question": "When the boosts from Reinforcements or Castle Walls wear off, when does that happen?",
+      "query_type": "end_phase",
+      "relevant": [
+        "R-END-01"
+      ],
+      "ranked": [
+        "R-END-01",
+        "R-EFF-12",
+        "R-TRP-04",
+        "R-EFF-11",
+        "R-BAT-06",
+        "R-BAT-07",
+        "R-CRD-02",
+        "R-TRN-04",
+        "R-GEN-05",
+        "R-FLD-04"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 150.16104100004668
+    },
+    {
+      "qid": "rq-070",
+      "question": "If a card's text says one thing and the basic rules say another, which one wins?",
+      "query_type": "general",
+      "relevant": [
+        "R-CRD-05"
+      ],
+      "ranked": [
+        "R-CRD-05",
+        "R-GEN-04",
+        "R-GEN-05",
+        "R-GY-01",
+        "R-FLD-01",
+        "R-GEN-03",
+        "R-TRP-03",
+        "R-INF-02",
+        "R-GEN-01",
+        "R-CRD-02"
+      ],
+      "ap": 1.0,
+      "ndcg": 1.0,
+      "rr": 1.0,
+      "r1": 1.0,
+      "r3": 1.0,
+      "r5": 1.0,
+      "latency_ms": 183.96895900013988
+    }
+  ]
+}

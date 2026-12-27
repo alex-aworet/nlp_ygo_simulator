@@ -18,6 +18,7 @@ Every game has a winner (the engine has no draw), so a game is either won or los
 import argparse
 import csv
 import json
+import re
 import math
 from pathlib import Path
 
@@ -43,6 +44,7 @@ def order(condition: str):
     """Agent conditions first, tools on next to tools off, then the bot baselines."""
     agent, _, opponent = condition.partition("_vs_")
     rank = lambda xs, x: xs.index(x) if x in xs else len(xs)
+    agent = re.sub(r"^llm-.+?(?=_tools-)", "llm", agent)       # another model: same place
     return rank(AGENT_ORDER, agent), rank(OPPONENT_ORDER, opponent), condition
 
 
@@ -133,10 +135,10 @@ def paired_test(a: list[dict], b: list[dict], name_a: str = "a", name_b: str = "
 
 
 def default_pairs(conditions) -> list[tuple[str, str]]:
-    """Tools on vs tools off, for each opponent that has both."""
+    """Tools on vs tools off, for each model and opponent that have both."""
     pairs = []
     for c in sorted(conditions):
-        if c.startswith("llm_tools-on_vs_"):
+        if re.match(r"llm(-.+)?_tools-on_vs_", c):       # llm-<model> for another model than Qwen 1.5B
             off = c.replace("tools-on", "tools-off", 1)
             if off in conditions:
                 pairs.append((c, off))
@@ -152,6 +154,9 @@ def label(condition: str) -> str:
     agent, _, opponent = condition.partition("_vs_")
     names = {"llm_tools-on": "Agent, tools on", "llm_tools-off": "Agent, tools off",
              "scripted": "Scripted bot", "random": "Random bot"}
+    model = re.match(r"llm-(.+?)(_tools-(?:on|off))$", agent)
+    if model:
+        agent = names["llm" + model[2]].replace("Agent", f"Agent ({model[1].removesuffix('-latest')})")
     return f"{names.get(agent, agent)} vs {opponent} bot" if opponent else condition
 
 
