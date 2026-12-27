@@ -482,7 +482,8 @@ Mistral Large 4 ([protocol, errors and limits](reports/rag_evaluation.md)):
 | **With RAG** (2 sections found by `check_rules`) | 42/49, 86% [76%, 94%] | 4 | 3 | 48/49 |
 | With the labelled sections (upper bound) | 46/49, 94% [86%, 100%] | 3 | 0 | 48/49 |
 
-The check of the judge by a human, on 30 answers, is not done yet.
+A human graded 30 of these answers without the grades of the judge: same grade for 26 (Cohen's kappa
+0.67), and for all 20 answers written with sections.
 
 ```bash
 python -m src.eval.rag_faithfulness run --split dev      # needs a Mistral key, requests are billed
@@ -533,8 +534,11 @@ python -m src.eval.annotation split --seed 42  # freeze the card queries into da
 
 **Limits.** The card queries and their labels were drafted by an LLM: the team reviewed every
 entry, attribute and stat-based queries were checked against the card stats by script, and `check`
-rejects copied wording, but the same model wrote queries and labels. No inter-annotator agreement
-(Cohen's kappa) was measured: no subset was labelled twice independently. Informal check: 16 of
+rejects copied wording, but the same model wrote queries and labels. Alex labelled 30 card
+queries again without seeing the labels: Cohen's kappa 0.90 (95 % CI [0.75, 1.00], 1,014 query-card
+pairs), same set of cards for 27 queries out of 30. The 3 others are `attribute` (1) and
+`functional` (2) queries. This second annotation is not fully independent: Alex took part in the
+review of the test set. The rules questions were not labelled twice. Informal check: 16 of
 Gabrielle's rules questions had a near-identical twin in an earlier LLM-drafted rules set, and the
 relevant sections matched in 15 of 16. (`testsets-v1` held that LLM-drafted rules set of 100
 questions; `testsets-v2` replaced it with Gabrielle's.)

@@ -57,12 +57,32 @@ only from our simplifications.
   do not say it (`rq-015`: "you can hide a Level 7 monster face-down without paying tributes").
 - **Partial answers** mostly leave out a condition of the reference (`rq-056`, `rq-058`, `rq-060`).
 
-## 4. Limits
+## 4. Check of the judge by a human
+
+Alex graded 30 test answers (10 per condition, on 30 different questions) without the grades of the judge:
+`data/annotation/rag_human_review.jsonl`, compared by `python -m src.eval.rag_faithfulness agreement`.
+
+| | Same grade | Cohen's kappa |
+|---|---|---|
+| Correctness | 26/30 | 0.67, 95 % CI [0.37, 0.92] |
+| Faithfulness | 19/20 | not informative (see below) |
+
+- **With sections (RAG or labelled), all 20 correctness grades are the same.** The 4 disagreements are
+  on closed-book answers, and the judge is the stricter each time (`rq-010`, `rq-028`, `rq-052`,
+  `rq-060`). For `rq-010` and `rq-060` the answer contradicts the reference, which supports the judge;
+  `rq-028` and `rq-052` depend on how much a missing detail counts.
+- **The gain of RAG stays large with the human grades:** 5 correct answers out of 10 without
+  sections (2 for the judge), 9 out of 10 with RAG (same for the judge). The closed-book score may be a little too low
+  in section 2, not enough to change the conclusion.
+- **Faithfulness:** the judge answered "supported" for the 20 answers, so its kappa is 0 by
+  construction, whatever the agreement. The disagreement (`rq-044`) is on "the sections do not
+  contain the answer".
+
+## 5. Limits
 
 - **The judge makes errors on faithfulness.** It finds `rq-015` (with RAG) supported, although the
   sections do not say it, and `rq-028` (labelled sections) unsupported, although the section says it.
   The grades above are left as given. The 98 % should be read with this in mind.
-- The judge and the model come from the same company. 30 answers are to be graded by hand
-  (`python -m src.eval.human_review`), without the grades of the judge. **Not done yet.**
+- The judge and the model come from the same company. One person checked the judge, on 30 answers.
 - 49 questions, one answer per question and per condition. This is measured on written questions,
   not on those that the agent asks during a duel, and for Mistral Medium only.

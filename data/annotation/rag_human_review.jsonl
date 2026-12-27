@@ -1,0 +1,30 @@
+{"qid":"rq-042","answer":"No, there are no chains in this version of the game [R-DIF-01, R-TRP-02].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-050","answer":"No, there is no maximum LP. [R-DMG-02]","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-057","answer":"Your attacking monster is destroyed by Man-Eater Bug's FLIP effect before damage is calculated [R-EFF-15][R-BAT-04].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-052","answer":"Use a card effect that destroys or removes face-down spells/traps, like \"Mystical Space Typhoon\" or \"Heavy Storm\". Alternatively, attack with a monster that has an effect to destroy face-down cards.","correctness":"correct","faithfulness":null}
+{"qid":"rq-044","answer":"The rule sections provided do not contain the answer.","correctness":"wrong","faithfulness":"unsupported"}
+{"qid":"rq-055","answer":"No. Castle Walls cannot target a face-down monster [R-EFF-12].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-047","answer":"No. Waboku only prevents battle damage, and Just Desserts inflicts effect damage [R-EFF-10][R-DMG-01].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-002","answer":"No. [R-SUM-03][R-EFF-09]","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-060","answer":"Book of Secret Arts is not in Yugi's starter deck because it's not included in the original Starter Deck: Yugi. It's a card from a different set.","correctness":"correct","faithfulness":null}
+{"qid":"rq-022","answer":"The 1400 ATK monster is destroyed, and your opponent takes 300 battle damage.","correctness":"correct","faithfulness":null}
+{"qid":"rq-001","answer":"No. The player who goes first does not draw on the very first turn of the duel [R-TRN-02].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-064","answer":"No. The cards in the opponent's Spell & Trap Zones are hidden when face-down [R-INF-02].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-025","answer":"You lose LP equal to the difference between the DEF and your ATK. [R-BAT-07]","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-066","answer":"Each player starts with 4000 life points.","correctness":"wrong","faithfulness":null}
+{"qid":"rq-068","answer":"No. A deck may contain at most 3 copies of a card with the same name [R-GEN-02].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-029","answer":"No, you are not forced to attack with your monsters during the Battle Phase. You can choose to skip attacking with any or all of them. The Battle Phase is optional.","correctness":"correct","faithfulness":null}
+{"qid":"rq-053","answer":"Giant Trunade returns all other Spell and Trap cards on the field to their owners' hands. [R-EFF-08]","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-032","answer":"After your Battle Phase ends, you can still enter your End Phase, where you can activate certain card effects and perform end-of-turn actions. You can also choose to end your turn immediately.","correctness":"wrong","faithfulness":null}
+{"qid":"rq-003","answer":"They lose 0 life points. Direct attacks do not deal damage in this simplified version.","correctness":"wrong","faithfulness":null}
+{"qid":"rq-010","answer":"No. You can only change the battle position of a face-down monster once per turn, and only if you haven't already summoned or flipped a monster this turn.","correctness":"partial","faithfulness":null}
+{"qid":"rq-069","answer":"At the End Phase, every effect that lasts \"until the end of this turn\" ends, including ATK and DEF bonuses from Reinforcements and Castle Walls. [R-END-01]","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-013","answer":"No, a monster revived from the graveyard cannot attack the same turn it was summoned, unless the card effect specifically states otherwise. This is due to the Summoning Sickness rule.","correctness":"wrong","faithfulness":null}
+{"qid":"rq-011","answer":"No. A face-down monster cannot be manually changed to face-up; it can only be turned face-up by a Flip Summon, by being attacked, or by a card effect [R-POS-01].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-024","answer":"No, your opponent does not lose life points. [R-BAT-07]","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-028","answer":"No. Once your attack target is destroyed, your monster's attack is negated and you cannot select a new target.","correctness":"correct","faithfulness":null}
+{"qid":"rq-035","answer":"No. Spells can only be activated during your own Main Phase 1 or Main Phase 2 [R-SPL-01].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-059","answer":"No. [R-EFF-20]","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-012","answer":"No, Monster Reborn does not count as your summon for the turn because it is a Special Summon and does not open a summon window [R-EFF-02].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-062","answer":"No, a monster used as a tribute is not considered destroyed [R-GY-01].","correctness":"correct","faithfulness":"supported"}
+{"qid":"rq-061","answer":"It goes to your opponent's graveyard. [R-GY-02]","correctness":"correct","faithfulness":"supported"}
