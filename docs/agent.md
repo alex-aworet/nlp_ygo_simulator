@@ -1635,3 +1635,49 @@ the 60 test turns: the main ones, on the 240 positions and the 90 games, do not 
 
 Last, v3 plays the 30 games of §9.7 against the random bot, where v1 won 24 and v2 27. This is described too, not
 tested.
+
+**Test on the positions and on the turns** (Dec 26 and 27, code of commit `c8ee180`). Run once.
+
+| Test, games won out of 100 | v2 | v3 | Scripted bot | v3 minus v2 (95 % interval) | v3 worth more, less |
+|---|---|---|---|---|---|
+| **One move, 240 positions** | 56.0 | **63.1** | 63.2 | **+7.1 [+5.3, +9.2]** | 105, 22 (sign test p = 4e-14) |
+| `hidden`, 60 | 67.8 | 74.8 | 76.1 | +7.0 [+4.4, +9.9] | 29, 3 |
+| `main`, 60 | 52.6 | 59.4 | 60.0 | +6.8 [+2.0, +12.2] | 16, 7 |
+| `long`, 60 | 50.5 | 58.3 | 57.2 | +7.8 [+4.6, +11.2] | 38, 8 |
+| `window`, 60 | 52.9 | 59.9 | 59.5 | +6.9 [+3.2, +11.2] | 22, 4 |
+| **A whole turn, 60 turns** | 45.2 | **53.1** | 53.3 | +7.9 [+4.3, +11.9] | 35, 13 (p = 0.002) |
+
+- *Main result: v3 is better than v2.* The interval is above 0. The gain is about the same in the four kinds of
+  decisions, and it is not smaller than on dev (+4.6): what was chosen on dev holds on new positions.
+- *v3 decides as well as the scripted bot*: -0.1 [-0.9, +0.7] on the positions and -0.2 [-2.1, +2.1] on the turns.
+  Against the bot's move, its own is worth the same in 174 positions, more in 30 and less in 36. A turn where nothing
+  is played is worth 39.1.
+- *What comes from the model.* The control separates it from the rules:
+
+  | Test, 240 positions | A random choice among its moves | The choice of the model | Difference (95 % interval) |
+  |---|---|---|---|
+  | v2 | 57.5 | 56.0 | -1.5 [-3.2, +0.0] |
+  | v3 | 59.5 | 63.1 | +3.6 [+2.7, +4.6] |
+
+  In these decisions, the model of v2 chose no better than chance. Of the 7 points gained, 2 come from the moves
+  that v3 no longer offers and 5 from the choices of the model. It is the same model in both versions: what changes is
+  what it reads and how it is asked.
+- *Stops.* In front of a face-down monster, v2 stops 32 times out of 60, v3 4 times, the bot never. In the response
+  windows, v2 activates its trap 58 times out of 60, v3 34 times and the bot 25.
+- *Regression check.* On the simple battles of §9.2, v3 is right 115 times out of 120, v2 was right 116 times: one
+  position changes. v3 never attacks where no attack is good, and always attacks where all of them are.
+- *Cost.* 693 tokens read per decision on average, all its questions together, against 537 for v2. The seconds of this
+  test do not compare: the PC was slower that night, up to five times in the simple battles for the same number of
+  tokens. On dev, v2 took 11 s per decision and v3 22 s.
+
+**What the test still shows.** Nothing is corrected here (point 8); these are the leads for a next version.
+
+1. *Moves that do the same thing share the answer.* In 3 of the 4 stops in front of a face-down monster, the attacks
+   together are more probable than the stop. In 5088-36, three attacks on the same monster get 0.20, 0.18 and 0.24,
+   and the end of the phase wins with 0.37. A first question (attack or not), then the choice of the attacker, would
+   avoid this.
+2. *Clear errors remain in the Main Phases.* In 5304-114, v3 has no monster left in front of two of the opponent's,
+   and Dark Hole in its hand would destroy both. It ends its turn: 10 games won out of 100 instead of 55.
+3. *The even trade.* In 5256-42, its only monster attacks a monster of the same ATK. Both are destroyed, and its field is
+   empty in front of another monster: 24 games instead of 56. The text says that both are destroyed, not what is left
+   on the field.
