@@ -144,9 +144,9 @@ are downloaded, everything runs without network with `HF_HUB_OFFLINE=1` (PowerSh
 
 ### Matches: the agent against the bots, another agent or you
 
-The agent comes in four versions, named by a short spec. They differ only in what they are told
-(the key rules in the system prompt) and what they may do (look up cards and rules); the rest is
-the final configuration (1.5B, few-shot, scoring).
+The agent comes in several versions, named by a short spec. They differ in what they are told
+(the key rules, the result of each move), in what they may do (look up cards and rules) and in the way
+they are asked; the rest is the final configuration (1.5B, few-shot, scoring).
 
 | Player | Told the rules | Lookups | What comparing it shows |
 |---|---|---|---|
@@ -156,6 +156,7 @@ the final configuration (1.5B, few-shot, scoring).
 | `llm:tools,no-rules` | no | yes | whether looking the rules up makes up for not being told them |
 | `llm:outcomes` | yes | no | agent v2: each attack shows its result (next part); against `llm`, what this adds |
 | `llm:outcomes,verdict,mask` | yes | no | agent v2 as it plays the games: the result starts with its verdict, and attacks that can only lose are not offered |
+| `llm:outcomes,verdict,mask,facts,examples,letters,judge,stay,useful` | yes | no | agent v3: every move says what it does, and in the Main Phases each one is judged alone |
 | `scripted`, `random` | | | Alex's bots (`src/engine/bots.py`) |
 | `human` | | | you, in the terminal duel only |
 
@@ -277,6 +278,48 @@ moves in another order.
 `python -m src.agent.battle_bench build` makes the positions again from the games (about 8 min,
 no model); they are already in `data/agent_bench/battle_positions.json`, and a fingerprint of each
 position checks that the engine still gives the same one.
+
+### Agent v3: every move says what it does
+
+The direct test below ("Which decisions lose these games?") left two faults of v2: it stops in front of a
+face-down monster, and it loses as many games in its Main Phases as in its battles, since nothing there helps it
+to compare the moves.
+Agent v3 is v2 with these options, chosen one by one on dev positions (`docs/agent.md` §9.10):
+
+| Option | What it changes |
+|---|---|
+| `facts` | The calculator now covers the Main Phases and the traps: each move ends with what it does by the rules (`src/agent/facts.py`) |
+| `examples` | Three more solved examples in the prompt, taken from real games |
+| `letters` | In a Battle Phase, the moves are labelled A, B, C...: with two-digit numbers, the model answered the end of the list |
+| `judge` | Everywhere else there is no list. The model is asked of each move alone whether it is the best one, and the most probable "yes" is played |
+| `stay` | What can wait for Main Phase 2 is offered there only: the end of the turn, and turning a monster to defense |
+| `useful` | A move that brings nothing is not offered, for example a trap that gives 500 ATK to a monster of the opponent |
+
+A Main Phase of the benchmark, as v3 reads it, with one question per move. The last column is not in the prompt:
+it is what the move is worth, measured by 100 simulated games.
+
+| The question | Games won |
+|---|---|
+| Normal Summon Destroyer Golem (Level 4, ATK 1500 / DEF 1000) in attack position. Result: it is safe for now: no face-up monster of the opponent can destroy it; it can destroy the opponent's Winged Dragon, Guardian of the Fortress #1 this turn. Is it the best move now? | 62 % |
+| Set Destroyer Golem (Level 4, ATK 1500 / DEF 1000) face-down in defense position. Result: it is in danger: the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400) can destroy it; it cannot attack this turn. Is it the best move now? | 13 % |
+| Go to the Battle Phase. Result: you have no monster that can attack; a monster you play after that cannot attack this turn. Is it the best move now? | 40 % |
+
+v3 is measured in the unit that matters, the games won, at three scales:
+- *one move* (`value_bench.py`, 400 positions): the move is played, then the scripted bot finishes the game on both
+  sides, 100 times, with the hidden cards drawn again each time;
+- *a whole turn* (`turn_bench.py`, 120 turns): the agent makes all the decisions of the turn, then the same;
+- *whole games* against the scripted bot (`game_analysis.py versions`).
+
+```bash
+V3=llm:outcomes,verdict,mask,facts,examples,letters,judge,stay,useful             # in PowerShell: $V3 = "llm:..."
+python -m src.agent.value_bench show 4028-77                                     # the position above, with its values
+python -m src.agent.value_bench run $V3 --split dev --low-memory                 # one move
+python -m src.agent.value_bench chance $V3 --split dev                           # the same rules with a random choice
+python -m src.agent.value_bench compare llm:outcomes,verdict,mask $V3 --split dev
+python -m src.agent.turn_bench run $V3 --split dev --low-memory                  # whole turns
+python -m src.agent.game_analysis versions llm:outcomes,verdict,mask $V3 --n 90 --low-memory    # games, about a day
+python -m src.agent.duel --yugi human --kaiba $V3                                # play against it
+```
 
 ### Use it from Python
 
@@ -403,6 +446,22 @@ scripted bot (`docs/agent.md` §9.9).
 - In the Main Phases, several smaller losses add up. The largest comes from monsters Set face-down
   although they could attack.
 
+**Agent v3**: the games won out of 100 after its moves, on test positions used for nothing else, run once
+(`docs/agent.md` §9.10).
+
+| | One move (240 positions) | A whole turn (60 turns) |
+|---|---|---|
+| v2 | 56.0 | 45.2 |
+| **v3** | **63.1** | **53.1** |
+| Scripted bot (no model) | 63.2 | 53.3 |
+| A random choice among the moves offered to v3 (no model) | 59.5 | |
+| Do nothing: next phase, no trap (no model) | 57.8 | 39.1 |
+
+- v3 is better than v2, by 7.1 games out of 100 per move (95 % interval: 5.3 to 9.2) and 7.9 per turn (4.3 to
+  11.9). It decides as well as the scripted bot.
+- The choices of the model now count. Those of v2 were worth no more than a random choice among its moves; those of
+  v3 are worth 3.6 games more (2.7 to 4.6). It is the same model: what changes is what it reads and how it is asked.
+
 ### Where things are
 
 ```
@@ -411,9 +470,10 @@ src/agent/
   llm.py          local model: pinned revision, prefix cache, scoring of the labels
   render.py       view and moves as compact text, move labels
   outcomes.py     agent v2: the result of each attack, written in its move text
+  facts.py        agent v3: what every other move does, and the moves that bring nothing
   prompts.py      system prompt and few-shot examples (built from the train positions)
   lookup.py       temporary check_card / check_rules, to be replaced by the real tools
-  players.py      the agents (v1 and v2), the bots and a human, named by a short spec
+  players.py      the agents (v1 to v3), the bots and a human, named by a short spec
   matches.py      series of games between two players, through src/eval/games.py
   duel.py         one duel in the terminal: you against an agent, or two players to watch
   bots.py         random bot
@@ -421,6 +481,9 @@ src/agent/
   positions.py    builds a benchmark position card by card with the engine
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
   battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
+  move_values.py  what a move is worth: the games won after it, with the hidden cards drawn again
+  value_bench.py  decisions of every kind, each move with its value (benchmark of v3)
+  turn_bench.py   whole turns, with the same value (benchmark of v3)
   game_analysis.py where the games are won and lost: recorded games played again without the
                   model, and players that share their decisions with the scripted bot
   habits.py       what the model does where the scripted bot does otherwise, and what it costs
@@ -429,6 +492,9 @@ app/demo.html     the demo page, with app/demo.css (its look), app/scene.js (the
                   app/demo.js (what happens on it, in both languages)
 data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
 data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
+data/agent_bench/value_positions.json    400 decisions with the value of each move (160 dev, 240 test)
+data/agent_bench/turn_positions.json     120 turns (60 dev, 60 test)
+data/agent_bench/game_examples.json      the three solved examples added in v3, from real games
 docs/agent.md                            design, settings, measurements, protocol, results
 docs/tools_contract.md                   agent <-> tools contract
 tests/agent/                             tests with a fake model (tests/agent/fake_llm.py)
