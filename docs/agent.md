@@ -2,7 +2,7 @@
 
 Code: `src/agent/`. Tests: `tests/agent/` (a fake LLM, no download needed). Contract with the
 engine: `docs/engine_contract.md`; with the lookup tools: `docs/tools_contract.md`. Install and
-commands: the "LLM agent" section of the README.
+commands: `docs/games_and_demo.md`.
 
 **Reading guide.** For an overview, §1 (one decision) and §6.5 (what the agent can and cannot do).
 For the reasons and the evidence, §2 (why each choice), §3 (every setting), §5 (benchmark protocol)
@@ -562,13 +562,13 @@ against another agent, and a human against an agent.
 - Agent against agent: `python -m src.agent.matches --agent llm:tools --opponent llm:no-rules`. Both
   agents share the loaded model. The runner keeps the first player's traces only; the condition
   name says who the second player was.
-- Human against agent: `python -m src.agent.duel` (README, "Matches"). Seat 0 holds Yugi's deck and
+- Human against agent: `python -m src.agent.duel` (`docs/games_and_demo.md`). Seat 0 holds Yugi's deck and
   seat 1 Kaiba's, as in Alex's terminal duel, whose board, log and replays it reuses. A spectator
   sees, after each decision of an agent, its lookups with their results and its probabilities for
   its best moves. A human player only sees how sure the agent was and how many lookups it made: a
   lookup or a probability could name a card the agent holds or has set. The full decisions are
   saved in `results/agent_logs/duels/`, next to the replay.
-- The demo page: `python -m app.demo` (README, "Matches"). It has the same rule for hidden
+- The demo page: `python -m app.demo` (`docs/games_and_demo.md`). It has the same rule for hidden
   information: a card that the agent Sets is not named, a trap that it chooses not to activate is not
   mentioned, and the text it reads, with its probabilities, is only sent when the person turns the
   table over. A test plays whole duels through the page's server and checks, at every step, that no

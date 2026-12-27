@@ -14,6 +14,7 @@ Do `check_card` and `check_rules` make the agent win more, and what does it sear
   series and these 2 games were left out.
 - **Queries:** each different search was graded once by Mistral Large 4
   (`python -m src.eval.agent_queries judge`, grades in `reports/agent_queries.json`).
+- **Result of each game:** `reports/tools_ablation_games.json`. Life points below 0 count as 0.
 
 ## 2. Games
 
