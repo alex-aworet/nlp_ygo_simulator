@@ -99,9 +99,9 @@ def facing_a_set_card():
     return b.engine()
 
 
-def menu_of(eng, decks=None):
+def menu_of(eng, decks=None, **config):
     llm = FakeLLM(policy=lambda texts, opts: [1.0 if o == "0" else 0.0 for o in opts])
-    LLMAgent(llm, AgentConfig(tools=True), decks=decks).choose(eng.view(0), eng.moves_for(0))
+    LLMAgent(llm, AgentConfig(tools=True, **config), decks=decks).choose(eng.view(0), eng.moves_for(0))
     return next(t for t in llm.sessions[0].texts if "Before choosing" in t)
 
 
@@ -111,7 +111,9 @@ def test_the_menu_offers_a_search_only_where_something_is_missing():
     assert RULES_OPTION in empty and NO_LOOKUP in empty
     full = menu_of(facing_a_set_card())
     assert OPP_CARD_OPTION in full and MY_CARD_OPTION in full
-    # a card text is a dictionary lookup, offered for cards with an effect only
+    assert "Read the text" not in full                      # only the two retrieval tools by default
+    # as an option, a card text is a dictionary lookup, offered for cards with an effect only
+    full = menu_of(facing_a_set_card(), max_card_options=5)
     assert 'Read the text of "Trap Hole"' in full and 'Read the text of "Battle Ox"' not in full
     assert 'check_card("' not in full                       # no search by name any more
 
@@ -175,7 +177,7 @@ def test_no_lookup_option_stops_the_lookups():
 def test_a_card_text_is_a_dictionary_lookup():
     eng = main_phase()
     llm = FakeLLM(policy=picks('Read the text of "Trap Hole"'))
-    agent = LLMAgent(llm, AgentConfig(tools=True, max_tool_calls=1))
+    agent = LLMAgent(llm, AgentConfig(tools=True, max_tool_calls=1, max_card_options=5))
     agent.choose(eng.view(0), eng.moves_for(0))
     call = agent.records[0]["tool_calls"][0]
     assert call["tool"] == "card_text" and call["query"] == "Trap Hole" and call["results"] == ["Trap Hole"]

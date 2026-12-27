@@ -91,8 +91,9 @@ a menu that only offers what is missing from the board (`src/agent/tools.py`):
 - *search its own deck for a card that can answer the opponent's monsters*, when the opponent has
   one: `check_card` in its own deck;
 - `check_rules`: a question about the rules;
-- *read the text of a card* it can name (its cards in the legal moves, the opponent's face-up
-  cards), for the cards whose effect the engine plays.
+- only with `max_card_options` > 0, *read the text of a card* it can name (its cards in the legal
+  moves, the opponent's face-up cards). Off by default: in 2 trial games of Mistral Medium with this
+  option, 23 lookups out of 24 were card texts, so games with tools did not test the retrieval.
 
 For the three searches the model **writes the query itself**, in one sentence (at most 30 tokens,
 greedy). `check_card` is the team's retriever (hybrid BM25 + dense + cross-encoder re-ranker,
@@ -134,7 +135,7 @@ Every setting is in `AgentConfig` (`src/agent/agent.py`) or at the top of its mo
 | `prune` | True | A phase-only decision cannot change the game | `tests/agent/test_agent.py` |
 | Model revisions | `7ae5576` (0.5B), `989aa79` (1.5B) | Same weights for every result | Logged in each run's config |
 | `max_tool_calls` | 2 | Fixed in the tools contract; bounds the latency | — |
-| `max_card_options` | 5 | Card texts offered in the menu; with the 4 other options, the menu stays under 10 (one-digit labels) | — |
+| `max_card_options` | 0 | Card texts offered in the menu; 0 keeps only the two retrieval tools. At most 5: the menu stays under 10 (one-digit labels) | — |
 | `card_k`, `rules_k` | 3, 2 | Cards returned by a search, rule sections by check_rules: the defaults of the tools contract; nothing is cut | `tests/agent/test_agent.py` |
 | `query_tokens` | 30 | Most tokens of a query written by the model | — |
 | `LOG_LINES` | 8 | Last events of the view (which holds 30) shown to the model | Token count, §4 |

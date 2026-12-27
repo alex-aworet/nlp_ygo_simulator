@@ -9,7 +9,8 @@ One decision:
    - check_card in the opponent's deck, when the opponent has a face-down card: what could it be?
    - check_card in its own deck, when the opponent has a monster: what can answer it?
    - check_rules: a question about the rules;
-   - the text of a card it can name (dictionary lookup, not retrieval).
+   - with max_card_options > 0, the text of a card it can name (dictionary lookup, not
+     retrieval; off by default, so that "tools" means the two retrieval tools).
    For the three searches the model writes the query itself, in one sentence. check_card searches
    a deck: the agent knows which deck it plays and which deck it faces (its "hat", LLMAgent.decks);
 3. the model picks a move: scoring over the legal indices (default) or free generation.
@@ -49,7 +50,7 @@ class AgentConfig:
     tools: bool = False            # allow check_card / check_rules before the move
     choice: str = "score"          # "score" (constrained) or "generate" (free answer, parsed)
     max_tool_calls: int = 2        # per decision (docs/tools_contract.md)
-    max_card_options: int = 5      # card texts (dictionary lookups) offered in the menu
+    max_card_options: int = 0      # card texts (dictionary lookups) offered in the menu; 0: none
     log_lines: int = LOG_LINES     # recent events shown
     card_k: int = 3                # cards returned by a check_card search (tools contract)
     rules_k: int = 2               # rule sections returned by check_rules (tools contract)

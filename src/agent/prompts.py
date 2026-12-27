@@ -31,7 +31,7 @@ def system_prompt(rules: bool = True, outcomes: bool = False) -> str:
 
 ASK_MOVE = "Which move do you play? Answer with its number only."
 
-TOOL_MENU_INTRO = ("Before choosing, you may search the decks, ask about the rules or read a card. "
+TOOL_MENU_INTRO = ("Before choosing, you may use one of these tools. "
                    "Answer with the number of one option only.")
 
 

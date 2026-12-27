@@ -84,7 +84,7 @@ in [`docs/agent.md`](docs/agent.md), and the interface with the lookup tools is 
    English, about 600 tokens on average in a game, 58 % fewer than the raw JSON. Each move gets a
    label: `0`, `1`, … or `00`, `01`, … from 10 moves on, so that no label is the start of another.
 3. **Optional lookups** (`--tools`). The model chooses from a short menu: no lookup,
-   `check_card("<card name>")`, or `check_rules(<a question it writes>)`, at most 2 times per
+   `check_card` in one of the two decks, or `check_rules`, with a query it writes, at most 2 times per
    decision. The answer is added to the conversation with its rule ID (for example `[R-EFF-09]`).
 4. **Constrained choice by scoring.** The model gives a probability to every legal label
    (log P(label | prompt), then a softmax over the legal moves only), and the most probable move is
@@ -312,8 +312,8 @@ described with its value and its reason in `docs/agent.md` §3.
 The agent calls the team's retrieval systems through `src/agent/tools.py`: `check_card` (hybrid +
 cross-encoder re-ranker, on the index of the deck cards) and `check_rules` (re-ranker). The model
 writes its own queries: what the opponent's face-down card could be, what in its own deck answers a
-threat, a rules question. Reading the text of a named card is a dictionary lookup, logged apart as
-`card_text`. Details and measurements: `docs/agent.md` §2, `docs/tools_contract.md`. The tests use
+threat, a rules question. Reading the text of a named card is a dictionary lookup (`card_text`), not
+offered by default (`max_card_options`). Details and measurements: `docs/agent.md` §2, `docs/tools_contract.md`. The tests use
 the first temporary backend (`src/agent/lookup.py`, BM25) and load no model; `tests/agent/test_tools.py`
 checks the real tools when `data/cards.json` is downloaded.
 

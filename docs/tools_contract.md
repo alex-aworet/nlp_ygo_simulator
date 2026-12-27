@@ -13,7 +13,7 @@ The agent calls the real backends through `src/agent/tools.py` (`RetrievalBacken
 What changed when the real tools were plugged in:
 - the agent's `check_card` queries are **descriptions written by the model** ("a trap that destroys
   an attacking monster"), not card names; reading the text of a named card is a separate dictionary
-  lookup (`card_text`), not a call to `check_card`;
+  lookup (`card_text`, not offered by default), not a call to `check_card`;
 - `check_card` also takes `kind` (`"monster"`, `"spell"`, `"trap"` or a list), passed to the
   retriever's metadata filter;
 - the agent passes `pool="yugi"` or `"kaiba"`, mapped to the playable decks (`yugi_playable`,
