@@ -12,7 +12,9 @@ and the plan of the runs. §9 is agent v2: the result of each attack written in 
 benchmark of 180 battle positions generated from bot games and labelled by the engine, and its
 protocol and results; §9.7 holds the games of v1 and v2 and where they are lost, §9.8 sums up
 what the test showed, and §9.9 tests directly which half of the decisions loses the games: both
-do, and it measures which habits of the agent cost the most.
+do, and it measures which habits of the agent cost the most. §9.10 is agent v3, built on these
+findings: its benchmark, where each move is worth the games won after it, its protocol, its test and
+its 90 games. It wins 46 % of them against the scripted bot, where v2 wins 2 %.
 
 ## 1. What one decision looks like
 
@@ -464,7 +466,9 @@ positions from 600 bot games, balanced between dev and test on the kind of good 
 part, v2 beats v1 (0.600 against 0.492, exact McNemar p = 0.0002), and the version that also
 removes the attacks that can only lose reaches 0.967 (§9.5). The full games planned in §8.6 are
 played for the agents without tools (§9.7), and a direct test looks for the decisions that lose
-them (§9.9). The games with the tools wait for the team's tools.
+them (§9.9). Agent v3 answers it: on new positions, its moves are worth 63.1 games won out of 100
+against 56.0 for v2, and it wins 41 of its 90 games against the scripted bot, where v2 wins 2
+(§9.10). The games with the tools wait for the team's tools.
 
 ## 8. Matches: the agent against the bots, another agent or a human
 
@@ -1280,11 +1284,11 @@ it (`python -m src.agent.habits`, no model needed):
 - The two most costly habits have the same effect: the agent does not attack when it could.
 
 **What this changes.**
-- *For agent v3.* First, the face-down monsters, with two changes. The calculator can write what is
-  known instead of "unknown": how many of the monsters that the opponent's deck may hide there the
-  attack beats. And the model should choose among ten moves at most, for example the attacker first,
-  then its target. Then come the monsters Set although they could attack, and the spells. Each change
-  will be measured on positions that contain these decisions, then in games.
+- *For agent v3* (built in §9.10). First, the face-down monsters, with two changes. The calculator
+  can write what is known instead of "unknown": how many of the monsters that the opponent's deck may
+  hide there the attack beats. And the model should choose among ten moves at most, for example the
+  attacker first, then its target. Then come the monsters Set although they could attack, and the
+  spells. Each change will be measured on positions that contain these decisions, then in games.
 - *For the evaluation.* A benchmark only measures the positions it holds: those left out here, with
   a face-down monster, hid a new fault. A likely explanation read in the results, like that of §9.7,
   must be tested before the next version is built on it: working on the summons in attack position
@@ -1296,7 +1300,7 @@ weak to attack, so attacking a face-down monster pays more often here than again
 hides strong defenders. The costs suppose that a habit comes at random, while the model may show it
 in particular positions. One model, two decks, 60 games per player: the intervals stay wide.
 
-### 9.10 Agent v3: protocol, fixed before the dev results
+### 9.10 Agent v3: what changes, the protocol, the test and the games
 
 **What v3 starts from.** §9.9 leaves two faults of v2 (the stops in front of a face-down monster and
 the Main Phases) and one question: why does the model stop on long lists of moves?
@@ -1681,3 +1685,57 @@ tested.
 3. *The even trade.* In 5256-42, its only monster attacks a monster of the same ATK. Both are destroyed, and its field is
    empty in front of another monster: 24 games instead of 56. The text says that both are destroyed, not what is left
    on the field.
+
+**Games** (Dec 27 and 28, code of commit `c8ee180`). The 90 games of point 7, read once, when the last one was
+played. The scripted bot in the same seat is the reference; its games need no model
+(`python -m src.agent.matches --agent scripted --opponent scripted --n 90`).
+
+| Against the scripted bot | Won, of 90 [95 % Wilson interval] | Of the 60 of §9.9 | Of the 30 new ones | LP margin at the end (mean) |
+|---|---|---|---|---|
+| v2 | 2 (2 %) [1 %, 8 %] | 2 | 0 | -7,071 |
+| **v3** | **41 (46 %) [36 %, 56 %]** | 26 | 15 | -911 |
+| The rules of v3 with a random choice | 5 (6 %) [2 %, 12 %] | 2 | 3 | -7,019 |
+| Scripted bot | 44 (49 %) [39 %, 59 %] | 25 | 19 | -173 |
+
+- *Main result: v3 wins more games than v2.* It wins 39 games that v2 loses, and loses none that v2 wins (exact
+  McNemar p = 4e-12). The faults of v2 were found in the first 60 games, but the gain is as large on the 30 new
+  ones: 15 wins against 0, and 7,022 LP more at the end of a game [+4,533, +9,528].
+- *The choices of the model win these games.* With the rules of v3 and a random choice, 5 games are won, hardly more
+  than v2. Between them and v3, 38 games go to v3 and 2 to chance (p = 1e-9).
+- *v3 plays at the level of the scripted bot.* 34 games are won by both, 7 by v3 only and 10 by the bot only: -3 points,
+  with a 95 % interval of [-12, +6]. It is the same with each deck: v3 wins 14 games of 46 with Yugi's and the bot
+  15, 27 of 44 with Kaiba's and the bot 29.
+- *The benchmark had announced it.* On the positions and on the turns, v3 was already level with the bot. The
+  benchmark of v2 (§9.2) had not seen what loses the games, because it measured one kind of decision only.
+
+What changes on the table: the games were played again without the model, from its recorded answers (§9.7). They all
+end the same way as the first time.
+
+| 90 games against the scripted bot | v2 | v3 | Scripted bot |
+|---|---|---|---|
+| LP dealt per game | 948 | 4,533 | 4,871 |
+| LP lost per game | 8,824 | 5,618 | 5,118 |
+| Decisions with a direct attack on offer (the model attacks every time) | 36 | 276 | |
+| Decisions where the best target is face-down: attacks | 61 of 175 | 226 of 235 | |
+| Normal Summons of a monster weaker than the opponent's strongest face-up one | 62 % | 29 % | 0 % |
+| Tribute Summons | 41 | 67 | 80 |
+| Traps activated by the model; of these, the bot would have kept | 65; 35 | 41; 13 | |
+| Decisions of the model where the bot would play the same move: Main Phases | 35 % | 44 % | |
+| ... Battle Phases | 45 % | 72 % | |
+
+- v2 deals almost no damage. v3 deals nearly five times as much: it attacks the face-down monsters, and it gets a
+  direct attack on offer 276 times instead of 36.
+- v3 does not copy the bot. In the Main Phases it plays the bot's move in less than half of its decisions, and it wins
+  about as many games.
+- *Against the random bot*, on the 30 games of §9.7, v3 wins 29 games, v2 27, v1 24 and the scripted bot 30.
+- *Cost.* 22 decisions of the model per game, with 634 tokens and 23 s each on average: 8 to 9 minutes of thinking
+  per game. No invalid answer in the 120 games.
+
+**Conclusion.** With the same model of 1.5 billion parameters, without any training, the agent goes from 2 % to 46 % of
+games won against the scripted bot. What changed is the text, which says what each move does; the question, which is
+about one move at a time instead of a long list; and the moves on offer, without those that bring nothing. Each change
+answers a fault that had been measured first.
+
+**Limits.** The scripted bot looks one move ahead: to play at its level is not to play well. It is also the player that
+finishes the games of the benchmark, so v3 was chosen in games played its way, and nothing here says how it does against
+a person. One model and two decks, and the lookup tools are not used yet.

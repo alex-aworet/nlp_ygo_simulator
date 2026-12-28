@@ -70,9 +70,10 @@ Format, examples and the invalid-answer rule: [`docs/engine_contract.md`](docs/e
 The agent is the player of the contract above: at each decision it reads the view and the legal
 moves, and returns the index of one move. It runs a small instruction-tuned language model,
 Qwen2.5-Instruct (0.5B or 1.5B parameters), **locally on the CPU** with Hugging Face
-`transformers`: no API and no external agent. Every choice, setting and measurement is explained
-in [`docs/agent.md`](docs/agent.md), and the interface with the lookup tools is fixed in
-[`docs/tools_contract.md`](docs/tools_contract.md).
+`transformers`: no API and no external agent. Its last version, v3, wins 41 of 90 games against the
+team's scripted bot, which wins 44 in the same seat; the version before it, v2, wins 2 ("Results so
+far" below). Every choice, setting and measurement is explained in [`docs/agent.md`](docs/agent.md),
+and the interface with the lookup tools is fixed in [`docs/tools_contract.md`](docs/tools_contract.md).
 
 ### How one decision is made
 
@@ -410,18 +411,19 @@ attacking is right, and a third where the attacker or the target must be chosen
   the model. What is left is the value of the target and the order of the attacks, where the
   scripted bot's one-step rule does better (`docs/agent.md` §9.5 and §9.8).
 
-**Games**: 30 games per series, on the same seeds for every player (`docs/agent.md` §9.7). The
-agent gave no invalid answer.
+**Games**: 30 games per series, on the same seeds for every player (`docs/agent.md` §9.7 and §9.10).
+The agent gave no invalid answer.
 
 | First player | Against the scripted bot | Against the random bot |
 |---|---|---|
 | v1: the final configuration | 1/30 | 24/30 |
 | v2 without the attacks that can only lose | 1/30 | 27/30 |
 | v1 not told the rules | 1/30 | 23/30 |
+| **v3** (90 games below) | **11/30** | **29/30** |
 | Scripted bot in the same seat (no model) | 11/30 | 30/30 |
 
-- No difference between the versions is significant (exact McNemar, v2 against v1: p = 1 against
-  the scripted bot, p = 0.375 against the random bot).
+- Between v1 and v2, no difference is significant (exact McNemar: p = 1 against the scripted bot,
+  p = 0.375 against the random bot).
 - In the games, v2 no longer attacks into stronger monsters (51 such attacks by v1 in its 30 games
   against the scripted bot, none by v2), yet it wins no more of them.
 
@@ -461,6 +463,20 @@ scripted bot (`docs/agent.md` §9.9).
   11.9). It decides as well as the scripted bot.
 - The choices of the model now count. Those of v2 were worth no more than a random choice among its moves; those of
   v3 are worth 3.6 games more (2.7 to 4.6). It is the same model: what changes is what it reads and how it is asked.
+
+The games confirm it. Every player below plays the same 90 games, against the scripted bot:
+
+| | Games won, of 90 | 95 % interval |
+|---|---|---|
+| v2 | 2 (2 %) | 1 % to 8 % |
+| **v3** | **41 (46 %)** | 36 % to 56 % |
+| The rules of v3 with a random choice (no model) | 5 (6 %) | 2 % to 12 % |
+| Scripted bot (no model) | 44 (49 %) | 39 % to 59 % |
+
+- v3 wins 39 games that v2 loses, and loses none that v2 wins (exact McNemar p = 4e-12). With the same rules and a
+  random choice, only 5 games are won: the choices of the model make the difference (p = 1e-9).
+- It is now at the level of the scripted bot, without copying it: in the Main Phases, it plays the bot's move in 44 %
+  of its decisions. This bot looks one move ahead, so there is still a lot to gain.
 
 ### Where things are
 
