@@ -522,11 +522,12 @@ def on_this_computer(model: str) -> bool:
 
 
 def gigabytes(folder: Path, but: set[Path]) -> float:
-    """Size of the files of a folder while they arrive, without the ones in `but`."""
+    """Size of the files of a folder while they arrive, without the ones in `but`. A folder has a size
+    of its own on macOS and Linux: it is not counted."""
     total = 0
     for f in folder.rglob("*"):
         try:
-            total += 0 if f in but or f.is_symlink() else f.stat().st_size
+            total += 0 if f in but or f.is_symlink() or f.is_dir() else f.stat().st_size
         except OSError:                             # a temporary file that has just got its name
             pass
     return total / 1e9
