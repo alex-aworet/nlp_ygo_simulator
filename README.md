@@ -13,15 +13,16 @@ whether searching helps the agent to play.
 | Which method finds the right card? | Hybrid + re-ranker: MRR **0.697**, against 0.584 for BM25 | [cards](reports/card_error_analysis.md) |
 | Does reading the rules give right answers? | **86 %** of correct answers with RAG, 45 % without | [RAG](reports/rag_evaluation.md) |
 | Do the tools help the agent to win? | **No effect seen**: 7 games won out of 30 with tools, 8 without | [ablation](reports/tools_ablation.md) |
-| Can a small model on a laptop play too? | **41 games won out of 90** against the scripted bot, which wins 44 in the same seat; the version before won 2 | [agent v3](docs/agent.md#10-agent-v3-the-same-model-asked-in-another-way) |
 
-The first three are measured on test questions that were not used to choose the settings. The figures of the
-first four are in [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb), already executed (to run it again:
-`pip install notebook`, no key needed).
+The first three are measured on test questions that were not used to choose the settings. The figures are
+in [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb), already executed (to run it again:
+`pip install notebook`, no key needed). A [side experiment](#side-experiment-the-prompt-of-a-small-local-model)
+looks at the prompt of a small local model, without the tools.
 
 **Contents:** [Team](#team) · [Data](#data) · [Models](#models) · [Install](#install) ·
 [Retrieval](#retrieval-results) · [Final choice](#why-the-hybrid-with-a-re-ranker) ·
 [RAG](#rag-against-closed-book) · [Tools ablation](#the-agent-with-and-without-tools) ·
+[Side experiment](#side-experiment-the-prompt-of-a-small-local-model) ·
 [Test sets](#test-sets-and-annotation) · [How the agent works](#how-the-agent-works) ·
 [Where things are](#where-things-are) · [Sources](#sources)
 
@@ -191,6 +192,36 @@ legal moves is allowed.
 python -m src.eval.agent_queries report     # what the agent searched in its games
 ```
 
+## Side experiment: the prompt of a small local model
+
+This experiment by Dylan is not about retrieval: the agent plays **without** `check_card` and `check_rules`.
+It asks how much the way of asking changes the play of the same model, Qwen2.5-1.5B, without any training.
+Agent v3 writes after each move what it does by the rules, asks about one move at a time outside the battles,
+and does not offer the moves that bring nothing.
+
+| 90 games against the scripted bot, same seeds | Won [95 % CI] |
+|---|---|
+| Agent v2 (a list of moves, only the attacks show their result) | 2 (2 %) [1 %, 8 %] |
+| The rules of v3 with a random choice, no model | 5 (6 %) [2 %, 12 %] |
+| **Agent v3** | 41 (46 %) [36 %, 56 %] |
+| The scripted bot in the same seat | 44 (49 %) [39 %, 59 %] |
+
+**Why it is relevant here**
+- *It is a prompting result.* The weights are the same in v2 and v3: what the model reads, how it is asked and
+  which moves it is offered make the difference (exact McNemar p = 4e-12).
+- *The model does the work, not only the filter.* With the same moves on offer, a random choice wins 5 games.
+- *It completes the tools ablation.* The tools bring rules and card texts, and no effect on the wins was seen.
+  Here the consequence of each move is written in the prompt, and the wins change. The two experiments use
+  different models and prompts, so this is a lead and not a comparison.
+- *It runs on a laptop*, without a key or a cost per game, and it is an opponent in the demo page.
+
+**Limits.** The texts after the moves are written by a program that knows the rules, and no simple player that
+reads them without a model was tested: part of the gain may come from them alone. The scripted bot is a modest
+opponent, and it also finishes the simulated games on which v3 was chosen. There is one model and two decks.
+
+[Protocol, dev and test results](docs/agent.md#10-agent-v3-the-same-model-asked-in-another-way) ·
+[how to run it](docs/games_and_demo.md#agent-v3-every-move-says-what-it-does)
+
 ## Test sets and annotation
 
 Our headline results are retrieval metrics, so we built two labelled test sets ourselves. Both are
@@ -265,12 +296,8 @@ this is what the tools are for.
 5. **Decision log.** One JSON line per decision: the move, the lookups, the
    number of tokens read and the time.
 
-**Agent v3, for the local model.** A model of 1.5 billion parameters does not compare a long list of moves: it
-often takes the first one, or stops. Outside the battles, v3 asks it about one move at a time ("Is it the best
-move now?"), and each move ends with what it does by the rules, written by a program. The model and its weights
-do not change. Against the scripted bot, it wins 41 games out of 90; the same rules with random choices win 5
-([what changes, protocol, test and games](docs/agent.md#10-agent-v3-the-same-model-asked-in-another-way)). It
-is the opponent of the demo page.
+The local model can also play as agent v3, which is asked in another way and does not use the tools
+([side experiment](#side-experiment-the-prompt-of-a-small-local-model)).
 
 ### The tools
 
