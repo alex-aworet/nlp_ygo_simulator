@@ -27,7 +27,8 @@ from src.engine.moves import MT, describe
 from src.engine.play import DECKS, NAMES, Recorder, print_new_log, save_replay, show_board
 from src.engine.player import default_move
 
-from .players import FINAL_MODEL, factory, label, make_agent, parse
+from .llm import DEFAULT_MODEL
+from .players import factory, label, make_agent, parse
 
 LOG_DIR = Path("results/agent_logs/duels")
 
@@ -38,7 +39,7 @@ def explain(rec: dict, full: bool) -> str | None:
     if rec["mode"] != "llm":
         return None
     probs = rec.get("probs") or {}
-    sure = f"{probs.get(rec['answer'], 0):.0%} sure"
+    sure = f"{probs.get(rec['answer'], 0):.0%} sure" if probs else "no probabilities"
     if not full:
         n = sum(1 for c in rec["tool_calls"] if c.get("tool"))
         return sure + (f", after {n} lookup(s)" if n else "")
@@ -46,6 +47,8 @@ def explain(rec: dict, full: bool) -> str | None:
     for c in rec["tool_calls"]:
         if c.get("tool") == "check_card":
             parts.append(f'check_card("{c["query"]}") in {c["pool"]}: {", ".join(c["results"]) or "nothing"}')
+        elif c.get("tool") == "card_text":
+            parts.append(f'card text of {c["query"]}')
         elif c.get("tool") == "check_rules":
             parts.append(f'check_rules("{c["question"]}"): {", ".join(c["results"]) or "nothing"}')
     others = ", ".join(f"[{i}] {p:.0%}" for i, p in probs.items() if i != rec["answer"])
@@ -155,7 +158,7 @@ def main(argv=None):
     ap.add_argument("--kaiba", default="llm:tools", help="who plays Kaiba's deck (seat 1)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--first", type=int, choices=[0, 1], default=0, help="0 = Yugi starts")
-    ap.add_argument("--model", default=FINAL_MODEL, help="model of every agent in the duel")
+    ap.add_argument("--model", default=DEFAULT_MODEL, help="model of every agent in the duel")
     ap.add_argument("--delay", type=float, default=0.5,
                     help="seconds between two lines of the log when you play")
     a = ap.parse_args(argv)

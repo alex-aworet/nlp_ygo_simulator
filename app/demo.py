@@ -40,10 +40,9 @@ from urllib.parse import parse_qs, urlencode, urlparse
 
 from src.agent import battle_bench, lookup
 from src.agent.duel import seen_by
-from src.agent.game_analysis import V2, V3
 from src.agent.llm import REVISIONS
 from src.agent.outcomes import battle_result, result_text, verdict_of
-from src.agent.players import FINAL_MODEL, make_agent
+from src.agent.players import FINAL_MODEL, V2, V3, make_agent
 from src.agent.prompts import judge_question
 from src.agent.render import described, move_labels, render_board, render_turn
 from src.engine.cards import load_deck

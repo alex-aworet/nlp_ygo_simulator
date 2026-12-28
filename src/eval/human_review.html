@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Annotation humaine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--line:#8886;--soft:#8881;--accent:#2563eb}
+body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px 16px 96px}
+nav,.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:inherit;cursor:pointer}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.num{padding:2px 0;width:38px}.num.done{border-color:#16a34a;box-shadow:inset 0 0 0 1px #16a34a}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;overflow-wrap:anywhere}
+.box h3{margin:0 0 4px;font-size:14px;opacity:.75}.pre{white-space:pre-wrap}
+.big{font-size:20px;font-weight:600}
+label.card{display:flex;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;cursor:pointer}
+label.card:has(input:checked){border-color:var(--accent);background:#2563eb22}
+.meta{font-size:14px;opacity:.8}.foot{position:fixed;left:0;right:0;bottom:0;background:Canvas;border-top:1px solid var(--line);padding:10px 16px}
+.foot .bar{max-width:1000px;margin:auto;justify-content:space-between}summary{cursor:pointer}
+</style></head><body>
+<h1>Annotation humaine</h1>
+<nav id="tabs"></nav><main id="main"></main>
+<div class="foot"><div class="bar"><span><button id="prev">← Précédent</button> <button id="next">Suivant →</button></span>
+<span id="count"></span><button id="save">Télécharger le fichier</button></div></div>
+<script>
+const DATA=/*DATA*/;
+const KEY="ygo-annotation-v1",state=JSON.parse(localStorage.getItem(KEY)||'{"tab":"rag","pos":{"rag":0,"cards":0},"rag":{},"cards":{}}');
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function box(title,text){const b=el("div","box");b.append(el("h3","",title),el("div","pre",text));return b}
+const keep=()=>localStorage.setItem(KEY,JSON.stringify(state));
+const items=()=>DATA[state.tab],ans=(t,q)=>state[t][q]||(state[t][q]={});
+const done=(t,x)=>{const a=state[t][x.qid]||{};return t=="rag"?!!(a.correctness&&(a.faithfulness||!x.read)):!!a.validated};
+function choice(parent,title,key,opts,a){const b=el("div","box");b.append(el("h3","",title));
+ for(const [v,fr,help] of opts){const r=el("div","bar"),k=el("button",a[key]==v?"on":"",fr);k.style.margin="4px 0";
+  k.onclick=()=>{a[key]=v;keep();draw()};r.append(k,el("span","meta",help));b.append(r)}parent.append(b)}
+function rag(m,x,a){
+ m.append(box("Question",x.question),box("Réponse de référence",x.reference),box("Réponse à noter",x.answer));
+ const d=el("details","box");d.append(el("summary","","Règles qui répondent à la question (en cas de doute)"),el("div","pre",x.truth));m.append(d);
+ choice(m,"1. La réponse est-elle exacte ?","correctness",[["correct","Correcte","Dit la même chose que la référence, sans contredire les règles. Plus courte ou plus détaillée : pas grave."],["partial","Partielle","L'essentiel est juste, mais il manque un point important ou un détail contredit les règles."],["wrong","Fausse","Contredit la référence, ou ne répond pas à la question."]],a);
+ if(x.read){m.append(box("Sections que le modèle a lues",x.read));
+  choice(m,"2. La réponse s'appuie-t-elle sur ces sections ? (même si elle est fausse)","faithfulness",[["supported","Oui","Les sections disent tout ce que la réponse affirme. « Les sections ne le disent pas » compte si c'est vrai."],["partly","En partie","L'affirmation principale est dans les sections, une autre non."],["unsupported","Non","L'affirmation principale n'est pas dans les sections, ou les contredit."]],a)}
+ else m.append(box("2. Fidélité","Rien à noter : le modèle n'a lu aucune section."))}
+function cards(m,x,a){a.ids=a.ids||[];const q=box("Requête, dans le deck "+(x.pool=="yugi"?"de Yugi":"de Kaiba"),x.query);q.lastChild.className="big";m.append(q);
+ const h=el("details","box");h.append(el("summary","","Quand une carte est-elle pertinente ?"),el("div","pre","• Juge la carte telle qu'elle est imprimée, pas l'effet simplifié du jeu.\n• « Peut répondre au besoin dans une situation normale » suffit.\n• Une carte qui choisit sa cible par un critère fixe ne compte que si ce critère peut viser ce qui est demandé.\n• Les seuils sont inclus : « 1800 ATK ou plus » comprend 1800.\n• Il y a toujours au moins une carte pertinente. Regarde toutes les cartes du deck."));m.append(h);
+ for(const c of DATA.pools[x.pool]){const l=el("label","card"),i=el("input");i.type="checkbox";i.checked=a.ids.includes(c.id);
+  i.onchange=()=>{a.ids=i.checked?[...a.ids,c.id]:a.ids.filter(n=>n!=c.id);a.validated=false;keep();status()};
+  const t=el("div");t.append(el("strong","",c.name),el("div","meta",c.line),el("div","meta",c.text));l.append(i,t);m.append(l)}
+ const v=el("button","","Valider cette requête et continuer");v.onclick=()=>{if(!a.ids.length)return alert("Coche au moins une carte.");a.validated=true;keep();move(1)};m.append(v)}
+function status(){const t=$("tabs");t.replaceChildren();for(const [k,n] of [["rag","A. Réponses du modèle"],["cards","B. Requêtes de cartes"]]){
+  const b=el("button",state.tab==k?"on":"",`${n} (${DATA[k].filter(x=>done(k,x)).length}/${DATA[k].length})`);b.onclick=()=>{state.tab=k;keep();draw()};t.append(b)}
+ const g=el("div","bar");g.style.width="100%";items().forEach((x,i)=>{const b=el("button","num"+(done(state.tab,x)?" done":"")+(i==state.pos[state.tab]?" on":""),i+1);b.onclick=()=>{state.pos[state.tab]=i;keep();draw(true)};g.append(b)});t.append(g);
+ $("count").textContent=`${items().filter(x=>done(state.tab,x)).length} / ${items().length} terminées`}
+function draw(top){const m=$("main"),x=items()[state.pos[state.tab]];m.replaceChildren();(state.tab=="rag"?rag:cards)(m,x,ans(state.tab,x.qid));status();if(top)scrollTo(0,0)}
+function move(d){const n=items().length;state.pos[state.tab]=Math.min(n-1,Math.max(0,state.pos[state.tab]+d));keep();draw(true)}
+$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+$("save").onclick=()=>{const t=state.tab,ok=items().filter(x=>done(t,x));if(ok.length<items().length&&!confirm(`Il reste ${items().length-ok.length} élément(s) à faire. Télécharger quand même ?`))return;
+ const rows=ok.map(x=>{const a=ans(t,x.qid);return t=="rag"?{qid:x.qid,answer:x.answer,correctness:a.correctness,faithfulness:x.read?a.faithfulness:null}:{qid:x.qid,query:x.query,pool:x.pool,relevant_ids:a.ids}});
+ const u=URL.createObjectURL(new Blob([rows.map(r=>JSON.stringify(r)+"\n").join("")],{type:"application/json"})),l=el("a");l.href=u;l.download=t=="rag"?"rag_human_review.jsonl":"cards_second_annotation.jsonl";l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+draw();
+</script></body></html>

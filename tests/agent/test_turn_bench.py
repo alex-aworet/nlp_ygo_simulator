@@ -60,9 +60,8 @@ def test_a_turn_that_ends_the_game():
 
 
 def test_a_small_build_and_a_run(tmp_path):
-    ps = [p for p in map(tb.position, ((s, seed, tb.turn_starts(seed)[2], 4) for s, seed in
-                                       (("dev", 4800), ("dev", 4801), ("dev", 4802), ("dev", 4803)))) if p]
-    assert ps and json.loads(json.dumps(ps)) == ps
+    ps = [tb.position(("dev", seed, tb.turn_starts(seed)[2], 4)) for seed in (4802, 4803)]
+    assert all(ps) and json.loads(json.dumps(ps)) == ps
     for p in ps:
         eng, seat = tb.rebuild(p)
         assert eng.s.phase == Phase.MAIN1 and eng.s.active == seat and eng.s.turn == p["turn"]

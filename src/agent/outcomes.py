@@ -22,7 +22,7 @@ Two variants were added after the first dev run of v2 (docs/agent.md, 9.4):
   damage, but destroys the attacker or costs LP) is never better than not attacking. The agent's
   option `mask` removes such attacks from the moves it is offered (action masking).
 
-Agent v3 (docs/agent.md, 9.10). "Unknown" made v2 stop in front of face-down monsters. The agent
+Agent v3 (docs/agent.md, 10.2). "Unknown" made v2 stop in front of face-down monsters. The agent
 knows which deck it faces, so more can be said: `hidden_monsters` lists what may lie there, and the
 result counts how many of them the attack destroys. `deck` is the name of the opponent's deck; without
 it (agent v2, or a deck not known yet), the result stays "unknown".

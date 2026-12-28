@@ -47,7 +47,7 @@ def system_prompt(rules: bool = True, outcomes: bool = False, odds: bool = False
 
 ASK_MOVE = "Which move do you play? Answer with its number only."
 
-TOOL_MENU_INTRO = ("Before choosing, you may look up a card effect or a rule. "
+TOOL_MENU_INTRO = ("Before choosing, you may use one of these tools. "
                    "Answer with the number of one option only.")
 
 
@@ -76,6 +76,9 @@ def tool_menu_text(options: list[str], letters: bool = False) -> str:
 
 
 ASK_RULE_QUESTION = "Write your rules question in one short sentence."
+ASK_OPP_CARD_QUERY = ("Describe in one short sentence the kind of card you are looking for in "
+                      "the opponent's deck.")
+ASK_MY_CARD_QUERY = "Describe in one short sentence the kind of card you are looking for in your deck."
 
 
 # ------------------------------------------------------------------ few-shot examples
@@ -118,7 +121,7 @@ def _judged_examples(outcomes: bool, verdict: bool, odds: bool, facts: bool, mor
     """The same decisions for the option `judge`: (board, [(move, "yes" or "no"), ...]). Each one shows
     its good move and one that is not, in turn first and second. A Main Phase shows a third move, to go to
     the next phase: without it, the only answer that the model reads for this move is the "yes" of a Battle
-    Phase, and it goes to the next phase with monsters to play in its hand (docs/agent.md 9.10)."""
+    Phase, and it goes to the next phase with monsters to play in its hand (docs/agent.md 10.5)."""
     out = []
     for n, (view, moves, good, other) in enumerate(_solved(more)):
         deck = SEAT_DECK[1 - view["you_are"]] if odds else None

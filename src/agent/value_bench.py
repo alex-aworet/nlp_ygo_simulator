@@ -10,7 +10,7 @@
     python -m src.agent.value_bench chance llm:outcomes,verdict,mask --split dev  # a random choice among its moves
 
 Why another benchmark. The one of agent v2 (battle_bench.py) leaves out the positions with a face-down
-monster, and the direct test (docs/agent.md 9.9) found the worst fault of v2 there. It has no Main
+monster, and the direct test (docs/agent.md 10.1) found the worst fault of v2 there. It has no Main
 Phase either, where the agent loses as many games. Its labels come from the battle alone; here a move
 is worth the games it wins (move_values.py), so every kind of decision is measured in the same unit.
 
@@ -20,7 +20,7 @@ made for:
 - hidden: a Battle Phase where the best attack on offer is on a face-down monster (no direct attack, no
           attack that wins for sure), ten moves on offer at most;
 - main:   a Main Phase with a monster to play or to turn, or a spell to activate, ten moves on offer at
-          most (Setting a trap or not costs nothing either way, docs/agent.md 9.9);
+          most (Setting a trap or not costs nothing either way, docs/agent.md 10.3);
 - long:   more than ten moves on offer, in a Main Phase or a Battle Phase;
 - window: a response window, to activate a trap or not. Nothing in v3 is about the traps, but a new way
           of asking the model changes these decisions too.

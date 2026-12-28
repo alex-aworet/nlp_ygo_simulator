@@ -1,4 +1,4 @@
-"""The players of a match: the agent in its four versions, the two bots, and a human.
+"""The players of a match: the versions of the agent, the two bots, and a human.
 
 A player is named by a short spec, the same in src.agent.matches (many games, for the
 evaluation) and src.agent.duel (one game in the terminal, for the demo):
@@ -12,26 +12,29 @@ evaluation) and src.agent.duel (one game in the terminal, for the demo):
                          option goes with the others (llm:tools,outcomes, ...)
     llm:outcomes,verdict the result starts with its verdict ("you lose this battle: ...")
     llm:outcomes,mask    attacks that can only lose are not offered to the model (docs/agent.md 9.4)
-    llm:outcomes,odds    agent v3: the monsters that may lie face-down are counted (docs/agent.md 9.10)
-    llm:outcomes,facts   Main Phase moves and traps end with what they do (src/agent/facts.py)
-    llm:examples         three more solved examples, taken from real games (docs/agent.md 9.10)
+    llm:outcomes,facts   agent v3: Main Phase moves and traps end with what they do (src/agent/facts.py)
+    llm:examples         three more solved examples, taken from real games (docs/agent.md 10.2)
     llm:letters          the options are labelled A, B, C... instead of 0, 1, 2...
-    llm:orders           the list of moves is read in two orders and the probabilities are averaged
     llm:judge            no list: each move is judged alone, the most probable "yes" is played
     llm:letters,judge    a list with letters in the Battle Phases, each move judged alone elsewhere
     llm:stay             what can wait for Main Phase 2 is not offered before it: the end of the turn, and
-                         the change to defense of a monster that can still attack (docs/agent.md 9.10)
+                         the change to defense of a monster that can still attack (docs/agent.md 10.5)
     llm:useful           a move that brings nothing is not offered: a trap that helps the opponent, a spell
                          on one's own card, a stronger Tribute than needed (src/agent/facts.py)
+    llm:outcomes,odds    tried for v3 and left out: the monsters that may lie face-down are counted
+    llm:orders           tried for v3 and left out: the list is read in two orders (docs/agent.md 10.2)
     scripted, random     Alex's bots (src/engine/bots.py)
     human                you, in the terminal (src.agent.duel only)
 
-The four agents differ in two things only: what they are told (the rules in the system prompt)
+The first four agents differ in two things only: what they are told (the rules in the system prompt)
 and what they may do (the lookups). The model, the three solved examples and the way a move is
 chosen (scoring the legal labels) stay the same, so a difference between two agents comes from
-that one change. Every agent uses Qwen2.5-1.5B-Instruct, chosen on the dev positions (6.1),
-unless --model says otherwise; one copy of the model is loaded and shared by all the agents of a
-process, so an agent-vs-agent match needs the memory of one model.
+that one change. The others add the options of agents v2 and v3 to them.
+
+Every agent uses Mistral Medium through the API (mistral.py) unless --model says otherwise
+(Qwen2.5-1.5B-Instruct is the local model, 6.1). `judge` and `orders` compare probabilities, which the
+API does not give: agent v3 plays with the local model. One copy of the model is loaded and shared by
+all the agents of a process, so an agent-vs-agent match needs the memory of one model.
 
 The agent knows which deck it plays and which deck it faces (its "hat"): check_card searches the
 deck of the card's owner (LLMAgent.decks). It reads its own deck from its own cards, so the same
@@ -41,8 +44,13 @@ import re
 from dataclasses import dataclass
 
 from .agent import AgentConfig, LLMAgent
+from .llm import DEFAULT_MODEL
 
-FINAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"     # the final configuration, docs/agent.md 6.1
+# The local model of docs/agent.md 6.1. Its results have no model name in their condition, so games
+# already played with it are never mixed with those of the default model.
+FINAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+V2 = "llm:outcomes,verdict,mask"        # agent v2 as it plays the games (docs/agent.md 9.4)
+V3 = V2 + ",facts,examples,letters,judge,stay,useful"                             # agent v3 (10.5)
 V3_OPTIONS = ("odds", "facts", "examples", "letters", "orders", "judge", "stay", "useful")
 SWITCHES = ("outcomes", "verdict", "mask") + V3_OPTIONS      # the options that AgentConfig has by name
 MODIFIERS = {"tools", "no-rules", *SWITCHES}
@@ -133,11 +141,11 @@ def label(spec: str) -> str:
 _MODELS: dict = {}
 
 
-def shared_llm(model_id: str = FINAL_MODEL, threads: int = 6):
+def shared_llm(model_id: str = DEFAULT_MODEL, threads: int = 6):
     """One loaded copy per model and per process (an agent-vs-agent match loads it once)."""
     if model_id not in _MODELS:
-        from .llm import LocalLLM
-        _MODELS[model_id] = LocalLLM(model_id, threads=threads)
+        from .llm import load_llm
+        _MODELS[model_id] = load_llm(model_id, threads=threads)
     return _MODELS[model_id]
 
 
@@ -184,7 +192,7 @@ class MatchAgent:
         return {"spec": self.name, **self.agent.describe(), "decks": self.decks}
 
 
-def make_agent(spec: str, llm=None, model_id: str = FINAL_MODEL, log_path=None,
+def make_agent(spec: str, llm=None, model_id: str = DEFAULT_MODEL, log_path=None,
                decks: dict | None = None) -> LLMAgent:
     """A fresh LLMAgent for `spec` ('llm', 'llm:tools', ...). `llm` lets a test pass a fake model."""
     s = parse(spec)
@@ -195,7 +203,7 @@ def make_agent(spec: str, llm=None, model_id: str = FINAL_MODEL, log_path=None,
                     log_path=log_path, name=spec, decks=decks)
 
 
-def factory(spec: str, llm=None, model_id: str = FINAL_MODEL):
+def factory(spec: str, llm=None, model_id: str = DEFAULT_MODEL):
     """seed -> player, the form src/eval/games.py asks for (one new player per game)."""
     s = parse(spec)
     if s.kind == "human":

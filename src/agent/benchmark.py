@@ -1,6 +1,6 @@
 """Decision benchmark: is the agent's move a good one, on positions labelled by hand?
 
-    python -m src.agent.benchmark --split dev                       # 0.5B, few-shot, scoring
+    python -m src.agent.benchmark --split dev                       # Mistral Medium (API), few-shot
     python -m src.agent.benchmark --split dev --zero-shot
     python -m src.agent.benchmark --split dev --model Qwen/Qwen2.5-1.5B-Instruct
     python -m src.agent.benchmark --split dev --baselines           # first / pass, no model
@@ -237,16 +237,18 @@ def main():
             save(f"baseline-{kind}{shuf}{a.tag}_{a.split}", {"policy": kind}, rows)
         return
 
-    from .llm import DEFAULT_MODEL, LocalLLM
+    from .llm import DEFAULT_MODEL, load_llm
     model = a.model or DEFAULT_MODEL
     cfg = AgentConfig(few_shot=not a.zero_shot, tools=a.tools, choice=a.choice, calibrate=a.calibrate,
                       outcomes=a.outcomes, verdict=a.verdict, mask=a.mask)
-    llm = LocalLLM(model)
+    llm = load_llm(model)
     agent = LLMAgent(llm, cfg)
     run = (f"{model.split('/')[-1]}_{'zs' if a.zero_shot else 'fs'}{'_tools' if a.tools else ''}"
            f"_{a.choice}{'_cal' if a.calibrate else ''}{'_outcomes' if a.outcomes else ''}"
            f"{'_verdict' if a.verdict else ''}{'_mask' if a.mask else ''}{shuf}{a.tag}_{a.split}")
     save(run, agent.describe(), run_agent(agent, positions, a.shuffle))
+    if hasattr(llm, "usage"):
+        print("API usage:", llm.usage)
 
 
 def save(run: str, config: dict, rows: list[dict]) -> None:

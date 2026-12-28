@@ -23,3 +23,6 @@ threadpoolctl==3.8.0
 torch==2.15.0
 transformers==5.26.0
 tzdata==2026.6
+faiss-cpu==1.16.1
+rank-bm25==0.2.2
+sentence-transformers==6.3.0

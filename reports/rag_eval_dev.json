@@ -1,0 +1,1712 @@
+{
+ "summary": {
+  "answer_model": "mistral-medium-2604",
+  "judge_model": "mistral-large-4-0",
+  "k": 2,
+  "n": 21,
+  "closed_book": {
+   "grades": {
+    "correct": 10,
+    "partial": 3,
+    "wrong": 8
+   },
+   "correct": 0.47619047619047616,
+   "correct_ci95": [
+    0.2857142857142857,
+    0.6666666666666666
+   ],
+   "score": 0.5476190476190477,
+   "simplified_rules": {
+    "n": 4,
+    "correct": 0.25
+   },
+   "official_rules": {
+    "n": 17,
+    "correct": 0.5294117647058824
+   }
+  },
+  "rag": {
+   "grades": {
+    "correct": 17,
+    "wrong": 4
+   },
+   "correct": 0.8095238095238095,
+   "correct_ci95": [
+    0.6190476190476191,
+    0.9523809523809523
+   ],
+   "score": 0.8095238095238095,
+   "faithfulness_grades": {
+    "supported": 19,
+    "unsupported": 2
+   },
+   "supported": 0.9047619047619048,
+   "supported_ci95": [
+    0.7619047619047619,
+    1.0
+   ],
+   "cites_a_relevant_section": 0.8571428571428571,
+   "cites_a_section_not_read": 0,
+   "simplified_rules": {
+    "n": 4,
+    "correct": 0.75
+   },
+   "official_rules": {
+    "n": 17,
+    "correct": 0.8235294117647058
+   }
+  },
+  "gold": {
+   "grades": {
+    "correct": 19,
+    "partial": 1,
+    "wrong": 1
+   },
+   "correct": 0.9047619047619048,
+   "correct_ci95": [
+    0.7619047619047619,
+    1.0
+   ],
+   "score": 0.9285714285714286,
+   "faithfulness_grades": {
+    "supported": 20,
+    "unsupported": 1
+   },
+   "supported": 0.9523809523809523,
+   "supported_ci95": [
+    0.8571428571428571,
+    1.0
+   ],
+   "cites_a_relevant_section": 1.0,
+   "cites_a_section_not_read": 0,
+   "simplified_rules": {
+    "n": 4,
+    "correct": 0.75
+   },
+   "official_rules": {
+    "n": 17,
+    "correct": 0.9411764705882353
+   }
+  },
+  "differences_correct": {
+   "rag - closed_book": [
+    0.3333333333333333,
+    0.09523809523809523,
+    0.5714285714285714
+   ],
+   "gold - rag": [
+    0.09523809523809523,
+    -0.09523809523809523,
+    0.2857142857142857
+   ],
+   "gold - closed_book": [
+    0.42857142857142855,
+    0.19047619047619047,
+    0.6666666666666666
+   ]
+  },
+  "rag_by_search": {
+   "found": {
+    "n": 18,
+    "correct": 0.9444444444444444
+   },
+   "missed": {
+    "n": 3,
+    "correct": 0.0
+   }
+  }
+ },
+ "per_answer": [
+  {
+   "qid": "rq-005",
+   "condition": "closed_book",
+   "question": "If I play Dark Hole, are my own monsters wiped out too?",
+   "query_type": "card_effect",
+   "reference": "Yes. Dark Hole destroys all monsters on the field, on both sides.",
+   "relevant": [
+    "R-EFF-01"
+   ],
+   "read": [],
+   "answer": "Yes, Dark Hole destroys all monsters on the field, including your own.",
+   "cited": [],
+   "answer_tokens": 16,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer correctly confirms that Dark Hole destroys all monsters on the field including the activating player's own, matching the reference answer and rule sections without contradiction.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-005",
+   "condition": "rag",
+   "question": "If I play Dark Hole, are my own monsters wiped out too?",
+   "query_type": "card_effect",
+   "reference": "Yes. Dark Hole destroys all monsters on the field, on both sides.",
+   "relevant": [
+    "R-EFF-01"
+   ],
+   "read": [
+    "R-EFF-01",
+    "R-EFF-09"
+   ],
+   "answer": "Yes, Dark Hole destroys all monsters on the field, including your own. [R-EFF-01]",
+   "cited": [
+    "R-EFF-01"
+   ],
+   "answer_tokens": 24,
+   "prompt_tokens": 287,
+   "correctness": {
+    "reason": "The answer correctly confirms that Dark Hole destroys all monsters on the field including the activating player's own, matching the reference answer and rule sections without contradiction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Section [R-EFF-01] explicitly states that Dark Hole destroys all monsters on the field on both sides and specifically notes that it also destroys the activating player's own monsters, directly supporting the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-005",
+   "condition": "gold",
+   "question": "If I play Dark Hole, are my own monsters wiped out too?",
+   "query_type": "card_effect",
+   "reference": "Yes. Dark Hole destroys all monsters on the field, on both sides.",
+   "relevant": [
+    "R-EFF-01"
+   ],
+   "read": [
+    "R-EFF-01"
+   ],
+   "answer": "Yes, Dark Hole destroys your own monsters too [R-EFF-01].",
+   "cited": [
+    "R-EFF-01"
+   ],
+   "answer_tokens": 18,
+   "prompt_tokens": 188,
+   "correctness": {
+    "reason": "The answer correctly confirms that Dark Hole destroys the player's own monsters, matching the reference answer and explicitly supported by the rule section stating that Dark Hole also destroys the activating player's own monsters.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that Dark Hole also destroys the activating player's own monsters.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-007",
+   "condition": "closed_book",
+   "question": "How many of my monsters do I have to give up to bring out Blue-Eyes White Dragon?",
+   "query_type": "summon",
+   "reference": "Two. A Level 7 or higher monster needs 2 tributes.",
+   "relevant": [
+    "R-SUM-02"
+   ],
+   "read": [],
+   "answer": "You must tribute 2 monsters to Normal Summon Blue-Eyes White Dragon.",
+   "cited": [],
+   "answer_tokens": 17,
+   "prompt_tokens": 85,
+   "correctness": {
+    "reason": "The answer correctly states that 2 monsters must be tributed to Normal Summon Blue-Eyes White Dragon, which matches the reference answer and the rule that Level 7 or higher monsters require 2 tributes.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-007",
+   "condition": "rag",
+   "question": "How many of my monsters do I have to give up to bring out Blue-Eyes White Dragon?",
+   "query_type": "summon",
+   "reference": "Two. A Level 7 or higher monster needs 2 tributes.",
+   "relevant": [
+    "R-SUM-02"
+   ],
+   "read": [
+    "R-SUM-02",
+    "R-EFF-20"
+   ],
+   "answer": "You need to tribute 2 monsters to Tribute Summon Blue-Eyes White Dragon. [R-SUM-02]",
+   "cited": [
+    "R-SUM-02"
+   ],
+   "answer_tokens": 26,
+   "prompt_tokens": 427,
+   "correctness": {
+    "reason": "The answer correctly states that 2 monsters must be tributed to summon Blue-Eyes White Dragon, which matches the reference answer and the rule that Level 7 or higher monsters require 2 tributes.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Rule section R-SUM-02 explicitly states that monsters of Level 7 or higher require 2 tributes, and its example confirms Blue-Eyes White Dragon is Level 8, so the answer that 2 monsters must be tributed is directly supported.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-007",
+   "condition": "gold",
+   "question": "How many of my monsters do I have to give up to bring out Blue-Eyes White Dragon?",
+   "query_type": "summon",
+   "reference": "Two. A Level 7 or higher monster needs 2 tributes.",
+   "relevant": [
+    "R-SUM-02"
+   ],
+   "read": [
+    "R-SUM-02"
+   ],
+   "answer": "You need to tribute 2 monsters to summon Blue-Eyes White Dragon. [R-SUM-02]",
+   "cited": [
+    "R-SUM-02"
+   ],
+   "answer_tokens": 24,
+   "prompt_tokens": 320,
+   "correctness": {
+    "reason": "The answer correctly states that 2 monsters must be tributed, matching the reference answer and the rule that Level 7 or higher monsters require 2 tributes.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that Level 7 or higher monsters require 2 tributes and specifically gives the example that Blue-Eyes White Dragon (Level 8) requires 2 monsters to tribute.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-008",
+   "condition": "closed_book",
+   "question": "Is a level 6 monster cheaper to summon than a level 8 one?",
+   "query_type": "summon",
+   "reference": "Yes. Level 5 or 6 needs 1 tribute, Level 7 or higher needs 2.",
+   "relevant": [
+    "R-SUM-02"
+   ],
+   "read": [],
+   "answer": "Yes, a level 6 monster requires 2 tributes, while a level 8 requires 3.",
+   "cited": [],
+   "answer_tokens": 23,
+   "prompt_tokens": 81,
+   "correctness": {
+    "reason": "The answer correctly answers \"Yes\" (level 6 is cheaper than level 8), but incorrectly states that level 6 requires 2 tributes and level 8 requires 3, contradicting the rule sections which specify 1 tribute for Level 5-6 and 2 for Level 7+.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-008",
+   "condition": "rag",
+   "question": "Is a level 6 monster cheaper to summon than a level 8 one?",
+   "query_type": "summon",
+   "reference": "Yes. Level 5 or 6 needs 1 tribute, Level 7 or higher needs 2.",
+   "relevant": [
+    "R-SUM-02"
+   ],
+   "read": [
+    "R-SUM-02",
+    "R-SUM-01"
+   ],
+   "answer": "Yes, a Level 6 monster requires 1 tribute, while a Level 8 monster requires 2 [R-SUM-02].",
+   "cited": [
+    "R-SUM-02"
+   ],
+   "answer_tokens": 30,
+   "prompt_tokens": 420,
+   "correctness": {
+    "reason": "The answer correctly states that a Level 6 monster requires 1 tribute while a Level 8 requires 2, which matches the reference answer and the rule sections exactly.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Rule section R-SUM-02 explicitly states that Level 5 or 6 monsters require 1 tribute while Level 7 or higher (including Level 8) require 2 tributes, directly supporting the claim that a Level 6 monster is cheaper to summon.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-008",
+   "condition": "gold",
+   "question": "Is a level 6 monster cheaper to summon than a level 8 one?",
+   "query_type": "summon",
+   "reference": "Yes. Level 5 or 6 needs 1 tribute, Level 7 or higher needs 2.",
+   "relevant": [
+    "R-SUM-02"
+   ],
+   "read": [
+    "R-SUM-02"
+   ],
+   "answer": "Yes, a Level 6 monster requires 1 tribute, while a Level 8 monster requires 2 [R-SUM-02].",
+   "cited": [
+    "R-SUM-02"
+   ],
+   "answer_tokens": 30,
+   "prompt_tokens": 316,
+   "correctness": {
+    "reason": "The answer correctly states that a Level 6 monster requires 1 tribute and a Level 8 monster requires 2 tributes, which matches the reference and the rule sections exactly.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that Level 5 or 6 monsters require 1 tribute while Level 7 or higher require 2 tributes, directly supporting the comparison that a Level 6 monster is cheaper to summon than a Level 8 monster.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-009",
+   "condition": "closed_book",
+   "question": "Can I put two monsters on the field from my hand in the same turn?",
+   "query_type": "summon",
+   "reference": "No. A player can Normal Summon or Set only once per turn in total.",
+   "relevant": [
+    "R-SUM-01",
+    "R-SUM-03"
+   ],
+   "read": [],
+   "answer": "No, you can only Normal Summon or Set one monster per turn from your hand.",
+   "cited": [],
+   "answer_tokens": 19,
+   "prompt_tokens": 81,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately reflects that a player can only Normal Summon or Set one monster per turn from their hand, which matches the reference answer and rule sections [R-SUM-01] and [R-SUM-03].",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-009",
+   "condition": "rag",
+   "question": "Can I put two monsters on the field from my hand in the same turn?",
+   "query_type": "summon",
+   "reference": "No. A player can Normal Summon or Set only once per turn in total.",
+   "relevant": [
+    "R-SUM-01",
+    "R-SUM-03"
+   ],
+   "read": [
+    "R-SUM-03",
+    "R-SUM-01"
+   ],
+   "answer": "No. You can Normal Summon or Set only once per turn [R-SUM-01].",
+   "cited": [
+    "R-SUM-01"
+   ],
+   "answer_tokens": 22,
+   "prompt_tokens": 373,
+   "correctness": {
+    "reason": "The answer correctly states \"No\" and accurately reflects the once-per-turn limit for Normal Summoning or Setting as specified in the rule sections and reference answer.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-SUM-01] and [R-SUM-03] explicitly state that a player can Normal Summon or Set only once per turn in total, directly supporting the answer that two monsters cannot be put on the field from the hand in the same turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-009",
+   "condition": "gold",
+   "question": "Can I put two monsters on the field from my hand in the same turn?",
+   "query_type": "summon",
+   "reference": "No. A player can Normal Summon or Set only once per turn in total.",
+   "relevant": [
+    "R-SUM-01",
+    "R-SUM-03"
+   ],
+   "read": [
+    "R-SUM-01",
+    "R-SUM-03"
+   ],
+   "answer": "No. You can Normal Summon or Set only once per turn [R-SUM-01][R-SUM-03].",
+   "cited": [
+    "R-SUM-01",
+    "R-SUM-03"
+   ],
+   "answer_tokens": 29,
+   "prompt_tokens": 373,
+   "correctness": {
+    "reason": "The answer correctly states that only one Normal Summon or Set is allowed per turn, matching the reference answer and rule sections R-SUM-01 and R-SUM-03 without contradiction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both rule sections explicitly state that a player can Normal Summon or Set only once per turn in total, which directly supports the answer that two monsters cannot be placed on the field from the hand in the same turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-016",
+   "condition": "closed_book",
+   "question": "Can I switch my monster to defense mode right after I summoned it?",
+   "query_type": "position",
+   "reference": "No. A monster's position cannot be changed on the turn it was placed on the field.",
+   "relevant": [
+    "R-POS-02"
+   ],
+   "read": [],
+   "answer": "Yes, you can switch a monster to Defense Position the turn it is Summoned. This is done by Tributing another monster you control.",
+   "cited": [],
+   "answer_tokens": 31,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer claims a monster can change position on the turn it was summoned, which directly contradicts rule [R-POS-02] and the reference answer stating position cannot be changed on the turn the monster was placed on the field.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-016",
+   "condition": "rag",
+   "question": "Can I switch my monster to defense mode right after I summoned it?",
+   "query_type": "position",
+   "reference": "No. A monster's position cannot be changed on the turn it was placed on the field.",
+   "relevant": [
+    "R-POS-02"
+   ],
+   "read": [
+    "R-POS-01",
+    "R-SUM-04"
+   ],
+   "answer": "Yes, you can manually change a face-up monster to Defense Position during your Main Phase [R-POS-01].",
+   "cited": [
+    "R-POS-01"
+   ],
+   "answer_tokens": 26,
+   "prompt_tokens": 420,
+   "correctness": {
+    "reason": "The answer claims you can change a monster's position on the turn it was summoned, which directly contradicts [R-POS-02] and the reference answer stating that position cannot be changed on the turn the monster was placed on the field.",
+    "grade": "wrong"
+   },
+   "faithfulness": {
+    "reason": "The answer directly paraphrases R-POS-01, which states that during the Main Phase the turn player can change a face-up monster from Attack Position to Defense Position.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-016",
+   "condition": "gold",
+   "question": "Can I switch my monster to defense mode right after I summoned it?",
+   "query_type": "position",
+   "reference": "No. A monster's position cannot be changed on the turn it was placed on the field.",
+   "relevant": [
+    "R-POS-02"
+   ],
+   "read": [
+    "R-POS-02"
+   ],
+   "answer": "No. A monster's battle position cannot be changed on the turn it was summoned [R-POS-02].",
+   "cited": [
+    "R-POS-02"
+   ],
+   "answer_tokens": 25,
+   "prompt_tokens": 231,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately reflects rule [R-POS-02] point 1, which prohibits changing a monster's battle position on the turn it was summoned (listed as a form of being placed on the field).",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that a monster's battle position cannot be changed on the turn it was summoned, which is directly stated in point 1 of [R-POS-02].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-017",
+   "condition": "closed_book",
+   "question": "My monster attacked this turn. Can I put it in defense afterwards in Main Phase 2?",
+   "query_type": "position",
+   "reference": "No. A monster that attacked this turn cannot change its battle position.",
+   "relevant": [
+    "R-POS-02",
+    "R-TRN-05"
+   ],
+   "read": [],
+   "answer": "Yes. You can change a monster's battle position once per turn during Main Phase 1 or 2.",
+   "cited": [],
+   "answer_tokens": 23,
+   "prompt_tokens": 84,
+   "correctness": {
+    "reason": "The answer says 'Yes' and claims the monster can change position, but both [R-POS-02] and [R-TRN-05] explicitly state that a monster that attacked this turn cannot change its battle position.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-017",
+   "condition": "rag",
+   "question": "My monster attacked this turn. Can I put it in defense afterwards in Main Phase 2?",
+   "query_type": "position",
+   "reference": "No. A monster that attacked this turn cannot change its battle position.",
+   "relevant": [
+    "R-POS-02",
+    "R-TRN-05"
+   ],
+   "read": [
+    "R-TRN-05",
+    "R-TRN-04"
+   ],
+   "answer": "No. A monster that attacked in the Battle Phase cannot change its battle position in Main Phase 2. [R-TRN-05]",
+   "cited": [
+    "R-TRN-05"
+   ],
+   "answer_tokens": 30,
+   "prompt_tokens": 349,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and aligns with both the reference answer and rule section [R-TRN-05], which explicitly states that a monster that attacked in the Battle Phase cannot change its battle position in Main Phase 2.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly reflects the explicit statement in [R-TRN-05] that a monster which attacked in the Battle Phase cannot change its battle position in Main Phase 2, which includes changing to Defense Position.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-017",
+   "condition": "gold",
+   "question": "My monster attacked this turn. Can I put it in defense afterwards in Main Phase 2?",
+   "query_type": "position",
+   "reference": "No. A monster that attacked this turn cannot change its battle position.",
+   "relevant": [
+    "R-POS-02",
+    "R-TRN-05"
+   ],
+   "read": [
+    "R-POS-02",
+    "R-TRN-05"
+   ],
+   "answer": "No. A monster that attacked cannot change its battle position in Main Phase 2 [R-TRN-05].",
+   "cited": [
+    "R-TRN-05"
+   ],
+   "answer_tokens": 25,
+   "prompt_tokens": 344,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately reflects that a monster which attacked cannot change its battle position in Main Phase 2, matching both the reference answer and rule section [R-TRN-05].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly quotes and applies [R-TRN-05], which explicitly states that a monster that attacked in the Battle Phase cannot change its battle position in Main Phase 2, and [R-POS-02] also lists attacking this turn as a condition preventing position changes.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-019",
+   "condition": "closed_book",
+   "question": "How many times per turn can one monster change between attack and defense?",
+   "query_type": "position",
+   "reference": "At most once per turn.",
+   "relevant": [
+    "R-POS-02"
+   ],
+   "read": [],
+   "answer": "Once per turn. A monster can change its battle position from Attack to Defense or vice versa only once during your Main Phase.",
+   "cited": [],
+   "answer_tokens": 26,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer correctly states that a monster can change its battle position once per turn, matching the reference answer of 'at most once per turn', and the additional detail about the Main Phase does not contradict the provided rule sections.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-019",
+   "condition": "rag",
+   "question": "How many times per turn can one monster change between attack and defense?",
+   "query_type": "position",
+   "reference": "At most once per turn.",
+   "relevant": [
+    "R-POS-02"
+   ],
+   "read": [
+    "R-POS-02",
+    "R-BAT-01"
+   ],
+   "answer": "A monster can change between Attack and Defense Position at most once per turn [R-POS-02].",
+   "cited": [
+    "R-POS-02"
+   ],
+   "answer_tokens": 23,
+   "prompt_tokens": 302,
+   "correctness": {
+    "reason": "The answer correctly states that a monster can change between Attack and Defense Position at most once per turn, which matches the reference answer and does not contradict the rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly quotes the conclusion of [R-POS-02], which explicitly states that each monster can change position at most once per turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-019",
+   "condition": "gold",
+   "question": "How many times per turn can one monster change between attack and defense?",
+   "query_type": "position",
+   "reference": "At most once per turn.",
+   "relevant": [
+    "R-POS-02"
+   ],
+   "read": [
+    "R-POS-02"
+   ],
+   "answer": "A monster can change position at most once per turn. [R-POS-02]",
+   "cited": [
+    "R-POS-02"
+   ],
+   "answer_tokens": 20,
+   "prompt_tokens": 231,
+   "correctness": {
+    "reason": "The answer states that a monster can change position at most once per turn, which directly matches the reference answer and the explicit conclusion in rule section [R-POS-02].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly reflects the explicit statement in [R-POS-02] that \"Each monster can therefore change position at most once per turn.\"",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-021",
+   "condition": "closed_book",
+   "question": "Can one monster attack twice in the same turn?",
+   "query_type": "battle",
+   "reference": "No. Each face-up Attack Position monster can attack once per turn.",
+   "relevant": [
+    "R-BAT-01"
+   ],
+   "read": [],
+   "answer": "No, a monster cannot attack twice in the same turn. Each monster can only attack once per turn.",
+   "cited": [],
+   "answer_tokens": 22,
+   "prompt_tokens": 75,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that each monster can only attack once per turn, which matches the reference answer and does not contradict the rule section stating each face-up Attack Position monster can attack once per turn.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-021",
+   "condition": "rag",
+   "question": "Can one monster attack twice in the same turn?",
+   "query_type": "battle",
+   "reference": "No. Each face-up Attack Position monster can attack once per turn.",
+   "relevant": [
+    "R-BAT-01"
+   ],
+   "read": [
+    "R-BAT-01",
+    "R-TRN-05"
+   ],
+   "answer": "No, each monster can attack only once per turn [R-BAT-01].",
+   "cited": [
+    "R-BAT-01"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 301,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and that a monster can attack only once per turn, matching the reference answer without contradicting the rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly cites R-BAT-01, which explicitly states that each monster in face-up Attack Position can attack only once per turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-021",
+   "condition": "gold",
+   "question": "Can one monster attack twice in the same turn?",
+   "query_type": "battle",
+   "reference": "No. Each face-up Attack Position monster can attack once per turn.",
+   "relevant": [
+    "R-BAT-01"
+   ],
+   "read": [
+    "R-BAT-01"
+   ],
+   "answer": "No. Each monster can attack once per turn [R-BAT-01].",
+   "cited": [
+    "R-BAT-01"
+   ],
+   "answer_tokens": 18,
+   "prompt_tokens": 193,
+   "correctness": {
+    "reason": "The main answer \"No\" is correct, but the explanation \"Each monster can attack once per turn\" omits the required qualifier \"face-up Attack Position\" and contradicts the rule that Defense Position monsters cannot attack at all.",
+    "grade": "partial"
+   },
+   "faithfulness": {
+    "reason": "The rule explicitly states each monster can attack \"once per turn,\" which directly supports the answer that a monster cannot attack twice in the same turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-023",
+   "condition": "closed_book",
+   "question": "Two monsters with the same attack points fight each other. Who wins?",
+   "query_type": "battle",
+   "reference": "Both monsters are destroyed and nobody takes damage.",
+   "relevant": [
+    "R-BAT-06"
+   ],
+   "read": [],
+   "answer": "Both monsters are destroyed and neither player takes damage.",
+   "cited": [],
+   "answer_tokens": 11,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer correctly states that both monsters are destroyed and no damage is taken, matching the rule for equal ATK comparisons where both monsters are destroyed and nobody takes damage.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-023",
+   "condition": "rag",
+   "question": "Two monsters with the same attack points fight each other. Who wins?",
+   "query_type": "battle",
+   "reference": "Both monsters are destroyed and nobody takes damage.",
+   "relevant": [
+    "R-BAT-06"
+   ],
+   "read": [
+    "R-BAT-05",
+    "R-EFF-14"
+   ],
+   "answer": "The rule sections provided do not contain the answer.",
+   "cited": [],
+   "answer_tokens": 11,
+   "prompt_tokens": 259,
+   "correctness": {
+    "reason": "The answer incorrectly claims the rule sections do not contain the answer, when [R-BAT-06] explicitly states that equal ATK results in both monsters being destroyed and nobody taking damage.",
+    "grade": "wrong"
+   },
+   "faithfulness": {
+    "reason": "Neither [R-BAT-05] (which covers direct attacks) nor [R-EFF-14] (which covers a specific Trap card effect) contains any rules about resolving combat between two monsters with equal ATK, so the statement that the sections do not contain the answer is accurate.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-023",
+   "condition": "gold",
+   "question": "Two monsters with the same attack points fight each other. Who wins?",
+   "query_type": "battle",
+   "reference": "Both monsters are destroyed and nobody takes damage.",
+   "relevant": [
+    "R-BAT-06"
+   ],
+   "read": [
+    "R-BAT-06"
+   ],
+   "answer": "Neither wins. Both monsters are destroyed and nobody takes damage [R-BAT-06].",
+   "cited": [
+    "R-BAT-06"
+   ],
+   "answer_tokens": 21,
+   "prompt_tokens": 304,
+   "correctness": {
+    "reason": "The answer matches the reference exactly, correctly stating that when two monsters have equal ATK both are destroyed and nobody takes damage, which aligns with rule [R-BAT-06].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section [R-BAT-06] explicitly states that when ATK values are equal, both monsters are destroyed and nobody takes damage, which directly supports the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-026",
+   "condition": "closed_book",
+   "question": "Can I hit my opponent's life points directly while they still have a monster on the field?",
+   "query_type": "battle",
+   "reference": "No. A player cannot attack directly while the opponent controls a monster.",
+   "relevant": [
+    "R-BAT-02",
+    "R-BAT-05"
+   ],
+   "read": [],
+   "answer": "No. You can only attack your opponent directly if they have no monsters on their field.",
+   "cited": [],
+   "answer_tokens": 19,
+   "prompt_tokens": 84,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately explains that direct attacks are only possible when the opponent controls no monsters, which aligns with R-BAT-02 and R-BAT-05 without contradiction.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-026",
+   "condition": "rag",
+   "question": "Can I hit my opponent's life points directly while they still have a monster on the field?",
+   "query_type": "battle",
+   "reference": "No. A player cannot attack directly while the opponent controls a monster.",
+   "relevant": [
+    "R-BAT-02",
+    "R-BAT-05"
+   ],
+   "read": [
+    "R-BAT-02",
+    "R-BAT-05"
+   ],
+   "answer": "No. A player cannot attack directly while the opponent controls a monster [R-BAT-02].",
+   "cited": [
+    "R-BAT-02"
+   ],
+   "answer_tokens": 22,
+   "prompt_tokens": 314,
+   "correctness": {
+    "reason": "The answer matches the reference answer exactly and is fully consistent with rule sections R-BAT-02 and R-BAT-05.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly cites R-BAT-02, which explicitly states that a player cannot attack directly while the opponent controls a monster.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-026",
+   "condition": "gold",
+   "question": "Can I hit my opponent's life points directly while they still have a monster on the field?",
+   "query_type": "battle",
+   "reference": "No. A player cannot attack directly while the opponent controls a monster.",
+   "relevant": [
+    "R-BAT-02",
+    "R-BAT-05"
+   ],
+   "read": [
+    "R-BAT-02",
+    "R-BAT-05"
+   ],
+   "answer": "No. A player cannot attack directly while the opponent controls a monster [R-BAT-02].",
+   "cited": [
+    "R-BAT-02"
+   ],
+   "answer_tokens": 22,
+   "prompt_tokens": 314,
+   "correctness": {
+    "reason": "The answer matches the reference answer exactly and is fully consistent with rule sections R-BAT-02 and R-BAT-05, which state that direct attacks are only possible when the opponent controls no monsters.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly reflects the explicit statement in R-BAT-02 that a player cannot attack directly while the opponent controls a monster.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-030",
+   "condition": "closed_book",
+   "question": "In what order do the phases of a turn go?",
+   "query_type": "turn",
+   "reference": "Draw Phase, Main Phase 1, Battle Phase, Main Phase 2, End Phase.",
+   "relevant": [
+    "R-TRN-01"
+   ],
+   "read": [],
+   "answer": "Draw Phase, Standby Phase, Main Phase 1, Battle Phase, Main Phase 2, End Phase.",
+   "cited": [],
+   "answer_tokens": 24,
+   "prompt_tokens": 76,
+   "correctness": {
+    "reason": "The answer includes the Standby Phase, which rule section [R-TRN-01] explicitly states is skipped in this simplified version, contradicting the reference order.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-030",
+   "condition": "rag",
+   "question": "In what order do the phases of a turn go?",
+   "query_type": "turn",
+   "reference": "Draw Phase, Main Phase 1, Battle Phase, Main Phase 2, End Phase.",
+   "relevant": [
+    "R-TRN-01"
+   ],
+   "read": [
+    "R-TRN-01",
+    "R-TRN-03"
+   ],
+   "answer": "The phases of a turn go in this order: Draw Phase, Main Phase 1, Battle Phase, Main Phase 2, End Phase. [R-TRN-01]",
+   "cited": [
+    "R-TRN-01"
+   ],
+   "answer_tokens": 38,
+   "prompt_tokens": 347,
+   "correctness": {
+    "reason": "The answer lists the phases in exactly the same order as specified in rule section R-TRN-01 and the reference answer, with no contradictions.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately lists the phase order exactly as specified in section [R-TRN-01].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-030",
+   "condition": "gold",
+   "question": "In what order do the phases of a turn go?",
+   "query_type": "turn",
+   "reference": "Draw Phase, Main Phase 1, Battle Phase, Main Phase 2, End Phase.",
+   "relevant": [
+    "R-TRN-01"
+   ],
+   "read": [
+    "R-TRN-01"
+   ],
+   "answer": "Draw Phase, Main Phase 1, Battle Phase, Main Phase 2, End Phase. [R-TRN-01]",
+   "cited": [
+    "R-TRN-01"
+   ],
+   "answer_tokens": 28,
+   "prompt_tokens": 253,
+   "correctness": {
+    "reason": "The answer lists all five phases in the exact order specified by rule section [R-TRN-01] and matches the reference answer without any contradictions.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer exactly matches the phase order listed in [R-TRN-01] and correctly cites the section.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-034",
+   "condition": "closed_book",
+   "question": "Can I use a spell card during my opponent's turn?",
+   "query_type": "spell",
+   "reference": "No. Spells are only activated in their controller's own Main Phase 1 or 2.",
+   "relevant": [
+    "R-SPL-01"
+   ],
+   "read": [],
+   "answer": "No. Spell cards can only be activated during your own turn unless they are Quick-Play Spells or Trap Cards.",
+   "cited": [],
+   "answer_tokens": 25,
+   "prompt_tokens": 77,
+   "correctness": {
+    "reason": "The answer correctly states \"No\" but incorrectly adds an exception for Quick-Play Spells and Trap Cards, which contradicts the rule that Spell cards are never activated during the opponent's turn.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-034",
+   "condition": "rag",
+   "question": "Can I use a spell card during my opponent's turn?",
+   "query_type": "spell",
+   "reference": "No. Spells are only activated in their controller's own Main Phase 1 or 2.",
+   "relevant": [
+    "R-SPL-01"
+   ],
+   "read": [
+    "R-SPL-01",
+    "R-SPL-03"
+   ],
+   "answer": "No. A Spell card can only be activated during your own Main Phase 1 or 2 [R-SPL-01].",
+   "cited": [
+    "R-SPL-01"
+   ],
+   "answer_tokens": 28,
+   "prompt_tokens": 321,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately reflects that Spells can only be activated during the controller's own Main Phase 1 or 2, matching the reference answer and rule section [R-SPL-01] without contradiction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that Spells cannot be used during the opponent's turn, which is explicitly stated in [R-SPL-01] ('never during the opponent's turn') and reinforced in [R-SPL-03], and the restriction to own Main Phase 1 or 2 is directly quoted from [R-SPL-01].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-034",
+   "condition": "gold",
+   "question": "Can I use a spell card during my opponent's turn?",
+   "query_type": "spell",
+   "reference": "No. Spells are only activated in their controller's own Main Phase 1 or 2.",
+   "relevant": [
+    "R-SPL-01"
+   ],
+   "read": [
+    "R-SPL-01"
+   ],
+   "answer": "No. [R-SPL-01]",
+   "cited": [
+    "R-SPL-01"
+   ],
+   "answer_tokens": 11,
+   "prompt_tokens": 230,
+   "correctness": {
+    "reason": "The answer \"No.\" matches the reference answer and does not contradict the rule sections, which explicitly state that Spells are never activated during the opponent's turn.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule explicitly states that a Spell card can 'never' be activated 'during the opponent's turn,' which directly supports the answer 'No.'",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-040",
+   "condition": "closed_book",
+   "question": "I set a trap this turn. Can it go off during my opponent's next turn?",
+   "query_type": "trap",
+   "reference": "Yes. A Trap cannot be activated the turn it is Set, but it can be activated from the next turn, in the opponent's response windows.",
+   "relevant": [
+    "R-TRP-01",
+    "R-TRP-03"
+   ],
+   "read": [],
+   "answer": "Yes, it can. Quick-Play Spells and Traps can be activated during either player's turn, unless it's a Counter Trap, which can only be activated in response to another card's activation.",
+   "cited": [],
+   "answer_tokens": 43,
+   "prompt_tokens": 83,
+   "correctness": {
+    "reason": "The main answer 'Yes, it can' matches the reference, but the additional claim that Traps can be activated during either player's turn contradicts R-TRP-03, which states that in this simplification a player can only activate Traps during the opponent's turn.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-040",
+   "condition": "rag",
+   "question": "I set a trap this turn. Can it go off during my opponent's next turn?",
+   "query_type": "trap",
+   "reference": "Yes. A Trap cannot be activated the turn it is Set, but it can be activated from the next turn, in the opponent's response windows.",
+   "relevant": [
+    "R-TRP-01",
+    "R-TRP-03"
+   ],
+   "read": [
+    "R-TRP-03",
+    "R-TRP-01"
+   ],
+   "answer": "No. A Trap cannot be activated on the same turn it was Set; it can be activated from the next turn onward [R-TRP-01].",
+   "cited": [
+    "R-TRP-01"
+   ],
+   "answer_tokens": 33,
+   "prompt_tokens": 424,
+   "correctness": {
+    "reason": "The answer begins with \"No,\" directly contradicting the reference answer \"Yes\"; while the explanation correctly states a Trap can be activated from the next turn onward, the main answer to the question is incorrect.",
+    "grade": "wrong"
+   },
+   "faithfulness": {
+    "reason": "The rule [R-TRP-01] states a Trap can be activated from the next turn onward, which includes the opponent's next turn, so the answer 'No' contradicts the section.",
+    "grade": "unsupported"
+   }
+  },
+  {
+   "qid": "rq-040",
+   "condition": "gold",
+   "question": "I set a trap this turn. Can it go off during my opponent's next turn?",
+   "query_type": "trap",
+   "reference": "Yes. A Trap cannot be activated the turn it is Set, but it can be activated from the next turn, in the opponent's response windows.",
+   "relevant": [
+    "R-TRP-01",
+    "R-TRP-03"
+   ],
+   "read": [
+    "R-TRP-01",
+    "R-TRP-03"
+   ],
+   "answer": "No. A Trap cannot be activated on the same turn it was Set [R-TRP-01].",
+   "cited": [
+    "R-TRP-01"
+   ],
+   "answer_tokens": 23,
+   "prompt_tokens": 424,
+   "correctness": {
+    "reason": "The answer incorrectly says \"No\" when the reference confirms a Trap Set this turn can be activated during the opponent's next turn (the turn after it was Set).",
+    "grade": "wrong"
+   },
+   "faithfulness": {
+    "reason": "The rule [R-TRP-01] explicitly states a Trap can be activated from the next turn onward, so it can go off during the opponent's next turn, which contradicts the answer's \"No\".",
+    "grade": "unsupported"
+   }
+  },
+  {
+   "qid": "rq-041",
+   "condition": "closed_book",
+   "question": "When exactly can I activate my traps in this game?",
+   "query_type": "trap",
+   "reference": "Only during the opponent's turn, in a response window opened after a summon or after an attack declaration.",
+   "relevant": [
+    "R-TRP-02",
+    "R-TRP-03"
+   ],
+   "read": [],
+   "answer": "Traps can be activated during either player's turn, in response to an action, but only if they are Set first. They cannot be activated the turn they are Set.",
+   "cited": [],
+   "answer_tokens": 36,
+   "prompt_tokens": 76,
+   "correctness": {
+    "reason": "The answer incorrectly states that traps can be activated during either player's turn, whereas the rules explicitly state that a player can only activate Traps during the opponent's turn in specific response windows.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-041",
+   "condition": "rag",
+   "question": "When exactly can I activate my traps in this game?",
+   "query_type": "trap",
+   "reference": "Only during the opponent's turn, in a response window opened after a summon or after an attack declaration.",
+   "relevant": [
+    "R-TRP-02",
+    "R-TRP-03"
+   ],
+   "read": [
+    "R-CRD-04",
+    "R-TRP-03"
+   ],
+   "answer": "You can activate your Traps only during your opponent's turn, in response windows. [R-TRP-03]",
+   "cited": [
+    "R-TRP-03"
+   ],
+   "answer_tokens": 26,
+   "prompt_tokens": 408,
+   "correctness": {
+    "reason": "The answer correctly states that Traps can only be activated during the opponent's turn in response windows, matching the reference; referring to 'response windows' inherently includes the summon and attack windows defined in the rules, so the shorter wording is acceptable.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly matches the explicit simplification in [R-TRP-03] that a player can only activate Traps during the opponent's turn in response windows, and is consistent with [R-CRD-04] stating Traps are activated on a following turn in response to the opponent.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-041",
+   "condition": "gold",
+   "question": "When exactly can I activate my traps in this game?",
+   "query_type": "trap",
+   "reference": "Only during the opponent's turn, in a response window opened after a summon or after an attack declaration.",
+   "relevant": [
+    "R-TRP-02",
+    "R-TRP-03"
+   ],
+   "read": [
+    "R-TRP-02",
+    "R-TRP-03"
+   ],
+   "answer": "You can activate your Set Traps only during your opponent's turn, in a **summon window** or an **attack window** [R-TRP-02][R-TRP-03].",
+   "cited": [
+    "R-TRP-02",
+    "R-TRP-03"
+   ],
+   "answer_tokens": 43,
+   "prompt_tokens": 496,
+   "correctness": {
+    "reason": "The answer correctly states that traps can only be activated during the opponent's turn within summon or attack windows, which matches the reference answer and rule sections R-TRP-02 and R-TRP-03.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly matches the simplification in R-TRP-03 that Traps can only be activated during the opponent's turn in these windows, and R-TRP-02 defines exactly those two windows (summon and attack).",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-043",
+   "condition": "closed_book",
+   "question": "Can I activate two traps at once when my opponent attacks?",
+   "query_type": "trap",
+   "reference": "No. Only one Trap can be activated per response window.",
+   "relevant": [
+    "R-TRP-03"
+   ],
+   "read": [],
+   "answer": "No, you can only activate one trap per attack.",
+   "cited": [],
+   "answer_tokens": 12,
+   "prompt_tokens": 77,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and that only one trap can be activated, matching the reference answer and rule [R-TRP-03] which limits activation to one card per window; specifying 'per attack' is consistent with the attack window context of the question.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-043",
+   "condition": "rag",
+   "question": "Can I activate two traps at once when my opponent attacks?",
+   "query_type": "trap",
+   "reference": "No. Only one Trap can be activated per response window.",
+   "relevant": [
+    "R-TRP-03"
+   ],
+   "read": [
+    "R-EFF-14",
+    "R-TRP-03"
+   ],
+   "answer": "No, you can only activate one Trap per response window [R-TRP-03].",
+   "cited": [
+    "R-TRP-03"
+   ],
+   "answer_tokens": 20,
+   "prompt_tokens": 406,
+   "correctness": {
+    "reason": "The answer correctly states that only one Trap can be activated per response window, matching both the reference answer and rule [R-TRP-03] which specifies only one card can be activated per window.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that only one Trap can be activated per response window, which is explicitly stated in [R-TRP-03] ('Only one card can be activated per window').",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-043",
+   "condition": "gold",
+   "question": "Can I activate two traps at once when my opponent attacks?",
+   "query_type": "trap",
+   "reference": "No. Only one Trap can be activated per response window.",
+   "relevant": [
+    "R-TRP-03"
+   ],
+   "read": [
+    "R-TRP-03"
+   ],
+   "answer": "No, you can only activate one Set Trap per response window [R-TRP-03].",
+   "cited": [
+    "R-TRP-03"
+   ],
+   "answer_tokens": 21,
+   "prompt_tokens": 332,
+   "correctness": {
+    "reason": "The answer correctly states that only one Set Trap can be activated per response window, which matches both the reference answer and rule section R-TRP-03.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section [R-TRP-03] explicitly states that the responding player chooses **one** eligible Set Trap to activate and that only one card can be activated per window, directly supporting the answer that two traps cannot be activated at once.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-045",
+   "condition": "closed_book",
+   "question": "Does Trap Hole work against a small monster with 800 attack points?",
+   "query_type": "card_effect",
+   "reference": "No. Trap Hole only responds to a summoned monster with 1000 or more ATK.",
+   "relevant": [
+    "R-EFF-09",
+    "R-TRP-04"
+   ],
+   "read": [],
+   "answer": "Yes, Trap Hole destroys a monster with 1000 or less ATK. An 800 ATK monster qualifies.",
+   "cited": [],
+   "answer_tokens": 30,
+   "prompt_tokens": 81,
+   "correctness": {
+    "reason": "The answer claims Trap Hole works on monsters with 1000 or less ATK, directly contradicting the rule that it only responds to monsters with 1000 or more ATK.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-045",
+   "condition": "rag",
+   "question": "Does Trap Hole work against a small monster with 800 attack points?",
+   "query_type": "card_effect",
+   "reference": "No. Trap Hole only responds to a summoned monster with 1000 or more ATK.",
+   "relevant": [
+    "R-EFF-09",
+    "R-TRP-04"
+   ],
+   "read": [
+    "R-EFF-09",
+    "R-TRP-04"
+   ],
+   "answer": "No. Trap Hole only works against monsters with 1000 or more ATK [R-EFF-09][R-TRP-04].",
+   "cited": [
+    "R-EFF-09",
+    "R-TRP-04"
+   ],
+   "answer_tokens": 34,
+   "prompt_tokens": 320,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately reflects the rule that Trap Hole requires 1000 or more ATK, matching the reference answer without contradiction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-EFF-09] and [R-TRP-04] explicitly state that Trap Hole only works against summoned monsters with 1000 or more ATK, so a monster with 800 ATK is correctly excluded.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-045",
+   "condition": "gold",
+   "question": "Does Trap Hole work against a small monster with 800 attack points?",
+   "query_type": "card_effect",
+   "reference": "No. Trap Hole only responds to a summoned monster with 1000 or more ATK.",
+   "relevant": [
+    "R-EFF-09",
+    "R-TRP-04"
+   ],
+   "read": [
+    "R-EFF-09",
+    "R-TRP-04"
+   ],
+   "answer": "No. Trap Hole only works against monsters with 1000 or more ATK [R-EFF-09][R-TRP-04].",
+   "cited": [
+    "R-EFF-09",
+    "R-TRP-04"
+   ],
+   "answer_tokens": 34,
+   "prompt_tokens": 320,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately reflects the rule that Trap Hole requires the summoned monster to have 1000 or more ATK.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both rule sections explicitly state that Trap Hole only works against summoned monsters with 1000 or more ATK, so it does not work against an 800 ATK monster.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-049",
+   "condition": "closed_book",
+   "question": "Which enemy monster does Fissure get rid of?",
+   "query_type": "card_effect",
+   "reference": "The opponent's face-up monster with the lowest ATK (the first in zone order if tied).",
+   "relevant": [
+    "R-EFF-03"
+   ],
+   "read": [],
+   "answer": "Fissure destroys the highest ATK monster your opponent controls. If there's a tie, you choose which one is destroyed.",
+   "cited": [],
+   "answer_tokens": 27,
+   "prompt_tokens": 76,
+   "correctness": {
+    "reason": "The answer states Fissure destroys the highest ATK monster and that the player chooses among ties, which directly contradicts the rule that it destroys the lowest ATK face-up monster and that ties are resolved by zone order.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-049",
+   "condition": "rag",
+   "question": "Which enemy monster does Fissure get rid of?",
+   "query_type": "card_effect",
+   "reference": "The opponent's face-up monster with the lowest ATK (the first in zone order if tied).",
+   "relevant": [
+    "R-EFF-03"
+   ],
+   "read": [
+    "R-EFF-03",
+    "R-EFF-15"
+   ],
+   "answer": "Fissure destroys the face-up monster your opponent controls that has the lowest ATK. If tied, it destroys the first one in zone order [R-EFF-03].",
+   "cited": [
+    "R-EFF-03"
+   ],
+   "answer_tokens": 38,
+   "prompt_tokens": 370,
+   "correctness": {
+    "reason": "The answer accurately states that Fissure destroys the opponent's face-up monster with the lowest ATK and correctly identifies the tie-breaker as the first in zone order, matching the reference answer without contradicting the rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately restates the effect of Fissure as described in [R-EFF-03], including the lowest ATK condition and the zone order tie-breaker.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-049",
+   "condition": "gold",
+   "question": "Which enemy monster does Fissure get rid of?",
+   "query_type": "card_effect",
+   "reference": "The opponent's face-up monster with the lowest ATK (the first in zone order if tied).",
+   "relevant": [
+    "R-EFF-03"
+   ],
+   "read": [
+    "R-EFF-03"
+   ],
+   "answer": "Fissure destroys the face-up monster your opponent controls that has the lowest ATK, or the first one in zone order if tied. [R-EFF-03]",
+   "cited": [
+    "R-EFF-03"
+   ],
+   "answer_tokens": 37,
+   "prompt_tokens": 204,
+   "correctness": {
+    "reason": "The answer accurately identifies the target as the opponent's face-up monster with the lowest ATK and correctly includes the zone order tie-breaker, matching the reference answer without contradicting the rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly restates the effect described in [R-EFF-03], accurately capturing that Fissure destroys the opponent's face-up monster with the lowest ATK and the tie-breaker rule.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-051",
+   "condition": "closed_book",
+   "question": "What happens if De-Spell targets a face-down card that turns out to be a trap?",
+   "query_type": "card_effect",
+   "reference": "Nothing: the Trap is not destroyed and stays face-down without being revealed.",
+   "relevant": [
+    "R-EFF-05"
+   ],
+   "read": [],
+   "answer": "The spell resolves without effect. De-Spell only negates face-up spells/traps.",
+   "cited": [],
+   "answer_tokens": 20,
+   "prompt_tokens": 84,
+   "correctness": {
+    "reason": "The answer incorrectly claims De-Spell only affects face-up cards, directly contradicting the rule section which states it targets Set (face-down) cards and that Set Traps are not destroyed.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-051",
+   "condition": "rag",
+   "question": "What happens if De-Spell targets a face-down card that turns out to be a trap?",
+   "query_type": "card_effect",
+   "reference": "Nothing: the Trap is not destroyed and stays face-down without being revealed.",
+   "relevant": [
+    "R-EFF-05"
+   ],
+   "read": [
+    "R-EFF-05",
+    "R-EFF-06"
+   ],
+   "answer": "The targeted face-down Trap is not destroyed and stays face-down where it is, without being revealed. [R-EFF-05]",
+   "cited": [
+    "R-EFF-05"
+   ],
+   "answer_tokens": 29,
+   "prompt_tokens": 385,
+   "correctness": {
+    "reason": "The answer matches the reference exactly: the targeted face-down Trap is not destroyed, remains face-down in its location, and is not revealed, which aligns with rule section [R-EFF-05].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly matches the text in [R-EFF-05], which explicitly states that if De-Spell targets a Set Trap, it is not destroyed and stays face-down where it is without being revealed.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-051",
+   "condition": "gold",
+   "question": "What happens if De-Spell targets a face-down card that turns out to be a trap?",
+   "query_type": "card_effect",
+   "reference": "Nothing: the Trap is not destroyed and stays face-down without being revealed.",
+   "relevant": [
+    "R-EFF-05"
+   ],
+   "read": [
+    "R-EFF-05"
+   ],
+   "answer": "The targeted face-down Trap is not destroyed and remains face-down on the field. [R-EFF-05]",
+   "cited": [
+    "R-EFF-05"
+   ],
+   "answer_tokens": 25,
+   "prompt_tokens": 251,
+   "correctness": {
+    "reason": "The answer correctly states that the targeted face-down Trap is not destroyed and remains face-down on the field, matching the reference answer and rule section [R-EFF-05] without any contradictions.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule explicitly states that if the target is a Set Trap, it is not destroyed and stays face-down where it is.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-054",
+   "condition": "closed_book",
+   "question": "How much does Reinforcements boost my monster, and for how long?",
+   "query_type": "card_effect",
+   "reference": "+500 ATK until the end of the turn.",
+   "relevant": [
+    "R-EFF-11",
+    "R-END-01"
+   ],
+   "read": [],
+   "answer": "Reinforcements boosts your monster's ATK by 500 until the end of the turn.",
+   "cited": [],
+   "answer_tokens": 24,
+   "prompt_tokens": 80,
+   "correctness": {
+    "reason": "The answer correctly states the +500 ATK boost and that it lasts until the end of the turn, matching the reference answer and rule sections exactly.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-054",
+   "condition": "rag",
+   "question": "How much does Reinforcements boost my monster, and for how long?",
+   "query_type": "card_effect",
+   "reference": "+500 ATK until the end of the turn.",
+   "relevant": [
+    "R-EFF-11",
+    "R-END-01"
+   ],
+   "read": [
+    "R-EFF-11",
+    "R-END-01"
+   ],
+   "answer": "Reinforcements boosts your monster by 500 ATK until the end of the turn [R-EFF-11][R-END-01].",
+   "cited": [
+    "R-EFF-11",
+    "R-END-01"
+   ],
+   "answer_tokens": 37,
+   "prompt_tokens": 319,
+   "correctness": {
+    "reason": "The answer correctly states the +500 ATK boost and that it lasts until the end of the turn, matching the reference answer and rule sections without contradiction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately states the 500 ATK boost and the duration until the end of the turn, both of which are explicitly stated in R-EFF-11 and confirmed by R-END-01.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-054",
+   "condition": "gold",
+   "question": "How much does Reinforcements boost my monster, and for how long?",
+   "query_type": "card_effect",
+   "reference": "+500 ATK until the end of the turn.",
+   "relevant": [
+    "R-EFF-11",
+    "R-END-01"
+   ],
+   "read": [
+    "R-EFF-11",
+    "R-END-01"
+   ],
+   "answer": "Reinforcements boosts your monster by 500 ATK until the end of the turn [R-EFF-11][R-END-01].",
+   "cited": [
+    "R-EFF-11",
+    "R-END-01"
+   ],
+   "answer_tokens": 37,
+   "prompt_tokens": 319,
+   "correctness": {
+    "reason": "The answer correctly states the 500 ATK boost and that it lasts until the end of the turn, matching the reference answer and rule sections exactly.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately reflects R-EFF-11, which states the monster gains 500 ATK until the end of the turn, and R-END-01 confirms that such effects end at the End Phase.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-063",
+   "condition": "closed_book",
+   "question": "Can I look at the cards in my opponent's graveyard?",
+   "query_type": "information",
+   "reference": "Yes. Both graveyards are public.",
+   "relevant": [
+    "R-INF-01",
+    "R-FLD-04"
+   ],
+   "read": [],
+   "answer": "No, you cannot look at the cards in your opponent's graveyard. Only the owner of the graveyard can look at their own cards.",
+   "cited": [],
+   "answer_tokens": 32,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer directly contradicts the reference answer and rule sections [R-INF-01] and [R-FLD-04], which explicitly state that both graveyards are public and both players can see all cards in them at any time.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-063",
+   "condition": "rag",
+   "question": "Can I look at the cards in my opponent's graveyard?",
+   "query_type": "information",
+   "reference": "Yes. Both graveyards are public.",
+   "relevant": [
+    "R-INF-01",
+    "R-FLD-04"
+   ],
+   "read": [
+    "R-INF-02",
+    "R-END-02"
+   ],
+   "answer": "No, the rules do not mention that you can look at the opponent's graveyard. [R-INF-02]",
+   "cited": [
+    "R-INF-02"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 472,
+   "correctness": {
+    "reason": "The answer incorrectly claims the rules do not mention looking at the opponent's graveyard, directly contradicting both rule sections which explicitly state that both graveyards are public and visible to both players.",
+    "grade": "wrong"
+   },
+   "faithfulness": {
+    "reason": "The sections state that a card's name is revealed when it is in a graveyard and list only hand, deck order, and face-down field cards as hidden, directly implying the opponent's graveyard is visible, which contradicts the answer's claim that the rules do not mention this.",
+    "grade": "unsupported"
+   }
+  },
+  {
+   "qid": "rq-063",
+   "condition": "gold",
+   "question": "Can I look at the cards in my opponent's graveyard?",
+   "query_type": "information",
+   "reference": "Yes. Both graveyards are public.",
+   "relevant": [
+    "R-INF-01",
+    "R-FLD-04"
+   ],
+   "read": [
+    "R-INF-01",
+    "R-FLD-04"
+   ],
+   "answer": "Yes, you can look at the cards in your opponent's graveyard. [R-INF-01] [R-FLD-04]",
+   "cited": [
+    "R-FLD-04",
+    "R-INF-01"
+   ],
+   "answer_tokens": 32,
+   "prompt_tokens": 290,
+   "correctness": {
+    "reason": "The answer correctly affirms that you can look at your opponent's graveyard, matching the reference and the rule sections stating both graveyards are public.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-INF-01] and [R-FLD-04] explicitly state that both graveyards are public and that both players can see all cards in them at any time.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-067",
+   "condition": "closed_book",
+   "question": "How many monsters can I have on my side of the field at the same time?",
+   "query_type": "general",
+   "reference": "At most 5, one per Monster Zone.",
+   "relevant": [
+    "R-FLD-02"
+   ],
+   "read": [],
+   "answer": "You can have up to 5 monsters on your side of the field at the same time.",
+   "cited": [],
+   "answer_tokens": 20,
+   "prompt_tokens": 82,
+   "correctness": {
+    "reason": "The answer correctly states that you can have up to 5 monsters on your side of the field, which matches the reference answer and rule section [R-FLD-02] without any contradictions.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-067",
+   "condition": "rag",
+   "question": "How many monsters can I have on my side of the field at the same time?",
+   "query_type": "general",
+   "reference": "At most 5, one per Monster Zone.",
+   "relevant": [
+    "R-FLD-02"
+   ],
+   "read": [
+    "R-FLD-02",
+    "R-EFF-01"
+   ],
+   "answer": "You can have up to 5 monsters on your side of the field at the same time [R-FLD-02].",
+   "cited": [
+    "R-FLD-02"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 284,
+   "correctness": {
+    "reason": "The answer correctly states that a player can have up to 5 monsters on their side of the field, which matches the reference answer and rule section [R-FLD-02] stating a player cannot have more than 5 monsters.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Rule section [R-FLD-02] explicitly states that each player has 5 Monster Zones and cannot have more than 5 monsters on the field, which directly supports the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-067",
+   "condition": "gold",
+   "question": "How many monsters can I have on my side of the field at the same time?",
+   "query_type": "general",
+   "reference": "At most 5, one per Monster Zone.",
+   "relevant": [
+    "R-FLD-02"
+   ],
+   "read": [
+    "R-FLD-02"
+   ],
+   "answer": "You can have up to 5 monsters on your side of the field at the same time [R-FLD-02].",
+   "cited": [
+    "R-FLD-02"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 222,
+   "correctness": {
+    "reason": "The answer correctly states that a player can have up to 5 monsters on their side of the field, which matches the reference answer and rule section [R-FLD-02] without any contradictions.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that each player has 5 Monster Zones and cannot have more than 5 monsters on the field, directly supporting the answer.",
+    "grade": "supported"
+   }
+  }
+ ]
+}

@@ -15,13 +15,14 @@ conditions can be compared game by game.
 
 Results: results/games/<condition>.jsonl, one line per game, from the point of view of the first
 player (--agent); the condition name is built by players.condition_part, e.g.
-llm_tools-on_vs_scripted. A stopped run restarts where it stopped with the same command.
+llm-mistral-medium-latest_tools-on_vs_scripted (no model name for Qwen2.5-1.5B). A stopped run restarts where it stopped with the same command.
 """
 import argparse
 from pathlib import Path
 
 from src.eval.games import RESULTS_DIR, run
 
+from .llm import DEFAULT_MODEL
 from .players import FINAL_MODEL, condition_part, factory, parse
 
 
@@ -35,7 +36,7 @@ def main(argv=None):
     ap.add_argument("--opponent", required=True, help="second player: scripted, random, llm, ...")
     ap.add_argument("--n", type=int, default=30, help="number of games (a multiple of 4 is balanced)")
     ap.add_argument("--seed", type=int, default=42, help="base seed: game i uses seed + i")
-    ap.add_argument("--model", default=FINAL_MODEL, help="model of every agent in the match")
+    ap.add_argument("--model", default=DEFAULT_MODEL, help="model of every agent in the match")
     ap.add_argument("--out", type=Path, help="default: results/games/<condition>.jsonl")
     a = ap.parse_args(argv)
 

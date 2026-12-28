@@ -1,5 +1,7 @@
 """Local causal LLM used by the agent: no API, the weights run on this machine (CPU).
 
+`load_llm` also gives the API model of mistral.py, the default of the commands.
+
 Two ways to get a move out of the model:
 
 1. **Scoring (constrained choice).** For each legal index label i, compute
@@ -33,7 +35,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
+DEFAULT_MODEL = "mistral-medium-latest"            # every command without --model (mistral.py)
+LOCAL_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"         # the smallest local model
 END = "<|im_end|>"
 # Hugging Face commits of the weights used for every number in docs/agent.md: a model repository can
 # change after a run, a commit hash cannot.
@@ -90,7 +93,7 @@ def compute_in_float32(model) -> None:
 
 
 class LocalLLM:
-    def __init__(self, model_id: str = DEFAULT_MODEL, threads: int = 6, dtype: str = "float32",
+    def __init__(self, model_id: str = LOCAL_MODEL, threads: int = 6, dtype: str = "float32",
                  low_memory: bool = False, prefix_dir: Path | None = None):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -187,6 +190,14 @@ class LocalLLM:
             return cache, saved["logits"]
         except Exception:                           # a damaged file: the prefix is read again
             return None
+
+
+def load_llm(model_id: str = DEFAULT_MODEL, threads: int = 6):
+    """The model named `model_id`: Mistral Medium through the API, any other name on this machine."""
+    if model_id.startswith("mistral-medium-"):
+        from .mistral import MistralLLM
+        return MistralLLM(model_id)
+    return LocalLLM(model_id, threads=threads)
 
 
 @dataclass

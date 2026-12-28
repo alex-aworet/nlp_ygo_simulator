@@ -1,0 +1,30 @@
+{"qid":"c-002","query":"the genie of the lamp","pool":"kaiba","relevant_ids":[97590747]}
+{"qid":"c-007","query":"monster that heals its owner each time somebody plays a monster","pool":"kaiba","relevant_ids":[54098121]}
+{"qid":"c-008","query":"creature that keeps returning to the hand by itself every turn","pool":"kaiba","relevant_ids":[6285791]}
+{"qid":"c-009","query":"flip monster that kills one of my monsters when it is turned over","pool":"kaiba","relevant_ids":[16226786]}
+{"qid":"c-021","query":"monsters with 2000 DEF or more","pool":"kaiba","relevant_ids":[89631139,31122090]}
+{"qid":"c-023","query":"gaia knight","pool":"yugi","relevant_ids":[6368038]}
+{"qid":"c-024","query":"trap that shields a player from combat for one turn","pool":"yugi","relevant_ids":[12607053]}
+{"qid":"c-027","query":"monster whose flip effect gets rid of a trap","pool":"yugi","relevant_ids":[46461247]}
+{"qid":"c-029","query":"trap that boosts one monster's defense for the rest of the turn","pool":"yugi","relevant_ids":[44209392]}
+{"qid":"c-036","query":"spellcaster monsters","pool":"yugi","relevant_ids":[93221206,46986414,15025844]}
+{"qid":"c-044","query":"kaiba man","pool":"kaiba","relevant_ids":[34627841]}
+{"qid":"c-051","query":"dian keto","pool":"yugi","relevant_ids":[84257640]}
+{"qid":"c-055","query":"spell that wipes out every monster, mine and the opponent's","pool":"kaiba","relevant_ids":[53129443]}
+{"qid":"c-056","query":"spell that kills the weakest face-up monster on my side","pool":"kaiba","relevant_ids":[66788016]}
+{"qid":"c-057","query":"spell that checks a set card and breaks it only if it is a spell","pool":"kaiba","relevant_ids":[19159413]}
+{"qid":"c-058","query":"spell whose only job is getting rid of a trap","pool":"kaiba","relevant_ids":[51482758]}
+{"qid":"c-060","query":"small warrior that sacrifices itself to bring out Kaiba's ace dragon","pool":"kaiba","relevant_ids":[34627841]}
+{"qid":"c-063","query":"card that lets the opponent reuse a monster from my discard pile","pool":"kaiba","relevant_ids":[83764719]}
+{"qid":"c-071","query":"trap that kills two of my own monsters to destroy one of the enemy's","pool":"yugi","relevant_ids":[83887306]}
+{"qid":"c-072","query":"trap that destroys a monster that was just normal summoned with at least 1000 attack","pool":"yugi","relevant_ids":[4206964]}
+{"qid":"c-090","query":"monsters with less than 1000 DEF","pool":"kaiba","relevant_ids":[34627841,6285791,16226786,15303296,97360116,1784619]}
+{"qid":"c-098","query":"level 5 monsters","pool":"yugi","relevant_ids":[28279543,16972957]}
+{"qid":"c-104","query":"trap cards in the deck","pool":"yugi","relevant_ids":[44209392,4206964,83887306,12607053]}
+{"qid":"c-108","query":"flip effect monsters","pool":"yugi","relevant_ids":[54652250,46461247]}
+{"qid":"c-109","query":"fish, beast or rock monsters","pool":"yugi","relevant_ids":[13039848,13429800,90357090]}
+{"qid":"c-115","query":"monsters whose DEF is higher than their ATK","pool":"yugi","relevant_ids":[13945283,54652250,46461247,41392891,13039848,15025844]}
+{"qid":"c-130","query":"what can the opponent use to clear my whole backrow at once","pool":"kaiba","relevant_ids":[42703248]}
+{"qid":"c-140","query":"could the opponent destroy my monster with an effect while it sits face-down","pool":"yugi","relevant_ids":[54652250]}
+{"qid":"c-145","query":"which opponent monsters could destroy my Judge Man set in defense position (1500 DEF)","pool":"yugi","relevant_ids":[53129443,54652250,28279543,46986414]}
+{"qid":"c-149","query":"which opponent monster would tie with my La Jinn (1800 ATK)","pool":"yugi","relevant_ids":[23115241]}

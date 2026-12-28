@@ -1,0 +1,3862 @@
+{
+ "summary": {
+  "answer_model": "mistral-medium-2604",
+  "judge_model": "mistral-large-4-0",
+  "k": 2,
+  "n": 49,
+  "closed_book": {
+   "grades": {
+    "correct": 22,
+    "wrong": 17,
+    "partial": 10
+   },
+   "correct": 0.4489795918367347,
+   "correct_ci95": [
+    0.30612244897959184,
+    0.5918367346938775
+   ],
+   "score": 0.5510204081632653,
+   "simplified_rules": {
+    "n": 13,
+    "correct": 0.15384615384615385
+   },
+   "official_rules": {
+    "n": 36,
+    "correct": 0.5555555555555556
+   }
+  },
+  "rag": {
+   "grades": {
+    "correct": 42,
+    "wrong": 3,
+    "partial": 4
+   },
+   "correct": 0.8571428571428571,
+   "correct_ci95": [
+    0.7551020408163265,
+    0.9387755102040817
+   ],
+   "score": 0.8979591836734694,
+   "faithfulness_grades": {
+    "supported": 48,
+    "partly": 1
+   },
+   "supported": 0.9795918367346939,
+   "supported_ci95": [
+    0.9387755102040817,
+    1.0
+   ],
+   "cites_a_relevant_section": 0.8775510204081632,
+   "cites_a_section_not_read": 0,
+   "simplified_rules": {
+    "n": 13,
+    "correct": 0.8461538461538461
+   },
+   "official_rules": {
+    "n": 36,
+    "correct": 0.8611111111111112
+   }
+  },
+  "gold": {
+   "grades": {
+    "correct": 46,
+    "partial": 3
+   },
+   "correct": 0.9387755102040817,
+   "correct_ci95": [
+    0.8571428571428571,
+    1.0
+   ],
+   "score": 0.9693877551020408,
+   "faithfulness_grades": {
+    "supported": 48,
+    "unsupported": 1
+   },
+   "supported": 0.9795918367346939,
+   "supported_ci95": [
+    0.9387755102040817,
+    1.0
+   ],
+   "cites_a_relevant_section": 1.0,
+   "cites_a_section_not_read": 0,
+   "simplified_rules": {
+    "n": 13,
+    "correct": 0.9230769230769231
+   },
+   "official_rules": {
+    "n": 36,
+    "correct": 0.9444444444444444
+   }
+  },
+  "differences_correct": {
+   "rag - closed_book": [
+    0.40816326530612246,
+    0.24489795918367346,
+    0.5714285714285714
+   ],
+   "gold - rag": [
+    0.08163265306122448,
+    0.0,
+    0.1836734693877551
+   ],
+   "gold - closed_book": [
+    0.4897959183673469,
+    0.3469387755102041,
+    0.6326530612244898
+   ]
+  },
+  "rag_by_search": {
+   "found": {
+    "n": 43,
+    "correct": 0.9302325581395349
+   },
+   "missed": {
+    "n": 6,
+    "correct": 0.3333333333333333
+   }
+  }
+ },
+ "per_answer": [
+  {
+   "qid": "rq-001",
+   "condition": "closed_book",
+   "question": "I'm the first player: do I get to pick up a card at the start of my very first turn?",
+   "query_type": "turn",
+   "reference": "No. The player who goes first does not draw on the first turn of the duel.",
+   "relevant": [
+    "R-TRN-02"
+   ],
+   "read": [],
+   "answer": "No, the first player does not draw a card on their first turn.",
+   "cited": [],
+   "answer_tokens": 16,
+   "prompt_tokens": 88,
+   "correctness": {
+    "reason": "The answer correctly states that the first player does not draw on their first turn, which matches the reference answer and rule [R-TRN-02] without any contradictions.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-001",
+   "condition": "rag",
+   "question": "I'm the first player: do I get to pick up a card at the start of my very first turn?",
+   "query_type": "turn",
+   "reference": "No. The player who goes first does not draw on the first turn of the duel.",
+   "relevant": [
+    "R-TRN-02"
+   ],
+   "read": [
+    "R-TRN-02",
+    "R-GEN-03"
+   ],
+   "answer": "No. The player who goes first does not draw on the very first turn of the duel [R-TRN-02].",
+   "cited": [
+    "R-TRN-02"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 315,
+   "correctness": {
+    "reason": "The answer matches the reference answer and rule section exactly, correctly stating that the first player does not draw on the very first turn of the duel.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Rule section [R-TRN-02] explicitly states that the player who goes first does not draw on the very first turn of the duel, directly supporting the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-001",
+   "condition": "gold",
+   "question": "I'm the first player: do I get to pick up a card at the start of my very first turn?",
+   "query_type": "turn",
+   "reference": "No. The player who goes first does not draw on the first turn of the duel.",
+   "relevant": [
+    "R-TRN-02"
+   ],
+   "read": [
+    "R-TRN-02"
+   ],
+   "answer": "No. The player who goes first does not draw on the very first turn of the duel [R-TRN-02].",
+   "cited": [
+    "R-TRN-02"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 224,
+   "correctness": {
+    "reason": "The answer matches the reference answer exactly in meaning and correctly reflects rule [R-TRN-02], which explicitly states that the player who goes first does not draw on the very first turn of the duel.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly reflects the explicit statement in [R-TRN-02] that 'The player who goes first does not draw on the very first turn of the duel.'",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-002",
+   "condition": "closed_book",
+   "question": "If I place my monster face-down, can my opponent's Trap Hole destroy it?",
+   "query_type": "card_effect",
+   "reference": "No. Setting a monster is not a summon, so Trap Hole cannot respond to it.",
+   "relevant": [
+    "R-SUM-03",
+    "R-EFF-09"
+   ],
+   "read": [],
+   "answer": "No. Trap Hole only destroys monsters in face-up Attack Position.",
+   "cited": [],
+   "answer_tokens": 14,
+   "prompt_tokens": 82,
+   "correctness": {
+    "reason": "The answer correctly states \"No\" and the explanation that Trap Hole only destroys monsters in face-up Attack Position is consistent with the rule sections, which specify that Trap Hole responds only to Normal, Tribute, or Flip Summons (all of which are face-up Attack Position) and not to Sets.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-002",
+   "condition": "rag",
+   "question": "If I place my monster face-down, can my opponent's Trap Hole destroy it?",
+   "query_type": "card_effect",
+   "reference": "No. Setting a monster is not a summon, so Trap Hole cannot respond to it.",
+   "relevant": [
+    "R-SUM-03",
+    "R-EFF-09"
+   ],
+   "read": [
+    "R-EFF-16",
+    "R-EFF-06"
+   ],
+   "answer": "The given rule sections do not contain the answer.",
+   "cited": [],
+   "answer_tokens": 11,
+   "prompt_tokens": 417,
+   "correctness": {
+    "reason": "The answer fails to address the question and incorrectly claims the rule sections lack the information when both [R-SUM-03] and [R-EFF-09] explicitly state that Trap Hole cannot respond to a Set monster.",
+    "grade": "wrong"
+   },
+   "faithfulness": {
+    "reason": "The provided sections only describe Trap Master and Remove Trap, and neither mentions Trap Hole or any rule about destroying face-down monsters with it.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-002",
+   "condition": "gold",
+   "question": "If I place my monster face-down, can my opponent's Trap Hole destroy it?",
+   "query_type": "card_effect",
+   "reference": "No. Setting a monster is not a summon, so Trap Hole cannot respond to it.",
+   "relevant": [
+    "R-SUM-03",
+    "R-EFF-09"
+   ],
+   "read": [
+    "R-SUM-03",
+    "R-EFF-09"
+   ],
+   "answer": "No. [R-SUM-03][R-EFF-09]",
+   "cited": [
+    "R-EFF-09",
+    "R-SUM-03"
+   ],
+   "answer_tokens": 18,
+   "prompt_tokens": 369,
+   "correctness": {
+    "reason": "The answer \"No.\" matches the reference answer's conclusion and does not contradict the rule sections, which explicitly state that Trap Hole cannot respond to a Set monster because a Set is not a summon; a shorter wording is acceptable.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-SUM-03] and [R-EFF-09] explicitly state that Trap Hole cannot react to a Set monster because a Set is not considered a summon, directly supporting the answer 'No'.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-003",
+   "condition": "closed_book",
+   "question": "My opponent has no monsters left. How many life points do they lose when I hit them?",
+   "query_type": "battle",
+   "reference": "They lose LP equal to the attacking monster's full ATK.",
+   "relevant": [
+    "R-BAT-05"
+   ],
+   "read": [],
+   "answer": "They lose 0 life points. Direct attacks do not deal damage in this simplified version.",
+   "cited": [],
+   "answer_tokens": 19,
+   "prompt_tokens": 84,
+   "correctness": {
+    "reason": "The answer claims the opponent loses 0 LP and that direct attacks deal no damage, which directly contradicts rule [R-BAT-05] stating the opponent loses LP equal to the attacking monster's full ATK.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-003",
+   "condition": "rag",
+   "question": "My opponent has no monsters left. How many life points do they lose when I hit them?",
+   "query_type": "battle",
+   "reference": "They lose LP equal to the attacking monster's full ATK.",
+   "relevant": [
+    "R-BAT-05"
+   ],
+   "read": [
+    "R-BAT-05",
+    "R-GEN-01"
+   ],
+   "answer": "They lose LP equal to your attacking monster's full ATK. [R-BAT-05]",
+   "cited": [
+    "R-BAT-05"
+   ],
+   "answer_tokens": 22,
+   "prompt_tokens": 310,
+   "correctness": {
+    "reason": "The answer matches the reference in substance, stating that the opponent loses LP equal to the attacking monster's full ATK; the shift from 'the' to 'your' is merely perspective and does not contradict the rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly restates the rule in [R-BAT-05], which specifies that when the opponent controls no monsters, they lose LP equal to the attacking monster's full ATK.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-003",
+   "condition": "gold",
+   "question": "My opponent has no monsters left. How many life points do they lose when I hit them?",
+   "query_type": "battle",
+   "reference": "They lose LP equal to the attacking monster's full ATK.",
+   "relevant": [
+    "R-BAT-05"
+   ],
+   "read": [
+    "R-BAT-05"
+   ],
+   "answer": "They lose LP equal to your attacking monster's full ATK. [R-BAT-05]",
+   "cited": [
+    "R-BAT-05"
+   ],
+   "answer_tokens": 22,
+   "prompt_tokens": 190,
+   "correctness": {
+    "reason": "The answer matches the reference exactly in meaning, stating that the opponent loses LP equal to the attacking monster's full ATK, with only a harmless perspective shift from 'the' to 'your'.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule explicitly states that when the opponent controls no monsters, they lose LP equal to the attacking monster's full ATK, which directly matches the answer provided.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-004",
+   "condition": "closed_book",
+   "question": "I'm holding 8 cards when my turn finishes. What happens to the extra ones?",
+   "query_type": "end_phase",
+   "reference": "The turn player discards down to 6 cards; the engine discards the lowest-ATK cards first, Spells and Traps before monsters.",
+   "relevant": [
+    "R-END-02"
+   ],
+   "read": [],
+   "answer": "You must discard down to 6 cards at the end of your turn. The extra 2 cards go to the Graveyard.",
+   "cited": [],
+   "answer_tokens": 28,
+   "prompt_tokens": 83,
+   "correctness": {
+    "reason": "The answer correctly states that the player discards down to 6 cards and that the extras go to the Graveyard, but it omits the important detail from the reference that the engine automatically discards the lowest-ATK cards first (Spells and Traps before monsters).",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-004",
+   "condition": "rag",
+   "question": "I'm holding 8 cards when my turn finishes. What happens to the extra ones?",
+   "query_type": "end_phase",
+   "reference": "The turn player discards down to 6 cards; the engine discards the lowest-ATK cards first, Spells and Traps before monsters.",
+   "relevant": [
+    "R-END-02"
+   ],
+   "read": [
+    "R-END-02",
+    "R-TRN-02"
+   ],
+   "answer": "You discard 2 cards to the graveyard. The engine automatically discards the cards with the lowest ATK first, with Spell and Trap cards (0 ATK) discarded first. [R-END-02]",
+   "cited": [
+    "R-END-02"
+   ],
+   "answer_tokens": 47,
+   "prompt_tokens": 354,
+   "correctness": {
+    "reason": "The answer correctly states that 2 cards are discarded to reach the 6-card limit and accurately describes the automatic lowest-ATK-first discard order with Spells/Traps (0 ATK) going first, matching the reference and rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that 8 cards requires discarding 2 to reach the 6-card limit, and accurately describes the automatic lowest-ATK-first discard rule with Spell/Trap cards at 0 ATK, all of which are explicitly stated in [R-END-02].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-004",
+   "condition": "gold",
+   "question": "I'm holding 8 cards when my turn finishes. What happens to the extra ones?",
+   "query_type": "end_phase",
+   "reference": "The turn player discards down to 6 cards; the engine discards the lowest-ATK cards first, Spells and Traps before monsters.",
+   "relevant": [
+    "R-END-02"
+   ],
+   "read": [
+    "R-END-02"
+   ],
+   "answer": "You discard 2 cards to the graveyard until you have 6. The engine discards the cards with the lowest ATK first, with Spell and Trap cards discarded first. [R-END-02]",
+   "cited": [
+    "R-END-02"
+   ],
+   "answer_tokens": 46,
+   "prompt_tokens": 265,
+   "correctness": {
+    "reason": "The answer correctly states that the turn player discards down to 6 cards (specifying 2 cards from 8), and accurately describes the engine's automatic discard of lowest-ATK cards first with Spells and Traps (0 ATK) discarded before monsters, matching the reference and rule section.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that 2 cards are discarded to reach the 6-card limit and accurately describes the engine's automatic discard of lowest ATK cards (with Spells/Traps first) as specified in [R-END-02].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-006",
+   "condition": "closed_book",
+   "question": "Can I attack on the first turn of the game?",
+   "query_type": "turn",
+   "reference": "No. The player who goes first has no Battle Phase on the first turn of the duel.",
+   "relevant": [
+    "R-TRN-04",
+    "R-SUM-06"
+   ],
+   "read": [],
+   "answer": "No. You cannot attack on the first turn of the game.",
+   "cited": [],
+   "answer_tokens": 14,
+   "prompt_tokens": 76,
+   "correctness": {
+    "reason": "The answer correctly states that attacking is not possible on the first turn, which matches the reference answer and the rule sections stating the first player has no Battle Phase on the first turn of the duel.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-006",
+   "condition": "rag",
+   "question": "Can I attack on the first turn of the game?",
+   "query_type": "turn",
+   "reference": "No. The player who goes first has no Battle Phase on the first turn of the duel.",
+   "relevant": [
+    "R-TRN-04",
+    "R-SUM-06"
+   ],
+   "read": [
+    "R-TRN-04",
+    "R-SUM-06"
+   ],
+   "answer": "No. The player who goes first cannot conduct a Battle Phase on the first turn of the duel [R-TRN-04].",
+   "cited": [
+    "R-TRN-04"
+   ],
+   "answer_tokens": 28,
+   "prompt_tokens": 334,
+   "correctness": {
+    "reason": "The answer matches the reference answer and is consistent with rule section R-TRN-04, which states the player who goes first cannot conduct a Battle Phase on the first turn of the duel.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer is directly supported by R-TRN-04, which explicitly states that the player who goes first cannot conduct a Battle Phase on the first turn, and since attacking only occurs during the Battle Phase, this means no attack is possible.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-006",
+   "condition": "gold",
+   "question": "Can I attack on the first turn of the game?",
+   "query_type": "turn",
+   "reference": "No. The player who goes first has no Battle Phase on the first turn of the duel.",
+   "relevant": [
+    "R-TRN-04",
+    "R-SUM-06"
+   ],
+   "read": [
+    "R-TRN-04",
+    "R-SUM-06"
+   ],
+   "answer": "No. The player who goes first cannot conduct a Battle Phase on the first turn of the duel [R-TRN-04].",
+   "cited": [
+    "R-TRN-04"
+   ],
+   "answer_tokens": 28,
+   "prompt_tokens": 334,
+   "correctness": {
+    "reason": "The answer correctly states that the player who goes first cannot conduct a Battle Phase on the first turn, which matches the reference answer and rule section R-TRN-04.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that the player who goes first cannot attack on the first turn, which is directly stated in R-TRN-04 (the first player has no Battle Phase on the first turn) and reinforced by R-SUM-06.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-010",
+   "condition": "closed_book",
+   "question": "Can I flip my face-down monster face-up after already summoning another monster this turn?",
+   "query_type": "summon",
+   "reference": "Yes. A Flip Summon does not use the once-per-turn Normal Summon.",
+   "relevant": [
+    "R-SUM-04"
+   ],
+   "read": [],
+   "answer": "No. You can only change the battle position of a face-down monster once per turn, and only if you haven't already summoned or flipped a monster this turn.",
+   "cited": [],
+   "answer_tokens": 34,
+   "prompt_tokens": 83,
+   "correctness": {
+    "reason": "The answer contradicts the reference and rule section [R-SUM-04], which explicitly states that a Flip Summon does not use the once-per-turn Normal Summon and can be performed in the same turn as a Normal Summon.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-010",
+   "condition": "rag",
+   "question": "Can I flip my face-down monster face-up after already summoning another monster this turn?",
+   "query_type": "summon",
+   "reference": "Yes. A Flip Summon does not use the once-per-turn Normal Summon.",
+   "relevant": [
+    "R-SUM-04"
+   ],
+   "read": [
+    "R-SUM-04",
+    "R-POS-01"
+   ],
+   "answer": "Yes, you can Flip Summon a face-down monster after Normal Summoning another monster this turn [R-SUM-04].",
+   "cited": [
+    "R-SUM-04"
+   ],
+   "answer_tokens": 29,
+   "prompt_tokens": 424,
+   "correctness": {
+    "reason": "The answer correctly affirms that a Flip Summon can be performed after a Normal Summon in the same turn, which directly matches the reference and the rule stating that Flip Summon does not use the once-per-turn Normal Summon.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that a Flip Summon can be performed in the same turn as a Normal Summon, which is explicitly stated in R-SUM-04 ('It does not use the once-per-turn Normal Summon, so a player can Flip Summon in the same turn as a Normal Summon').",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-010",
+   "condition": "gold",
+   "question": "Can I flip my face-down monster face-up after already summoning another monster this turn?",
+   "query_type": "summon",
+   "reference": "Yes. A Flip Summon does not use the once-per-turn Normal Summon.",
+   "relevant": [
+    "R-SUM-04"
+   ],
+   "read": [
+    "R-SUM-04"
+   ],
+   "answer": "Yes, you can Flip Summon a face-down monster after a Normal Summon this turn [R-SUM-04].",
+   "cited": [
+    "R-SUM-04"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 309,
+   "correctness": {
+    "reason": "The answer correctly states that a Flip Summon can be performed after a Normal Summon in the same turn, which matches the reference answer and rule section R-SUM-04 stating that a Flip Summon does not use the once-per-turn Normal Summon.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule explicitly states that a Flip Summon does not use the once-per-turn Normal Summon and can be performed in the same turn as a Normal Summon.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-011",
+   "condition": "closed_book",
+   "question": "I set a monster face-down this turn. Can I turn it face-up right away?",
+   "query_type": "summon",
+   "reference": "No. A monster cannot be Flip Summoned on the same turn it was Set.",
+   "relevant": [
+    "R-SUM-04",
+    "R-POS-02"
+   ],
+   "read": [],
+   "answer": "No, you cannot flip a face-down monster face-up in the same turn it was set. You must wait until your next turn.",
+   "cited": [],
+   "answer_tokens": 28,
+   "prompt_tokens": 83,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that a monster cannot be flipped face-up on the same turn it was set, which matches the reference answer and rule [R-SUM-04].",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-011",
+   "condition": "rag",
+   "question": "I set a monster face-down this turn. Can I turn it face-up right away?",
+   "query_type": "summon",
+   "reference": "No. A monster cannot be Flip Summoned on the same turn it was Set.",
+   "relevant": [
+    "R-SUM-04",
+    "R-POS-02"
+   ],
+   "read": [
+    "R-POS-01",
+    "R-BAT-04"
+   ],
+   "answer": "No. A face-down monster cannot be manually changed to face-up; it can only be turned face-up by a Flip Summon, by being attacked, or by a card effect [R-POS-01].",
+   "cited": [
+    "R-POS-01"
+   ],
+   "answer_tokens": 45,
+   "prompt_tokens": 372,
+   "correctness": {
+    "reason": "The answer correctly says \"No\" to turning the monster face-up right away, and its explanation that face-down monsters cannot be manually flipped and can only become face-up via specific methods does not contradict the rule sections, even though it omits the specific same-turn Flip Summon restriction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that a face-down monster cannot be manually changed to face-up and accurately lists the only three methods by which it can be turned face-up (Flip Summon, being attacked, or card effect), all of which are explicitly stated in [R-POS-01].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-011",
+   "condition": "gold",
+   "question": "I set a monster face-down this turn. Can I turn it face-up right away?",
+   "query_type": "summon",
+   "reference": "No. A monster cannot be Flip Summoned on the same turn it was Set.",
+   "relevant": [
+    "R-SUM-04",
+    "R-POS-02"
+   ],
+   "read": [
+    "R-SUM-04",
+    "R-POS-02"
+   ],
+   "answer": "No. A monster cannot be Flip Summoned on the same turn it was Set [R-SUM-04].",
+   "cited": [
+    "R-SUM-04"
+   ],
+   "answer_tokens": 26,
+   "prompt_tokens": 414,
+   "correctness": {
+    "reason": "The answer matches the reference answer exactly and is consistent with rule section [R-SUM-04], which explicitly states that a monster cannot be Flip Summoned on the same turn it was Set.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly cites [R-SUM-04], which explicitly states that a monster cannot be Flip Summoned on the same turn it was Set, and [R-POS-02] confirms that a monster's position cannot be changed on the turn it was placed on the field.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-012",
+   "condition": "closed_book",
+   "question": "Does bringing a monster back from the graveyard with Monster Reborn count as my summon for the turn?",
+   "query_type": "summon",
+   "reference": "No. A Special Summon does not use the Normal Summon of the turn.",
+   "relevant": [
+    "R-SUM-05",
+    "R-EFF-02"
+   ],
+   "read": [],
+   "answer": "Yes, it counts as your Normal Summon for the turn. You cannot perform another Normal Summon or Set after using Monster Reborn.",
+   "cited": [],
+   "answer_tokens": 29,
+   "prompt_tokens": 87,
+   "correctness": {
+    "reason": "The answer claims Monster Reborn counts as the Normal Summon, but R-SUM-05 explicitly states a Special Summon is made 'without using the Normal Summon of the turn,' directly contradicting the reference answer.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-012",
+   "condition": "rag",
+   "question": "Does bringing a monster back from the graveyard with Monster Reborn count as my summon for the turn?",
+   "query_type": "summon",
+   "reference": "No. A Special Summon does not use the Normal Summon of the turn.",
+   "relevant": [
+    "R-SUM-05",
+    "R-EFF-02"
+   ],
+   "read": [
+    "R-EFF-02",
+    "R-GY-02"
+   ],
+   "answer": "No, Monster Reborn does not count as your summon for the turn because it is a Special Summon and does not open a summon window [R-EFF-02].",
+   "cited": [
+    "R-EFF-02"
+   ],
+   "answer_tokens": 37,
+   "prompt_tokens": 410,
+   "correctness": {
+    "reason": "The answer correctly states that Monster Reborn does not count as the summon for the turn because it is a Special Summon, which matches the reference answer and the rule sections stating that Special Summons do not use the Normal Summon.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The section [R-EFF-02] explicitly states that Monster Reborn is a Special Summon that does not open a summon window, which directly supports the answer that it does not count as the summon for the turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-012",
+   "condition": "gold",
+   "question": "Does bringing a monster back from the graveyard with Monster Reborn count as my summon for the turn?",
+   "query_type": "summon",
+   "reference": "No. A Special Summon does not use the Normal Summon of the turn.",
+   "relevant": [
+    "R-SUM-05",
+    "R-EFF-02"
+   ],
+   "read": [
+    "R-SUM-05",
+    "R-EFF-02"
+   ],
+   "answer": "No, it does not count as your Normal Summon for the turn [R-SUM-05].",
+   "cited": [
+    "R-SUM-05"
+   ],
+   "answer_tokens": 23,
+   "prompt_tokens": 465,
+   "correctness": {
+    "reason": "The answer correctly states that using Monster Reborn (a Special Summon) does not count as the Normal Summon for the turn, which matches the reference answer and rule section R-SUM-05.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "R-SUM-05 explicitly states that a Special Summon is performed 'without using the Normal Summon of the turn,' and both sections identify Monster Reborn as a Special Summon, so the answer that it does not count as the Normal Summon is directly supported.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-013",
+   "condition": "closed_book",
+   "question": "Can a monster I just revived from the graveyard attack this turn?",
+   "query_type": "summon",
+   "reference": "Yes. A monster Special Summoned in Main Phase 1 can attack in the same turn's Battle Phase.",
+   "relevant": [
+    "R-SUM-05",
+    "R-EFF-02",
+    "R-SUM-06"
+   ],
+   "read": [],
+   "answer": "No, a monster revived from the graveyard cannot attack the same turn it was summoned, unless the card effect specifically states otherwise. This is due to the Summoning Sickness rule.",
+   "cited": [],
+   "answer_tokens": 40,
+   "prompt_tokens": 80,
+   "correctness": {
+    "reason": "The answer states the monster cannot attack, which directly contradicts the reference answer and rule sections [R-SUM-05], [R-SUM-06], and [R-EFF-02] that explicitly state Special Summoned monsters can attack the turn they are summoned.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-013",
+   "condition": "rag",
+   "question": "Can a monster I just revived from the graveyard attack this turn?",
+   "query_type": "summon",
+   "reference": "Yes. A monster Special Summoned in Main Phase 1 can attack in the same turn's Battle Phase.",
+   "relevant": [
+    "R-SUM-05",
+    "R-EFF-02",
+    "R-SUM-06"
+   ],
+   "read": [
+    "R-EFF-02",
+    "R-SUM-06"
+   ],
+   "answer": "Yes, a monster revived by Monster Reborn can attack this turn [R-EFF-02][R-SUM-06].",
+   "cited": [
+    "R-EFF-02",
+    "R-SUM-06"
+   ],
+   "answer_tokens": 29,
+   "prompt_tokens": 373,
+   "correctness": {
+    "reason": "The answer correctly states that a monster revived by Monster Reborn can attack this turn, which matches the reference answer and is supported by rule sections R-SUM-05, R-EFF-02, and R-SUM-06.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "R-EFF-02 explicitly states that the monster revived by Monster Reborn can attack this turn, and R-SUM-06 confirms that Special Summoned monsters can attack the turn they are summoned.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-013",
+   "condition": "gold",
+   "question": "Can a monster I just revived from the graveyard attack this turn?",
+   "query_type": "summon",
+   "reference": "Yes. A monster Special Summoned in Main Phase 1 can attack in the same turn's Battle Phase.",
+   "relevant": [
+    "R-SUM-05",
+    "R-EFF-02",
+    "R-SUM-06"
+   ],
+   "read": [
+    "R-SUM-05",
+    "R-EFF-02",
+    "R-SUM-06"
+   ],
+   "answer": "Yes, a monster revived by Monster Reborn can attack this turn [R-EFF-02][R-SUM-06].",
+   "cited": [
+    "R-EFF-02",
+    "R-SUM-06"
+   ],
+   "answer_tokens": 29,
+   "prompt_tokens": 559,
+   "correctness": {
+    "reason": "The answer correctly states that a monster revived by Monster Reborn can attack this turn, which aligns with R-SUM-05, R-EFF-02, and R-SUM-06 stating that Special Summoned monsters can attack in the same turn's Battle Phase.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule sections explicitly state that a monster Special Summoned by Monster Reborn can attack in the same turn's Battle Phase, directly supporting the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-014",
+   "condition": "closed_book",
+   "question": "Can I play a monster from my hand directly in face-up defense?",
+   "query_type": "summon",
+   "reference": "No. A monster can never be played from the hand in face-up Defense Position; it can be Set face-down instead.",
+   "relevant": [
+    "R-SUM-03"
+   ],
+   "read": [],
+   "answer": "No, you cannot. Monsters must be summoned in face-up attack or face-down defense position.",
+   "cited": [],
+   "answer_tokens": 20,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and affirms that monsters cannot be played face-up in Defense Position from the hand, while mentioning the valid alternatives (face-up attack or face-down defense), which aligns with the rule that face-up Defense is never allowed and Setting places it face-down.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-014",
+   "condition": "rag",
+   "question": "Can I play a monster from my hand directly in face-up defense?",
+   "query_type": "summon",
+   "reference": "No. A monster can never be played from the hand in face-up Defense Position; it can be Set face-down instead.",
+   "relevant": [
+    "R-SUM-03"
+   ],
+   "read": [
+    "R-SUM-03",
+    "R-BAT-02"
+   ],
+   "answer": "No, a monster can never be played from the hand in face-up Defense Position [R-SUM-03].",
+   "cited": [
+    "R-SUM-03"
+   ],
+   "answer_tokens": 25,
+   "prompt_tokens": 391,
+   "correctness": {
+    "reason": "The answer correctly states that a monster can never be played from the hand in face-up Defense Position, matching the reference answer and rule section [R-SUM-03].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly reflects the explicit statement in [R-SUM-03] that a monster can never be played from the hand in face-up Defense Position.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-014",
+   "condition": "gold",
+   "question": "Can I play a monster from my hand directly in face-up defense?",
+   "query_type": "summon",
+   "reference": "No. A monster can never be played from the hand in face-up Defense Position; it can be Set face-down instead.",
+   "relevant": [
+    "R-SUM-03"
+   ],
+   "read": [
+    "R-SUM-03"
+   ],
+   "answer": "No. A monster can never be played from the hand in face-up Defense Position [R-SUM-03].",
+   "cited": [
+    "R-SUM-03"
+   ],
+   "answer_tokens": 25,
+   "prompt_tokens": 267,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately reflects the rule that a monster can never be played from the hand in face-up Defense Position, matching the reference answer without any contradiction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly quotes the rule section [R-SUM-03], which explicitly states that a monster can never be played from the hand in face-up Defense Position.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-015",
+   "condition": "closed_book",
+   "question": "Can I hide a big level 7 monster face-down without paying anything?",
+   "query_type": "summon",
+   "reference": "No. Setting a Level 5 or higher monster needs the same tributes as a Tribute Summon.",
+   "relevant": [
+    "R-SUM-03"
+   ],
+   "read": [],
+   "answer": "No, you must Tribute Summon a Level 7 monster by tributing 1 monster you control. You cannot Normal Summon it face-down without a tribute.",
+   "cited": [],
+   "answer_tokens": 34,
+   "prompt_tokens": 80,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that a Level 7 monster requires tributes to be played face-down, matching the reference answer that Level 5+ monsters need tributes when Set; the additional details about the number of tributes and terminology do not contradict the provided rule sections.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-015",
+   "condition": "rag",
+   "question": "Can I hide a big level 7 monster face-down without paying anything?",
+   "query_type": "summon",
+   "reference": "No. Setting a Level 5 or higher monster needs the same tributes as a Tribute Summon.",
+   "relevant": [
+    "R-SUM-03"
+   ],
+   "read": [
+    "R-SUM-02",
+    "R-INF-02"
+   ],
+   "answer": "Yes, you can hide a Level 7 monster face-down without paying tributes [R-INF-02]. Tribute Summon rules only apply to Normal Summoning Level 5+ monsters face-up [R-SUM-02].",
+   "cited": [
+    "R-INF-02",
+    "R-SUM-02"
+   ],
+   "answer_tokens": 50,
+   "prompt_tokens": 526,
+   "correctness": {
+    "reason": "The answer claims you can Set a Level 7 monster without paying tributes, but rule [R-SUM-03] explicitly states that Setting a Level 5 or higher monster needs the same tributes as a Tribute Summon.",
+    "grade": "wrong"
+   },
+   "faithfulness": {
+    "reason": "The sections state that tributes are required specifically for Normal Summoning Level 5+ monsters [R-SUM-02] and confirm that monsters can be Set face-down on the field [R-INF-02], directly implying that hiding a Level 7 monster face-down does not require paying tributes.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-015",
+   "condition": "gold",
+   "question": "Can I hide a big level 7 monster face-down without paying anything?",
+   "query_type": "summon",
+   "reference": "No. Setting a Level 5 or higher monster needs the same tributes as a Tribute Summon.",
+   "relevant": [
+    "R-SUM-03"
+   ],
+   "read": [
+    "R-SUM-03"
+   ],
+   "answer": "No. Setting a Level 5 or higher monster requires tributes [R-SUM-03].",
+   "cited": [
+    "R-SUM-03"
+   ],
+   "answer_tokens": 22,
+   "prompt_tokens": 268,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that tributes are required for setting a Level 5 or higher monster, which matches the reference and rule section [R-SUM-03] without contradiction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that setting a Level 5 or higher monster requires the same tributes as a Tribute Summon, which directly applies to a Level 7 monster.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-018",
+   "condition": "closed_book",
+   "question": "How do I turn a face-down monster face-up without attacking it?",
+   "query_type": "position",
+   "reference": "With a Flip Summon during your Main Phase; a face-down monster cannot be changed by a manual position change.",
+   "relevant": [
+    "R-POS-01",
+    "R-SUM-04"
+   ],
+   "read": [],
+   "answer": "You can flip a face-down monster face-up by using the \"Flip\" effect or by tributing it for a Flip Summon. Some cards also have effects that allow you to flip monsters face-up.",
+   "cited": [],
+   "answer_tokens": 42,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer incorrectly states that a Flip Summon requires tributing and references a non-existent \"Flip\" effect, contradicting R-SUM-04 which defines Flip Summon as simply turning the monster face-up without tribute.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-018",
+   "condition": "rag",
+   "question": "How do I turn a face-down monster face-up without attacking it?",
+   "query_type": "position",
+   "reference": "With a Flip Summon during your Main Phase; a face-down monster cannot be changed by a manual position change.",
+   "relevant": [
+    "R-POS-01",
+    "R-SUM-04"
+   ],
+   "read": [
+    "R-BAT-04",
+    "R-POS-01"
+   ],
+   "answer": "You can turn a face-down monster face-up by performing a Flip Summon or by using a card effect [R-POS-01].",
+   "cited": [
+    "R-POS-01"
+   ],
+   "answer_tokens": 30,
+   "prompt_tokens": 368,
+   "correctness": {
+    "reason": "The answer correctly identifies Flip Summon as the method (matching the reference) and also correctly states that card effects can turn a face-down monster face-up, which is explicitly allowed by R-POS-01; nothing in the answer contradicts the rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "R-POS-01 explicitly states that a face-down monster can only be turned face-up by a Flip Summon, by being attacked, or by a card effect; excluding the attack option leaves exactly the two methods listed in the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-018",
+   "condition": "gold",
+   "question": "How do I turn a face-down monster face-up without attacking it?",
+   "query_type": "position",
+   "reference": "With a Flip Summon during your Main Phase; a face-down monster cannot be changed by a manual position change.",
+   "relevant": [
+    "R-POS-01",
+    "R-SUM-04"
+   ],
+   "read": [
+    "R-POS-01",
+    "R-SUM-04"
+   ],
+   "answer": "You can turn a face-down monster face-up by performing a Flip Summon [R-SUM-04].",
+   "cited": [
+    "R-SUM-04"
+   ],
+   "answer_tokens": 24,
+   "prompt_tokens": 420,
+   "correctness": {
+    "reason": "The answer correctly identifies Flip Summon as the method to turn a face-down monster face-up without attacking, matching the reference answer, and contains no contradictions with the rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "R-SUM-04 explicitly states that a Flip Summon turns a face-down Defense Position monster into face-up Attack Position, and R-POS-01 lists Flip Summon as a method to turn a face-down monster face-up, so the answer is directly supported.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-020",
+   "condition": "closed_book",
+   "question": "Can my monster in defense position attack?",
+   "query_type": "battle",
+   "reference": "No. Only monsters in face-up Attack Position can attack.",
+   "relevant": [
+    "R-BAT-01",
+    "R-CRD-02"
+   ],
+   "read": [],
+   "answer": "No, monsters in Defense Position cannot attack. Only monsters in Attack Position can attack.",
+   "cited": [],
+   "answer_tokens": 18,
+   "prompt_tokens": 73,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that Defense Position monsters cannot attack while only Attack Position monsters can, which aligns with the reference and rule sections without contradiction.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-020",
+   "condition": "rag",
+   "question": "Can my monster in defense position attack?",
+   "query_type": "battle",
+   "reference": "No. Only monsters in face-up Attack Position can attack.",
+   "relevant": [
+    "R-BAT-01",
+    "R-CRD-02"
+   ],
+   "read": [
+    "R-CRD-02",
+    "R-BAT-01"
+   ],
+   "answer": "No. Monsters in face-up Defense Position or face-down Defense Position cannot attack [R-BAT-01].",
+   "cited": [
+    "R-BAT-01"
+   ],
+   "answer_tokens": 24,
+   "prompt_tokens": 313,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately explains that monsters in face-up or face-down Defense Position cannot attack, which matches the reference answer and is directly supported by rule section R-BAT-01.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that monsters in defense position cannot attack, which is directly stated in [R-BAT-01] and also specified in [R-CRD-02].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-020",
+   "condition": "gold",
+   "question": "Can my monster in defense position attack?",
+   "query_type": "battle",
+   "reference": "No. Only monsters in face-up Attack Position can attack.",
+   "relevant": [
+    "R-BAT-01",
+    "R-CRD-02"
+   ],
+   "read": [
+    "R-BAT-01",
+    "R-CRD-02"
+   ],
+   "answer": "No. Monsters in face-up Defense Position or face-down Defense Position cannot attack [R-BAT-01][R-CRD-02].",
+   "cited": [
+    "R-BAT-01",
+    "R-CRD-02"
+   ],
+   "answer_tokens": 31,
+   "prompt_tokens": 313,
+   "correctness": {
+    "reason": "The answer correctly states \"No\" and accurately specifies that monsters in face-up or face-down Defense Position cannot attack, which matches rule [R-BAT-01] and the reference answer.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both rule sections explicitly state that monsters in face-up Defense Position or face-down Defense Position cannot attack, directly supporting the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-022",
+   "condition": "closed_book",
+   "question": "My 1700 ATK monster attacks a 1400 ATK monster in attack position. What happens?",
+   "query_type": "battle",
+   "reference": "The 1400 ATK monster is destroyed and its controller loses 300 LP.",
+   "relevant": [
+    "R-BAT-06"
+   ],
+   "read": [],
+   "answer": "The 1400 ATK monster is destroyed, and your opponent takes 300 battle damage.",
+   "cited": [],
+   "answer_tokens": 24,
+   "prompt_tokens": 91,
+   "correctness": {
+    "reason": "The answer correctly states that the 1400 ATK monster is destroyed and that the controller (the opponent) loses 300 LP, which matches the reference answer and rule [R-BAT-06] exactly.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-022",
+   "condition": "rag",
+   "question": "My 1700 ATK monster attacks a 1400 ATK monster in attack position. What happens?",
+   "query_type": "battle",
+   "reference": "The 1400 ATK monster is destroyed and its controller loses 300 LP.",
+   "relevant": [
+    "R-BAT-06"
+   ],
+   "read": [
+    "R-BAT-06",
+    "R-BAT-07"
+   ],
+   "answer": "The target is destroyed and its controller loses 300 LP. [R-BAT-06]",
+   "cited": [
+    "R-BAT-06"
+   ],
+   "answer_tokens": 23,
+   "prompt_tokens": 501,
+   "correctness": {
+    "reason": "The answer correctly identifies that the target monster is destroyed and its controller loses 300 LP, which matches the reference answer and the rule for when the attacker's ATK (1700) is higher than the target's ATK (1400).",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly matches rule [R-BAT-06], which states that when attacking an Attack Position monster with higher ATK, the target is destroyed and its controller loses LP equal to the difference, and the section even provides the exact 1700 vs 1400 example resulting in 300 LP loss.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-022",
+   "condition": "gold",
+   "question": "My 1700 ATK monster attacks a 1400 ATK monster in attack position. What happens?",
+   "query_type": "battle",
+   "reference": "The 1400 ATK monster is destroyed and its controller loses 300 LP.",
+   "relevant": [
+    "R-BAT-06"
+   ],
+   "read": [
+    "R-BAT-06"
+   ],
+   "answer": "The 1400 ATK monster is destroyed and its controller loses 300 LP. [R-BAT-06]",
+   "cited": [
+    "R-BAT-06"
+   ],
+   "answer_tokens": 30,
+   "prompt_tokens": 316,
+   "correctness": {
+    "reason": "The answer matches the reference exactly and correctly applies rule [R-BAT-06], where the 1700 ATK attacker destroys the 1400 ATK target and its controller loses 300 LP (the difference).",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly matches the rule for when the attacker's ATK (1700) is higher than the target's ATK (1400) in Attack Position, stating the target is destroyed and its controller loses 300 LP, exactly as specified in [R-BAT-06] and its example.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-024",
+   "condition": "closed_book",
+   "question": "I attack a monster in defense and my ATK is higher than its DEF. Does my opponent lose life points?",
+   "query_type": "battle",
+   "reference": "No. The defending monster is destroyed but nobody takes damage.",
+   "relevant": [
+    "R-BAT-07"
+   ],
+   "read": [],
+   "answer": "No, your opponent does not lose life points. The attacking monster is destroyed, but no battle damage is inflicted.",
+   "cited": [],
+   "answer_tokens": 24,
+   "prompt_tokens": 88,
+   "correctness": {
+    "reason": "The answer correctly states that no life points are lost, but incorrectly claims the attacking monster is destroyed rather than the defending monster, contradicting rule [R-BAT-07].",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-024",
+   "condition": "rag",
+   "question": "I attack a monster in defense and my ATK is higher than its DEF. Does my opponent lose life points?",
+   "query_type": "battle",
+   "reference": "No. The defending monster is destroyed but nobody takes damage.",
+   "relevant": [
+    "R-BAT-07"
+   ],
+   "read": [
+    "R-BAT-07",
+    "R-CRD-02"
+   ],
+   "answer": "No, your opponent does not lose life points. [R-BAT-07]",
+   "cited": [
+    "R-BAT-07"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 442,
+   "correctness": {
+    "reason": "The answer correctly states that the opponent does not lose life points, which matches the reference answer and the rule that nobody takes damage when the attacker's ATK is higher than the target's DEF.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly matches [R-BAT-07], which states that when the attacker's ATK is higher than the target's DEF, the target is destroyed and nobody takes damage.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-024",
+   "condition": "gold",
+   "question": "I attack a monster in defense and my ATK is higher than its DEF. Does my opponent lose life points?",
+   "query_type": "battle",
+   "reference": "No. The defending monster is destroyed but nobody takes damage.",
+   "relevant": [
+    "R-BAT-07"
+   ],
+   "read": [
+    "R-BAT-07"
+   ],
+   "answer": "No, your opponent does not lose life points. [R-BAT-07]",
+   "cited": [
+    "R-BAT-07"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 320,
+   "correctness": {
+    "reason": "The answer correctly states 'No' regarding life point loss, matching the reference answer and rule [R-BAT-07] which specifies that when ATK exceeds DEF, nobody takes damage.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule explicitly states that when the attacker's ATK is higher than the target's DEF, the target is destroyed and nobody takes damage, which directly supports that the opponent does not lose life points.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-025",
+   "condition": "closed_book",
+   "question": "What happens to me if I attack a defending monster whose DEF is bigger than my ATK?",
+   "query_type": "battle",
+   "reference": "Nothing is destroyed and the attacker's controller loses LP equal to the difference.",
+   "relevant": [
+    "R-BAT-07"
+   ],
+   "read": [],
+   "answer": "You take battle damage equal to the difference between the DEF of the defending monster and your ATK. Your attacking monster is not destroyed.",
+   "cited": [],
+   "answer_tokens": 28,
+   "prompt_tokens": 84,
+   "correctness": {
+    "reason": "The answer correctly states that the attacker's controller loses LP (battle damage) equal to the difference between DEF and ATK and that the attacking monster is not destroyed, which matches the reference answer and rule section [R-BAT-07].",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-025",
+   "condition": "rag",
+   "question": "What happens to me if I attack a defending monster whose DEF is bigger than my ATK?",
+   "query_type": "battle",
+   "reference": "Nothing is destroyed and the attacker's controller loses LP equal to the difference.",
+   "relevant": [
+    "R-BAT-07"
+   ],
+   "read": [
+    "R-BAT-07",
+    "R-BAT-06"
+   ],
+   "answer": "You lose LP equal to the difference between the DEF and your ATK. [R-BAT-07]",
+   "cited": [
+    "R-BAT-07"
+   ],
+   "answer_tokens": 24,
+   "prompt_tokens": 494,
+   "correctness": {
+    "reason": "The answer correctly states that the attacker's controller loses LP equal to the difference, which matches the rule and reference; while it omits that nothing is destroyed, the question specifically asks what happens to the player ('me'), and the LP loss is the complete consequence for the player.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately reflects [R-BAT-07], which states that when the attacker's ATK is lower than the target's DEF, the attacker's controller loses LP equal to the difference.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-025",
+   "condition": "gold",
+   "question": "What happens to me if I attack a defending monster whose DEF is bigger than my ATK?",
+   "query_type": "battle",
+   "reference": "Nothing is destroyed and the attacker's controller loses LP equal to the difference.",
+   "relevant": [
+    "R-BAT-07"
+   ],
+   "read": [
+    "R-BAT-07"
+   ],
+   "answer": "You lose LP equal to the difference between the DEF and your ATK. [R-BAT-07]",
+   "cited": [
+    "R-BAT-07"
+   ],
+   "answer_tokens": 24,
+   "prompt_tokens": 316,
+   "correctness": {
+    "reason": "The answer correctly states that you lose LP equal to the difference, but it omits the important detail from the reference that nothing is destroyed.",
+    "grade": "partial"
+   },
+   "faithfulness": {
+    "reason": "The answer directly matches the third bullet point of [R-BAT-07], which states that when the attacker's ATK is lower than the target's DEF, the attacker's controller loses LP equal to the difference.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-027",
+   "condition": "closed_book",
+   "question": "What happens when I attack a card that is face-down in defense?",
+   "query_type": "battle",
+   "reference": "It is turned face-up in Defense Position and its DEF is used; a FLIP effect activates before damage.",
+   "relevant": [
+    "R-BAT-04",
+    "R-BAT-07"
+   ],
+   "read": [],
+   "answer": "The attacking monster's ATK is compared to the face-down monster's DEF (which is 0 if it's a monster with 0 DEF). If the attacking monster's ATK is higher, the face-down monster is flipped face-up and destroyed.",
+   "cited": [],
+   "answer_tokens": 52,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer correctly states that the face-down monster is turned face-up and its DEF is compared to the attacker's ATK, resulting in destruction if ATK is higher, but it omits the required detail that any FLIP effect activates immediately upon being turned face-up, before damage calculation.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-027",
+   "condition": "rag",
+   "question": "What happens when I attack a card that is face-down in defense?",
+   "query_type": "battle",
+   "reference": "It is turned face-up in Defense Position and its DEF is used; a FLIP effect activates before damage.",
+   "relevant": [
+    "R-BAT-04",
+    "R-BAT-07"
+   ],
+   "read": [
+    "R-BAT-04",
+    "R-POS-01"
+   ],
+   "answer": "It is turned face-up in Defense Position and its DEF is used for damage calculation. If it has a FLIP effect, the effect activates immediately before damage is calculated. [R-BAT-04]",
+   "cited": [
+    "R-BAT-04"
+   ],
+   "answer_tokens": 43,
+   "prompt_tokens": 368,
+   "correctness": {
+    "reason": "The answer correctly states that the face-down monster is turned face-up in Defense Position, its DEF is used for damage calculation, and any FLIP effect activates immediately before damage, which matches the reference answer and rule sections without contradiction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately reflects the content of [R-BAT-04], which states that attacking a face-down Defense Position monster turns it face-up, uses its DEF for damage calculation, and activates any FLIP effect immediately before damage is calculated.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-027",
+   "condition": "gold",
+   "question": "What happens when I attack a card that is face-down in defense?",
+   "query_type": "battle",
+   "reference": "It is turned face-up in Defense Position and its DEF is used; a FLIP effect activates before damage.",
+   "relevant": [
+    "R-BAT-04",
+    "R-BAT-07"
+   ],
+   "read": [
+    "R-BAT-04",
+    "R-BAT-07"
+   ],
+   "answer": "The face-down monster is turned face-up in Defense Position, its DEF is used for damage calculation, and if it has a FLIP effect, it activates immediately before damage is calculated. [R-BAT-04]",
+   "cited": [
+    "R-BAT-04"
+   ],
+   "answer_tokens": 46,
+   "prompt_tokens": 438,
+   "correctness": {
+    "reason": "The answer matches the reference and rule sections: it correctly states the face-down monster is turned face-up in Defense Position, its DEF is used for damage calculation, and any FLIP effect activates immediately before damage is calculated.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Every statement in the answer—turning the face-down monster face-up in Defense Position, using its DEF for damage calculation, and activating any FLIP effect immediately before damage calculation—is explicitly stated in [R-BAT-04].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-028",
+   "condition": "closed_book",
+   "question": "My target got destroyed by a trap before the damage step. Can I pick another monster to attack?",
+   "query_type": "battle",
+   "reference": "No. The attack ends with no damage and the attacking monster counts as having attacked.",
+   "relevant": [
+    "R-BAT-03"
+   ],
+   "read": [],
+   "answer": "No. Once your attack target is destroyed, your monster's attack is negated and you cannot select a new target.",
+   "cited": [],
+   "answer_tokens": 25,
+   "prompt_tokens": 85,
+   "correctness": {
+    "reason": "The main answer \"No\" is correct, but calling the attack \"negated\" contradicts the rule that the attacking monster counts as having attacked, and the answer omits that key detail.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-028",
+   "condition": "rag",
+   "question": "My target got destroyed by a trap before the damage step. Can I pick another monster to attack?",
+   "query_type": "battle",
+   "reference": "No. The attack ends with no damage and the attacking monster counts as having attacked.",
+   "relevant": [
+    "R-BAT-03"
+   ],
+   "read": [
+    "R-BAT-03",
+    "R-EFF-13"
+   ],
+   "answer": "No, the attack ends with no damage and the attacking monster counts as having attacked this turn [R-BAT-03].",
+   "cited": [
+    "R-BAT-03"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 345,
+   "correctness": {
+    "reason": "The answer matches the reference exactly: it correctly states that the player cannot pick another monster, the attack ends with no damage, and the attacking monster counts as having attacked this turn, all consistent with rule section [R-BAT-03].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly reflects [R-BAT-03], which states that if the attack target leaves the field before damage, the attack ends with no damage and the attacking monster counts as having attacked, meaning no new target can be chosen.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-028",
+   "condition": "gold",
+   "question": "My target got destroyed by a trap before the damage step. Can I pick another monster to attack?",
+   "query_type": "battle",
+   "reference": "No. The attack ends with no damage and the attacking monster counts as having attacked.",
+   "relevant": [
+    "R-BAT-03"
+   ],
+   "read": [
+    "R-BAT-03"
+   ],
+   "answer": "No, you cannot pick another monster to attack. [R-BAT-03]",
+   "cited": [
+    "R-BAT-03"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 271,
+   "correctness": {
+    "reason": "The answer correctly states that no new attack target can be chosen, matching the reference answer and the rule that the attack ends without a replay in this simplified version.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The section explicitly states that in the official rules the attacker may choose a new target (a 'replay'), which directly contradicts the answer's claim that you cannot pick another monster to attack.",
+    "grade": "unsupported"
+   }
+  },
+  {
+   "qid": "rq-029",
+   "condition": "closed_book",
+   "question": "Am I forced to attack with my monsters during the Battle Phase?",
+   "query_type": "battle",
+   "reference": "No. Attacking is never mandatory and the Battle Phase can be skipped.",
+   "relevant": [
+    "R-BAT-01",
+    "R-TRN-04"
+   ],
+   "read": [],
+   "answer": "No, you are not forced to attack with your monsters during the Battle Phase. You can choose to skip attacking with any or all of them. The Battle Phase is optional.",
+   "cited": [],
+   "answer_tokens": 36,
+   "prompt_tokens": 78,
+   "correctness": {
+    "reason": "The answer correctly states that attacking is not mandatory and that the Battle Phase is optional, fully matching the reference answer and rule sections without any contradictions.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-029",
+   "condition": "rag",
+   "question": "Am I forced to attack with my monsters during the Battle Phase?",
+   "query_type": "battle",
+   "reference": "No. Attacking is never mandatory and the Battle Phase can be skipped.",
+   "relevant": [
+    "R-BAT-01",
+    "R-TRN-04"
+   ],
+   "read": [
+    "R-BAT-01",
+    "R-TRN-04"
+   ],
+   "answer": "No, attacking is never mandatory [R-BAT-01].",
+   "cited": [
+    "R-BAT-01"
+   ],
+   "answer_tokens": 15,
+   "prompt_tokens": 306,
+   "correctness": {
+    "reason": "The answer correctly states that attacking is never mandatory, which directly answers the question and aligns with rule [R-BAT-01] and the reference; omitting the additional detail about skipping the Battle Phase is acceptable as fewer details are fine and it does not contradict the rules.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly reflects the explicit statement in [R-BAT-01] that \"Attacking is never mandatory,\" which directly answers whether the player is forced to attack.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-029",
+   "condition": "gold",
+   "question": "Am I forced to attack with my monsters during the Battle Phase?",
+   "query_type": "battle",
+   "reference": "No. Attacking is never mandatory and the Battle Phase can be skipped.",
+   "relevant": [
+    "R-BAT-01",
+    "R-TRN-04"
+   ],
+   "read": [
+    "R-BAT-01",
+    "R-TRN-04"
+   ],
+   "answer": "No, attacking is never mandatory [R-BAT-01].",
+   "cited": [
+    "R-BAT-01"
+   ],
+   "answer_tokens": 15,
+   "prompt_tokens": 306,
+   "correctness": {
+    "reason": "The answer correctly states that attacking is never mandatory, which matches rule [R-BAT-01] and the reference answer without contradicting any rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly reflects the explicit statement in [R-BAT-01] that \"Attacking is never mandatory,\" which directly answers whether the player is forced to attack.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-031",
+   "condition": "closed_book",
+   "question": "Is there a Standby Phase in this game?",
+   "query_type": "simplification",
+   "reference": "No. The Standby Phase is skipped because no card in the two decks uses it.",
+   "relevant": [
+    "R-TRN-01",
+    "R-DIF-01"
+   ],
+   "read": [],
+   "answer": "Yes, there is a Standby Phase in this game. It occurs after the Draw Phase and before the Main Phase 1.",
+   "cited": [],
+   "answer_tokens": 27,
+   "prompt_tokens": 75,
+   "correctness": {
+    "reason": "The answer directly contradicts R-TRN-01 and the reference, which state the Standby Phase is skipped.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-031",
+   "condition": "rag",
+   "question": "Is there a Standby Phase in this game?",
+   "query_type": "simplification",
+   "reference": "No. The Standby Phase is skipped because no card in the two decks uses it.",
+   "relevant": [
+    "R-TRN-01",
+    "R-DIF-01"
+   ],
+   "read": [
+    "R-TRN-01",
+    "R-DIF-01"
+   ],
+   "answer": "No. [R-TRN-01] [R-DIF-01]",
+   "cited": [
+    "R-DIF-01",
+    "R-TRN-01"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 545,
+   "correctness": {
+    "reason": "The answer correctly states \"No,\" which matches the reference answer, and does not contradict any rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-TRN-01] and [R-DIF-01] explicitly state that the Standby Phase is skipped or not present in the game.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-031",
+   "condition": "gold",
+   "question": "Is there a Standby Phase in this game?",
+   "query_type": "simplification",
+   "reference": "No. The Standby Phase is skipped because no card in the two decks uses it.",
+   "relevant": [
+    "R-TRN-01",
+    "R-DIF-01"
+   ],
+   "read": [
+    "R-TRN-01",
+    "R-DIF-01"
+   ],
+   "answer": "No. [R-TRN-01] [R-DIF-01]",
+   "cited": [
+    "R-DIF-01",
+    "R-TRN-01"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 545,
+   "correctness": {
+    "reason": "The answer \"No.\" matches the reference answer and is consistent with R-TRN-01 and R-DIF-01, which state the Standby Phase is skipped.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-TRN-01] and [R-DIF-01] explicitly state that the Standby Phase is skipped/removed from the game.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-032",
+   "condition": "closed_book",
+   "question": "What can I still do after my Battle Phase is over?",
+   "query_type": "turn",
+   "reference": "In Main Phase 2 you can do the same actions as in Main Phase 1, except actions already used once this turn.",
+   "relevant": [
+    "R-TRN-05"
+   ],
+   "read": [],
+   "answer": "After your Battle Phase ends, you can still enter your End Phase, where you can activate certain card effects and perform end-of-turn actions. You can also choose to end your turn immediately.",
+   "cited": [],
+   "answer_tokens": 39,
+   "prompt_tokens": 77,
+   "correctness": {
+    "reason": "The answer incorrectly identifies the End Phase as what follows the Battle Phase, omitting Main Phase 2 which is the correct next phase according to the reference.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-032",
+   "condition": "rag",
+   "question": "What can I still do after my Battle Phase is over?",
+   "query_type": "turn",
+   "reference": "In Main Phase 2 you can do the same actions as in Main Phase 1, except actions already used once this turn.",
+   "relevant": [
+    "R-TRN-05"
+   ],
+   "read": [
+    "R-TRP-03",
+    "R-TRN-04"
+   ],
+   "answer": "After your Battle Phase is over, you can proceed to Main Phase 2 or end your turn [R-TRN-04].",
+   "cited": [
+    "R-TRN-04"
+   ],
+   "answer_tokens": 28,
+   "prompt_tokens": 442,
+   "correctness": {
+    "reason": "The answer correctly notes that Main Phase 2 follows the Battle Phase, but it omits the reference's main point about which actions are available in Main Phase 2 (the same as Main Phase 1 except once-per-turn actions).",
+    "grade": "partial"
+   },
+   "faithfulness": {
+    "reason": "Section R-TRN-04 states that the Battle Phase is optional and can be skipped to go straight to Main Phase 2 or end the turn, which directly implies that after conducting the Battle Phase the turn player proceeds to Main Phase 2 or ends the turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-032",
+   "condition": "gold",
+   "question": "What can I still do after my Battle Phase is over?",
+   "query_type": "turn",
+   "reference": "In Main Phase 2 you can do the same actions as in Main Phase 1, except actions already used once this turn.",
+   "relevant": [
+    "R-TRN-05"
+   ],
+   "read": [
+    "R-TRN-05"
+   ],
+   "answer": "You can perform the same actions as in Main Phase 1, except Normal Summoning/Setting another monster or changing the battle position of a monster that attacked. [R-TRN-05]",
+   "cited": [
+    "R-TRN-05"
+   ],
+   "answer_tokens": 42,
+   "prompt_tokens": 232,
+   "correctness": {
+    "reason": "The answer correctly states that Main Phase 2 allows the same actions as Main Phase 1 except for actions already used once that turn, and the specific examples provided (Normal Summoning/Setting and changing battle position of an attacking monster) accurately reflect the exceptions listed in the rule section without contradicting the reference.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately reflects all three points in [R-TRN-05]: that Main Phase 2 allows the same actions as Main Phase 1, that Normal Summoning/Setting is restricted if already done in Main Phase 1, and that a monster that attacked cannot change battle position in Main Phase 2.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-033",
+   "condition": "closed_book",
+   "question": "If I didn't summon anything in Main Phase 1, can I still summon in Main Phase 2?",
+   "query_type": "turn",
+   "reference": "Yes. The once-per-turn Normal Summon can be used in either Main Phase.",
+   "relevant": [
+    "R-TRN-05",
+    "R-SUM-01"
+   ],
+   "read": [],
+   "answer": "Yes, you can still summon in Main Phase 2. Each Main Phase allows one Normal Summon or Set per turn, but you can only use one total.",
+   "cited": [],
+   "answer_tokens": 34,
+   "prompt_tokens": 87,
+   "correctness": {
+    "reason": "The answer correctly states that a Normal Summon is still available in Main Phase 2 if none was used in Main Phase 1, and correctly notes the once-per-turn total limit.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-033",
+   "condition": "rag",
+   "question": "If I didn't summon anything in Main Phase 1, can I still summon in Main Phase 2?",
+   "query_type": "turn",
+   "reference": "Yes. The once-per-turn Normal Summon can be used in either Main Phase.",
+   "relevant": [
+    "R-TRN-05",
+    "R-SUM-01"
+   ],
+   "read": [
+    "R-TRN-05",
+    "R-TRN-03"
+   ],
+   "answer": "Yes, you can Normal Summon or Set a monster in Main Phase 2 if you didn't in Main Phase 1 [R-TRN-05].",
+   "cited": [
+    "R-TRN-05"
+   ],
+   "answer_tokens": 34,
+   "prompt_tokens": 336,
+   "correctness": {
+    "reason": "The answer correctly states that the once-per-turn Normal Summon can be used in Main Phase 2 if not used in Main Phase 1, which aligns with both rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "R-TRN-05 explicitly states that Main Phase 2 allows the same actions as Main Phase 1 and that the once-per-turn Normal Summon/Set restriction only applies if a monster was Normal Summoned or Set in Main Phase 1, directly supporting the answer that you can summon in Main Phase 2 if you didn't in Main Phase 1.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-033",
+   "condition": "gold",
+   "question": "If I didn't summon anything in Main Phase 1, can I still summon in Main Phase 2?",
+   "query_type": "turn",
+   "reference": "Yes. The once-per-turn Normal Summon can be used in either Main Phase.",
+   "relevant": [
+    "R-TRN-05",
+    "R-SUM-01"
+   ],
+   "read": [
+    "R-TRN-05",
+    "R-SUM-01"
+   ],
+   "answer": "Yes, you can Normal Summon in Main Phase 2 if you didn't in Main Phase 1. [R-SUM-01] [R-TRN-05]",
+   "cited": [
+    "R-SUM-01",
+    "R-TRN-05"
+   ],
+   "answer_tokens": 39,
+   "prompt_tokens": 346,
+   "correctness": {
+    "reason": "The answer correctly states that the once-per-turn Normal Summon can be used in Main Phase 2 if it wasn't used in Main Phase 1, which aligns with the reference answer and the rule sections indicating Main Phase 2 allows the same actions as Main Phase 1 with the once-per-turn limit applying across both phases.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "R-TRN-05 explicitly states that the once-per-turn restriction prevents a second Normal Summon in Main Phase 2 only if one was already performed in Main Phase 1, and R-SUM-01 confirms the limit is once per turn total, so the summon remains available in Main Phase 2 if unused in Main Phase 1.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-035",
+   "condition": "closed_book",
+   "question": "Can I play a spell in the middle of the Battle Phase to save my monster?",
+   "query_type": "spell",
+   "reference": "No. Spells can never be activated during the Battle Phase.",
+   "relevant": [
+    "R-SPL-01"
+   ],
+   "read": [],
+   "answer": "No, you cannot play Spell cards during the Battle Phase unless they are Quick-Play Spells or can be activated from the hand. Normal Spell cards can only be played in Main Phase 1 or 2.",
+   "cited": [],
+   "answer_tokens": 44,
+   "prompt_tokens": 82,
+   "correctness": {
+    "reason": "The answer incorrectly claims that Quick-Play Spells can be activated during the Battle Phase, which directly contradicts the rule section stating that Spells can never be activated during the Battle Phase.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-035",
+   "condition": "rag",
+   "question": "Can I play a spell in the middle of the Battle Phase to save my monster?",
+   "query_type": "spell",
+   "reference": "No. Spells can never be activated during the Battle Phase.",
+   "relevant": [
+    "R-SPL-01"
+   ],
+   "read": [
+    "R-TRN-03",
+    "R-EFF-02"
+   ],
+   "answer": "No. Spells can only be activated in Main Phase 1 or 2 [R-TRN-03].",
+   "cited": [
+    "R-TRN-03"
+   ],
+   "answer_tokens": 25,
+   "prompt_tokens": 368,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately explains that spells can only be activated in Main Phase 1 or 2, which aligns with rule R-SPL-01 stating spells can never be activated during the Battle Phase.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The section [R-TRN-03] supports that Spell cards are activated in Main Phase 1 and implies they are not activated in the Battle Phase, but it does not mention Main Phase 2, so the claim that spells can be activated in 'Main Phase 1 or 2' is not fully supported by the provided text.",
+    "grade": "partly"
+   }
+  },
+  {
+   "qid": "rq-035",
+   "condition": "gold",
+   "question": "Can I play a spell in the middle of the Battle Phase to save my monster?",
+   "query_type": "spell",
+   "reference": "No. Spells can never be activated during the Battle Phase.",
+   "relevant": [
+    "R-SPL-01"
+   ],
+   "read": [
+    "R-SPL-01"
+   ],
+   "answer": "No. Spells can only be activated during your own Main Phase 1 or Main Phase 2 [R-SPL-01].",
+   "cited": [
+    "R-SPL-01"
+   ],
+   "answer_tokens": 29,
+   "prompt_tokens": 235,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately explains that Spells can only be activated during the controller's own Main Phase 1 or Main Phase 2, which directly aligns with rule section R-SPL-01 stating they can never be activated during the Battle Phase.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that spells cannot be activated during the Battle Phase and can only be activated during Main Phase 1 or 2, which directly matches the rule section stating spells are 'never during the Battle Phase' and only during 'Main Phase 1 or Main Phase 2.'",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-036",
+   "condition": "closed_book",
+   "question": "If I set a spell face-down, do I have to wait until my next turn to use it?",
+   "query_type": "spell",
+   "reference": "No. A Set Spell can be activated during the Main Phase of the same turn it was Set.",
+   "relevant": [
+    "R-SPL-03"
+   ],
+   "read": [],
+   "answer": "No, you can activate a Set Spell on the same turn it was Set, but only during your next Spell Speed 2 opportunity (e.g., your next turn or in response to certain actions).",
+   "cited": [],
+   "answer_tokens": 41,
+   "prompt_tokens": 86,
+   "correctness": {
+    "reason": "The main answer correctly states that a Set Spell can be activated on the same turn it was Set, but the additional claim that this requires a 'Spell Speed 2 opportunity' or the 'next turn' contradicts the rule sections, which state it can be activated during the Main Phase of the same turn.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-036",
+   "condition": "rag",
+   "question": "If I set a spell face-down, do I have to wait until my next turn to use it?",
+   "query_type": "spell",
+   "reference": "No. A Set Spell can be activated during the Main Phase of the same turn it was Set.",
+   "relevant": [
+    "R-SPL-03"
+   ],
+   "read": [
+    "R-SPL-03",
+    "R-TRP-01"
+   ],
+   "answer": "No, a Set Spell can be activated on the same turn it was Set [R-SPL-03].",
+   "cited": [
+    "R-SPL-03"
+   ],
+   "answer_tokens": 24,
+   "prompt_tokens": 310,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and confirms that a Set Spell can be activated on the same turn it was Set, matching the reference answer and rule section [R-SPL-03] without contradiction.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that a Set Spell can be activated on the same turn it was Set, which is explicitly stated in section [R-SPL-03].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-036",
+   "condition": "gold",
+   "question": "If I set a spell face-down, do I have to wait until my next turn to use it?",
+   "query_type": "spell",
+   "reference": "No. A Set Spell can be activated during the Main Phase of the same turn it was Set.",
+   "relevant": [
+    "R-SPL-03"
+   ],
+   "read": [
+    "R-SPL-03"
+   ],
+   "answer": "No, you can activate it on the same turn it was Set [R-SPL-03].",
+   "cited": [
+    "R-SPL-03"
+   ],
+   "answer_tokens": 22,
+   "prompt_tokens": 224,
+   "correctness": {
+    "reason": "The answer correctly states that a Set Spell can be activated on the same turn it was Set, which matches the reference answer and rule section [R-SPL-03] without any contradictions.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that a Set Spell can be activated during the Main Phase on the same turn it was Set, which directly supports the answer that you do not have to wait until your next turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-037",
+   "condition": "closed_book",
+   "question": "Can I activate Dark Hole when the field is empty?",
+   "query_type": "spell",
+   "reference": "No. Dark Hole needs at least one monster on the field.",
+   "relevant": [
+    "R-SPL-02",
+    "R-EFF-01"
+   ],
+   "read": [],
+   "answer": "Yes, you can activate Dark Hole when the field is empty. It will simply resolve with no effect.",
+   "cited": [],
+   "answer_tokens": 22,
+   "prompt_tokens": 76,
+   "correctness": {
+    "reason": "The answer directly contradicts the reference answer and both rule sections, which explicitly state that Dark Hole cannot be activated when there are no monsters on the field.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-037",
+   "condition": "rag",
+   "question": "Can I activate Dark Hole when the field is empty?",
+   "query_type": "spell",
+   "reference": "No. Dark Hole needs at least one monster on the field.",
+   "relevant": [
+    "R-SPL-02",
+    "R-EFF-01"
+   ],
+   "read": [
+    "R-EFF-01",
+    "R-SPL-02"
+   ],
+   "answer": "No. [R-SPL-02]",
+   "cited": [
+    "R-SPL-02"
+   ],
+   "answer_tokens": 11,
+   "prompt_tokens": 289,
+   "correctness": {
+    "reason": "The answer 'No.' matches the reference answer and is supported by rule sections R-EFF-01 and R-SPL-02, which both state that Dark Hole cannot be activated when there are no monsters on the field.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that Dark Hole cannot be activated when the field is empty, which is explicitly stated in [R-SPL-02] (\"Dark Hole cannot be activated if there are no monsters on the field\") and also required by [R-EFF-01] (\"only if at least one monster is on the field\").",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-037",
+   "condition": "gold",
+   "question": "Can I activate Dark Hole when the field is empty?",
+   "query_type": "spell",
+   "reference": "No. Dark Hole needs at least one monster on the field.",
+   "relevant": [
+    "R-SPL-02",
+    "R-EFF-01"
+   ],
+   "read": [
+    "R-SPL-02",
+    "R-EFF-01"
+   ],
+   "answer": "No. [R-SPL-02] [R-EFF-01]",
+   "cited": [
+    "R-EFF-01",
+    "R-SPL-02"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 289,
+   "correctness": {
+    "reason": "The answer 'No.' matches the reference answer and is consistent with both rule sections, which state Dark Hole cannot be activated without at least one monster on the field.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-SPL-02] and [R-EFF-01] explicitly state that Dark Hole cannot be activated when there are no monsters on the field (empty field).",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-038",
+   "condition": "closed_book",
+   "question": "Can Mystical Space Typhoon be used on my opponent's turn like in the real game?",
+   "query_type": "simplification",
+   "reference": "No. In this game Quick-Play Spells are played like Normal Spells, only in your own Main Phase.",
+   "relevant": [
+    "R-SPL-04",
+    "R-EFF-07"
+   ],
+   "read": [],
+   "answer": "No. In this simplified version, Quick-Play Spells like Mystical Space Typhoon can only be activated on your own turn.",
+   "cited": [],
+   "answer_tokens": 28,
+   "prompt_tokens": 84,
+   "correctness": {
+    "reason": "The answer correctly states that Mystical Space Typhoon cannot be used on the opponent's turn, matching the rule that Quick-Play Spells are only played during your own Main Phase in this simplified version.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-038",
+   "condition": "rag",
+   "question": "Can Mystical Space Typhoon be used on my opponent's turn like in the real game?",
+   "query_type": "simplification",
+   "reference": "No. In this game Quick-Play Spells are played like Normal Spells, only in your own Main Phase.",
+   "relevant": [
+    "R-SPL-04",
+    "R-EFF-07"
+   ],
+   "read": [
+    "R-SPL-04",
+    "R-EFF-07"
+   ],
+   "answer": "No. In this simplified version, Mystical Space Typhoon can only be used during your own Main Phase [R-SPL-04][R-EFF-07].",
+   "cited": [
+    "R-EFF-07",
+    "R-SPL-04"
+   ],
+   "answer_tokens": 37,
+   "prompt_tokens": 372,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately explains that Mystical Space Typhoon can only be used during the player's own Main Phase, which matches the reference answer and rule sections R-SPL-04 and R-EFF-07.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both R-SPL-04 and R-EFF-07 explicitly state that in this simplified version, Mystical Space Typhoon (as a Quick-Play Spell) can only be used during your own Main Phase, directly contradicting the possibility of using it on the opponent's turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-038",
+   "condition": "gold",
+   "question": "Can Mystical Space Typhoon be used on my opponent's turn like in the real game?",
+   "query_type": "simplification",
+   "reference": "No. In this game Quick-Play Spells are played like Normal Spells, only in your own Main Phase.",
+   "relevant": [
+    "R-SPL-04",
+    "R-EFF-07"
+   ],
+   "read": [
+    "R-SPL-04",
+    "R-EFF-07"
+   ],
+   "answer": "No. In this simplified version, Mystical Space Typhoon can only be used during your own Main Phase [R-SPL-04][R-EFF-07].",
+   "cited": [
+    "R-EFF-07",
+    "R-SPL-04"
+   ],
+   "answer_tokens": 37,
+   "prompt_tokens": 372,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately explains that Mystical Space Typhoon can only be used during the player's own Main Phase in this simplified version, which matches the reference answer and rule sections R-SPL-04 and R-EFF-07.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both R-SPL-04 and R-EFF-07 explicitly state that in this simplified version, Mystical Space Typhoon (as a Quick-Play Spell) can only be used during your own Main Phase, not on the opponent's turn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-039",
+   "condition": "closed_book",
+   "question": "Can I use a trap straight from my hand?",
+   "query_type": "trap",
+   "reference": "No. A Trap must first be Set face-down in a Spell & Trap Zone.",
+   "relevant": [
+    "R-TRP-01"
+   ],
+   "read": [],
+   "answer": "No. Traps must be Set face-down on the field before they can be activated.",
+   "cited": [],
+   "answer_tokens": 19,
+   "prompt_tokens": 75,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that traps must be Set face-down before activation, matching the reference answer without contradicting any rule sections.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-039",
+   "condition": "rag",
+   "question": "Can I use a trap straight from my hand?",
+   "query_type": "trap",
+   "reference": "No. A Trap must first be Set face-down in a Spell & Trap Zone.",
+   "relevant": [
+    "R-TRP-01"
+   ],
+   "read": [
+    "R-TRP-01",
+    "R-FLD-03"
+   ],
+   "answer": "No. Traps must be Set first [R-TRP-01].",
+   "cited": [
+    "R-TRP-01"
+   ],
+   "answer_tokens": 17,
+   "prompt_tokens": 315,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and that traps must be Set first, which matches the reference answer and rule section without any contradiction, even though it is more concise.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Rule section R-TRP-01 explicitly states that a Trap card cannot be activated from the hand and must first be Set, which directly supports the answer that traps cannot be used straight from the hand.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-039",
+   "condition": "gold",
+   "question": "Can I use a trap straight from my hand?",
+   "query_type": "trap",
+   "reference": "No. A Trap must first be Set face-down in a Spell & Trap Zone.",
+   "relevant": [
+    "R-TRP-01"
+   ],
+   "read": [
+    "R-TRP-01"
+   ],
+   "answer": "No. Traps must be Set first [R-TRP-01].",
+   "cited": [
+    "R-TRP-01"
+   ],
+   "answer_tokens": 17,
+   "prompt_tokens": 208,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and that traps must be Set first, which matches the reference answer and rule section without any contradiction, even though it is more concise.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that a Trap card cannot be activated from the hand and must be Set first, which directly supports the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-042",
+   "condition": "closed_book",
+   "question": "Are there chains in this version of the game?",
+   "query_type": "simplification",
+   "reference": "No. Chains are replaced by a single response window for the non-turn player.",
+   "relevant": [
+    "R-TRP-02",
+    "R-DIF-01"
+   ],
+   "read": [],
+   "answer": "No, there are no chains in this simplified version. Cards and effects resolve immediately when activated.",
+   "cited": [],
+   "answer_tokens": 20,
+   "prompt_tokens": 75,
+   "correctness": {
+    "reason": "The main answer correctly states there are no chains, but the additional claim that cards and effects resolve immediately contradicts the response window mechanic described in R-TRP-02, where the non-turn player gets a window to activate Traps after summons and attacks.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-042",
+   "condition": "rag",
+   "question": "Are there chains in this version of the game?",
+   "query_type": "simplification",
+   "reference": "No. Chains are replaced by a single response window for the non-turn player.",
+   "relevant": [
+    "R-TRP-02",
+    "R-DIF-01"
+   ],
+   "read": [
+    "R-TRP-02",
+    "R-DIF-01"
+   ],
+   "answer": "No, there are no chains in this version of the game [R-DIF-01][R-TRP-02].",
+   "cited": [
+    "R-DIF-01",
+    "R-TRP-02"
+   ],
+   "answer_tokens": 28,
+   "prompt_tokens": 580,
+   "correctness": {
+    "reason": "The answer correctly states there are no chains, matching the reference answer and rule sections R-TRP-02 and R-DIF-01 which explicitly state the game has no chains.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-TRP-02] and [R-DIF-01] explicitly state that this version of the game has no chains.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-042",
+   "condition": "gold",
+   "question": "Are there chains in this version of the game?",
+   "query_type": "simplification",
+   "reference": "No. Chains are replaced by a single response window for the non-turn player.",
+   "relevant": [
+    "R-TRP-02",
+    "R-DIF-01"
+   ],
+   "read": [
+    "R-TRP-02",
+    "R-DIF-01"
+   ],
+   "answer": "No, there are no chains in this version of the game [R-DIF-01, R-TRP-02].",
+   "cited": [
+    "R-DIF-01",
+    "R-TRP-02"
+   ],
+   "answer_tokens": 28,
+   "prompt_tokens": 580,
+   "correctness": {
+    "reason": "The answer correctly states that there are no chains, matching the reference answer, and does not contradict any rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-TRP-02] and [R-DIF-01] explicitly state that this game has no chains, directly supporting the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-044",
+   "condition": "closed_book",
+   "question": "Which of my traps can I use when the opponent declares an attack?",
+   "query_type": "trap",
+   "reference": "Waboku, Just Desserts, Reinforcements, Castle Walls and Two-Pronged Attack, if their conditions are met; not Trap Hole.",
+   "relevant": [
+    "R-TRP-04"
+   ],
+   "read": [],
+   "answer": "You can use any Quick-Play Spell/Trap cards or Counter Trap cards. Normal Trap cards can also be activated in response to an attack.",
+   "cited": [],
+   "answer_tokens": 30,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer fails to identify the specific traps (Waboku, Just Desserts, Reinforcements, Castle Walls, Two-Pronged Attack) that can be used during the attack window and incorrectly claims Normal Trap cards can be activated in response to an attack, contradicting the rule that Trap Hole is summon window only.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-044",
+   "condition": "rag",
+   "question": "Which of my traps can I use when the opponent declares an attack?",
+   "query_type": "trap",
+   "reference": "Waboku, Just Desserts, Reinforcements, Castle Walls and Two-Pronged Attack, if their conditions are met; not Trap Hole.",
+   "relevant": [
+    "R-TRP-04"
+   ],
+   "read": [
+    "R-EFF-14",
+    "R-BAT-02"
+   ],
+   "answer": "The rule sections provided do not contain the answer.",
+   "cited": [],
+   "answer_tokens": 11,
+   "prompt_tokens": 324,
+   "correctness": {
+    "reason": "The answer incorrectly claims the rule sections do not contain the information when they explicitly state which traps fit the attack window, directly contradicting the reference answer.",
+    "grade": "wrong"
+   },
+   "faithfulness": {
+    "reason": "The sections describe Two-Pronged Attack's timing as 'any response window' and mention an attack window after declaration, but do not explicitly state which traps can be used specifically when the opponent declares an attack.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-044",
+   "condition": "gold",
+   "question": "Which of my traps can I use when the opponent declares an attack?",
+   "query_type": "trap",
+   "reference": "Waboku, Just Desserts, Reinforcements, Castle Walls and Two-Pronged Attack, if their conditions are met; not Trap Hole.",
+   "relevant": [
+    "R-TRP-04"
+   ],
+   "read": [
+    "R-TRP-04"
+   ],
+   "answer": "Waboku, Just Desserts, Reinforcements, Castle Walls, and Two-Pronged Attack can be used. [R-TRP-04]",
+   "cited": [
+    "R-TRP-04"
+   ],
+   "answer_tokens": 34,
+   "prompt_tokens": 219,
+   "correctness": {
+    "reason": "The answer correctly lists Waboku and the four either-window traps (Just Desserts, Reinforcements, Castle Walls, Two-Pronged Attack) as usable during the attack window and correctly omits Trap Hole, matching the reference answer.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly identifies Waboku as usable in the attack window and the four other traps as usable in either window, while properly excluding Trap Hole which is restricted to the summon window, all as stated in [R-TRP-04].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-046",
+   "condition": "closed_book",
+   "question": "My opponent revived a monster with Monster Reborn. Can I respond with Trap Hole?",
+   "query_type": "card_effect",
+   "reference": "No. A Special Summon does not open a summon window, so Trap Hole cannot respond.",
+   "relevant": [
+    "R-EFF-09",
+    "R-SUM-05"
+   ],
+   "read": [],
+   "answer": "Yes, you can. Trap Hole can be activated in response to a Special Summon like Monster Reborn's effect.",
+   "cited": [],
+   "answer_tokens": 25,
+   "prompt_tokens": 82,
+   "correctness": {
+    "reason": "The answer claims Trap Hole can respond to a Special Summon, which directly contradicts the reference answer and rule sections [R-EFF-09] and [R-SUM-05] that explicitly state Trap Hole cannot respond to Special Summons.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-046",
+   "condition": "rag",
+   "question": "My opponent revived a monster with Monster Reborn. Can I respond with Trap Hole?",
+   "query_type": "card_effect",
+   "reference": "No. A Special Summon does not open a summon window, so Trap Hole cannot respond.",
+   "relevant": [
+    "R-EFF-09",
+    "R-SUM-05"
+   ],
+   "read": [
+    "R-EFF-02",
+    "R-EFF-09"
+   ],
+   "answer": "No. Trap Hole cannot respond to a Special Summon such as Monster Reborn [R-EFF-02][R-EFF-09].",
+   "cited": [
+    "R-EFF-02",
+    "R-EFF-09"
+   ],
+   "answer_tokens": 32,
+   "prompt_tokens": 373,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that Trap Hole cannot respond to a Special Summon such as Monster Reborn, which matches the reference answer and is directly supported by rules R-EFF-09 and R-SUM-05.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-EFF-02] and [R-EFF-09] explicitly state that Trap Hole cannot respond to a Special Summon such as Monster Reborn.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-046",
+   "condition": "gold",
+   "question": "My opponent revived a monster with Monster Reborn. Can I respond with Trap Hole?",
+   "query_type": "card_effect",
+   "reference": "No. A Special Summon does not open a summon window, so Trap Hole cannot respond.",
+   "relevant": [
+    "R-EFF-09",
+    "R-SUM-05"
+   ],
+   "read": [
+    "R-EFF-09",
+    "R-SUM-05"
+   ],
+   "answer": "No. Trap Hole cannot respond to a Special Summon [R-EFF-09][R-SUM-05].",
+   "cited": [
+    "R-EFF-09",
+    "R-SUM-05"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 414,
+   "correctness": {
+    "reason": "The answer correctly states that Trap Hole cannot respond to a Special Summon like Monster Reborn, which matches the reference answer and rule sections [R-EFF-09] and [R-SUM-05].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-EFF-09] and [R-SUM-05] explicitly state that Trap Hole cannot respond to a Special Summon, and [R-SUM-05] identifies Monster Reborn as a Special Summon.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-047",
+   "condition": "closed_book",
+   "question": "Does Waboku protect me from Just Desserts?",
+   "query_type": "card_effect",
+   "reference": "No. Waboku only stops battle damage; Just Desserts inflicts effect damage.",
+   "relevant": [
+    "R-EFF-13",
+    "R-EFF-10",
+    "R-DMG-01"
+   ],
+   "read": [],
+   "answer": "No. Just Desserts inflicts damage directly, not as a result of battle, so Waboku does not prevent it.",
+   "cited": [],
+   "answer_tokens": 28,
+   "prompt_tokens": 76,
+   "correctness": {
+    "reason": "The answer correctly states \"No\" and accurately explains that Just Desserts inflicts effect damage (direct damage) rather than battle damage, which Waboku does not prevent, consistent with R-EFF-13, R-EFF-10, and R-DMG-01.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-047",
+   "condition": "rag",
+   "question": "Does Waboku protect me from Just Desserts?",
+   "query_type": "card_effect",
+   "reference": "No. Waboku only stops battle damage; Just Desserts inflicts effect damage.",
+   "relevant": [
+    "R-EFF-13",
+    "R-EFF-10",
+    "R-DMG-01"
+   ],
+   "read": [
+    "R-EFF-10",
+    "R-DMG-01"
+   ],
+   "answer": "No, Waboku does not protect you from Just Desserts. [R-EFF-10] [R-DMG-01]",
+   "cited": [
+    "R-DMG-01",
+    "R-EFF-10"
+   ],
+   "answer_tokens": 31,
+   "prompt_tokens": 284,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and affirms that Waboku does not protect against Just Desserts, matching the reference answer without contradicting any rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-EFF-10] and [R-DMG-01] explicitly state that Just Desserts deals effect damage and that Waboku only prevents battle damage, directly supporting the answer that Waboku does not protect against it.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-047",
+   "condition": "gold",
+   "question": "Does Waboku protect me from Just Desserts?",
+   "query_type": "card_effect",
+   "reference": "No. Waboku only stops battle damage; Just Desserts inflicts effect damage.",
+   "relevant": [
+    "R-EFF-13",
+    "R-EFF-10",
+    "R-DMG-01"
+   ],
+   "read": [
+    "R-EFF-13",
+    "R-EFF-10",
+    "R-DMG-01"
+   ],
+   "answer": "No. Waboku only prevents battle damage, and Just Desserts inflicts effect damage [R-EFF-10][R-DMG-01].",
+   "cited": [
+    "R-DMG-01",
+    "R-EFF-10"
+   ],
+   "answer_tokens": 35,
+   "prompt_tokens": 358,
+   "correctness": {
+    "reason": "The answer correctly states that Waboku does not protect against Just Desserts because Waboku only prevents battle damage while Just Desserts inflicts effect damage, which matches the reference answer and is consistent with rule sections R-EFF-13, R-EFF-10, and R-DMG-01.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that Waboku does not protect against Just Desserts because Waboku only prevents battle damage while Just Desserts inflicts effect damage, which is explicitly stated in R-EFF-13, R-EFF-10, and R-DMG-01.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-048",
+   "condition": "closed_book",
+   "question": "How much damage does Just Desserts deal if my opponent has three monsters?",
+   "query_type": "card_effect",
+   "reference": "1500 damage: 500 for each monster the opponent controls.",
+   "relevant": [
+    "R-EFF-10"
+   ],
+   "read": [],
+   "answer": "Just Desserts deals 300 damage for each monster your opponent controls, so 900 damage in this case.",
+   "cited": [],
+   "answer_tokens": 27,
+   "prompt_tokens": 80,
+   "correctness": {
+    "reason": "The answer incorrectly states 300 damage per monster instead of the 500 specified in rule section [R-EFF-10], resulting in a wrong total of 900 instead of 1500.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-048",
+   "condition": "rag",
+   "question": "How much damage does Just Desserts deal if my opponent has three monsters?",
+   "query_type": "card_effect",
+   "reference": "1500 damage: 500 for each monster the opponent controls.",
+   "relevant": [
+    "R-EFF-10"
+   ],
+   "read": [
+    "R-EFF-10",
+    "R-DMG-01"
+   ],
+   "answer": "Just Desserts deals 1500 damage (500 × 3). [R-EFF-10]",
+   "cited": [
+    "R-EFF-10"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 288,
+   "correctness": {
+    "reason": "The answer correctly states 1500 damage (500 × 3 monsters), which matches the reference answer and the rule that Just Desserts deals 500 damage per monster the opponent controls.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Rule [R-EFF-10] explicitly states Just Desserts inflicts 500 damage for each monster the opponent controls, so the calculation of 1500 damage for three monsters is directly supported.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-048",
+   "condition": "gold",
+   "question": "How much damage does Just Desserts deal if my opponent has three monsters?",
+   "query_type": "card_effect",
+   "reference": "1500 damage: 500 for each monster the opponent controls.",
+   "relevant": [
+    "R-EFF-10"
+   ],
+   "read": [
+    "R-EFF-10"
+   ],
+   "answer": "Just Desserts deals 1500 damage. [R-EFF-10]",
+   "cited": [
+    "R-EFF-10"
+   ],
+   "answer_tokens": 20,
+   "prompt_tokens": 199,
+   "correctness": {
+    "reason": "The answer correctly states 1500 damage, matching the reference calculation of 500 damage per monster for three monsters, and contains no contradictions to the rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule states the card inflicts 500 damage for each monster the opponent controls, so with three monsters the total is 1500 damage, exactly as stated in the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-050",
+   "condition": "closed_book",
+   "question": "Is there a maximum to how many life points I can have with Dian Keto?",
+   "query_type": "card_effect",
+   "reference": "No. Dian Keto gives 1000 LP and LP can go above 8000.",
+   "relevant": [
+    "R-EFF-04",
+    "R-DMG-02"
+   ],
+   "read": [],
+   "answer": "Yes, the maximum Life Points you can have is 9999. Dian Keto's effect allows you to gain Life Points, but the game's rules cap it at 9999.",
+   "cited": [],
+   "answer_tokens": 44,
+   "prompt_tokens": 83,
+   "correctness": {
+    "reason": "The answer claims there is a maximum of 9999 LP, but the rule sections explicitly state there is no maximum and LP can go above 8000, directly contradicting the reference answer.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-050",
+   "condition": "rag",
+   "question": "Is there a maximum to how many life points I can have with Dian Keto?",
+   "query_type": "card_effect",
+   "reference": "No. Dian Keto gives 1000 LP and LP can go above 8000.",
+   "relevant": [
+    "R-EFF-04",
+    "R-DMG-02"
+   ],
+   "read": [
+    "R-DMG-02",
+    "R-EFF-04"
+   ],
+   "answer": "No, there is no maximum LP. [R-DMG-02] [R-EFF-04]",
+   "cited": [
+    "R-DMG-02",
+    "R-EFF-04"
+   ],
+   "answer_tokens": 25,
+   "prompt_tokens": 275,
+   "correctness": {
+    "reason": "The answer correctly states there is no maximum LP, matching the reference answer and the rule sections which explicitly state there is no maximum and LP can go above 8000.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-DMG-02] and [R-EFF-04] explicitly state that there is no maximum LP and that LP can go above 8000.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-050",
+   "condition": "gold",
+   "question": "Is there a maximum to how many life points I can have with Dian Keto?",
+   "query_type": "card_effect",
+   "reference": "No. Dian Keto gives 1000 LP and LP can go above 8000.",
+   "relevant": [
+    "R-EFF-04",
+    "R-DMG-02"
+   ],
+   "read": [
+    "R-EFF-04",
+    "R-DMG-02"
+   ],
+   "answer": "No, there is no maximum LP. [R-DMG-02]",
+   "cited": [
+    "R-DMG-02"
+   ],
+   "answer_tokens": 17,
+   "prompt_tokens": 275,
+   "correctness": {
+    "reason": "The answer correctly states there is no maximum LP, which matches the reference answer and the rule sections stating LP can go above 8000 with no maximum.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that there is no maximum LP, which is directly supported by [R-DMG-02] which explicitly says \"there is no maximum, so LP can go above 8000\" and is also implied by [R-EFF-04] which notes LP can go above 8000.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-052",
+   "condition": "closed_book",
+   "question": "How can I get rid of my opponent's face-down trap before I summon?",
+   "query_type": "card_effect",
+   "reference": "With Mystical Space Typhoon (destroys any Set Spell or Trap) or Remove Trap (destroys a Set Trap).",
+   "relevant": [
+    "R-EFF-07",
+    "R-EFF-06"
+   ],
+   "read": [],
+   "answer": "Use a card effect that destroys or removes face-down spells/traps, like \"Mystical Space Typhoon\" or \"Heavy Storm\". Alternatively, attack with a monster that has an effect to destroy face-down cards.",
+   "cited": [],
+   "answer_tokens": 46,
+   "prompt_tokens": 81,
+   "correctness": {
+    "reason": "The answer correctly identifies Mystical Space Typhoon but omits Remove Trap, which the reference lists as a valid method, and substitutes unsupported alternatives like Heavy Storm.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-052",
+   "condition": "rag",
+   "question": "How can I get rid of my opponent's face-down trap before I summon?",
+   "query_type": "card_effect",
+   "reference": "With Mystical Space Typhoon (destroys any Set Spell or Trap) or Remove Trap (destroys a Set Trap).",
+   "relevant": [
+    "R-EFF-07",
+    "R-EFF-06"
+   ],
+   "read": [
+    "R-EFF-06",
+    "R-EFF-16"
+   ],
+   "answer": "You can use the Remove Trap Spell card during your Main Phase to target and destroy your opponent's Set Trap card [R-EFF-06].",
+   "cited": [
+    "R-EFF-06"
+   ],
+   "answer_tokens": 31,
+   "prompt_tokens": 416,
+   "correctness": {
+    "reason": "The answer correctly identifies Remove Trap as a valid method to destroy the opponent's Set Trap during the Main Phase, consistent with both the reference answer and rule R-EFF-06; mentioning only one of the two possible cards is acceptable as fewer details.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately reflects [R-EFF-06], which states that Remove Trap can be used during your Main Phase to target a Set card in the opponent's Spell & Trap Zones and destroy it if it is a Trap.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-052",
+   "condition": "gold",
+   "question": "How can I get rid of my opponent's face-down trap before I summon?",
+   "query_type": "card_effect",
+   "reference": "With Mystical Space Typhoon (destroys any Set Spell or Trap) or Remove Trap (destroys a Set Trap).",
+   "relevant": [
+    "R-EFF-07",
+    "R-EFF-06"
+   ],
+   "read": [
+    "R-EFF-07",
+    "R-EFF-06"
+   ],
+   "answer": "Use Mystical Space Typhoon during your Main Phase to target and destroy it [R-EFF-07].",
+   "cited": [
+    "R-EFF-07"
+   ],
+   "answer_tokens": 24,
+   "prompt_tokens": 393,
+   "correctness": {
+    "reason": "The answer correctly identifies Mystical Space Typhoon as a valid way to destroy a Set Trap during the Main Phase, matching the reference and rules; mentioning only one of the two listed options is acceptable as fewer details.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "R-EFF-07 explicitly states that Mystical Space Typhoon targets and destroys a Set Spell or Trap during your Main Phase and is 'the main way to remove a Set Trap such as Trap Hole before summoning,' directly supporting every part of the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-053",
+   "condition": "closed_book",
+   "question": "What does Giant Trunade do to the cards in the spell and trap zones?",
+   "query_type": "card_effect",
+   "reference": "It returns all other Spell and Trap cards on the field to their owners' hands.",
+   "relevant": [
+    "R-EFF-08"
+   ],
+   "read": [],
+   "answer": "Giant Trunade returns all Spell and Trap Cards on the field to their owners' hands.",
+   "cited": [],
+   "answer_tokens": 21,
+   "prompt_tokens": 82,
+   "correctness": {
+    "reason": "The answer correctly states that Spell and Trap cards are returned to their owners' hands, but omits the crucial 'other' qualifier from the reference, which distinguishes that Giant Trunade itself does not return to the hand but goes to the graveyard.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-053",
+   "condition": "rag",
+   "question": "What does Giant Trunade do to the cards in the spell and trap zones?",
+   "query_type": "card_effect",
+   "reference": "It returns all other Spell and Trap cards on the field to their owners' hands.",
+   "relevant": [
+    "R-EFF-08"
+   ],
+   "read": [
+    "R-EFF-08",
+    "R-FLD-03"
+   ],
+   "answer": "Giant Trunade returns all other Spell and Trap cards on the field to their owners' hands. [R-EFF-08]",
+   "cited": [
+    "R-EFF-08"
+   ],
+   "answer_tokens": 30,
+   "prompt_tokens": 357,
+   "correctness": {
+    "reason": "The answer accurately states that Giant Trunade returns all other Spell and Trap cards on the field to their owners' hands, matching the reference answer without contradicting any rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly reflects the effect stated in [R-EFF-08], which specifies that Giant Trunade returns all other Spell and Trap cards on the field to their owners' hands.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-053",
+   "condition": "gold",
+   "question": "What does Giant Trunade do to the cards in the spell and trap zones?",
+   "query_type": "card_effect",
+   "reference": "It returns all other Spell and Trap cards on the field to their owners' hands.",
+   "relevant": [
+    "R-EFF-08"
+   ],
+   "read": [
+    "R-EFF-08"
+   ],
+   "answer": "Giant Trunade returns all other Spell and Trap cards on the field to their owners' hands. [R-EFF-08]",
+   "cited": [
+    "R-EFF-08"
+   ],
+   "answer_tokens": 30,
+   "prompt_tokens": 250,
+   "correctness": {
+    "reason": "The answer accurately states that Giant Trunade returns all other Spell and Trap cards on the field to their owners' hands, matching the reference answer without contradicting any rule sections.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately states that Giant Trunade returns all other Spell and Trap cards on the field to their owners' hands, which directly matches the effect described in [R-EFF-08].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-055",
+   "condition": "closed_book",
+   "question": "Can Castle Walls protect a face-down monster?",
+   "query_type": "card_effect",
+   "reference": "No. Castle Walls targets a face-up monster, so it only helps a monster in face-up Defense Position.",
+   "relevant": [
+    "R-EFF-12"
+   ],
+   "read": [],
+   "answer": "No, Castle Walls cannot protect a face-down monster. It only prevents face-up monsters from being destroyed by battle.",
+   "cited": [],
+   "answer_tokens": 24,
+   "prompt_tokens": 74,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that Castle Walls only affects face-up monsters, which matches the reference answer and is consistent with the rule sections stating it targets face-up monsters and only helps face-up Defense Position monsters.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-055",
+   "condition": "rag",
+   "question": "Can Castle Walls protect a face-down monster?",
+   "query_type": "card_effect",
+   "reference": "No. Castle Walls targets a face-up monster, so it only helps a monster in face-up Defense Position.",
+   "relevant": [
+    "R-EFF-12"
+   ],
+   "read": [
+    "R-EFF-12",
+    "R-TRP-04"
+   ],
+   "answer": "No. Castle Walls can only target a face-up monster [R-EFF-12].",
+   "cited": [
+    "R-EFF-12"
+   ],
+   "answer_tokens": 20,
+   "prompt_tokens": 302,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that Castle Walls can only target a face-up monster, which matches the reference answer and is supported by the rule sections stating that a face-down monster cannot be targeted.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Section [R-EFF-12] explicitly states that Castle Walls targets '1 face-up monster' and directly says 'a face-down monster cannot be targeted,' so the answer is fully supported.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-055",
+   "condition": "gold",
+   "question": "Can Castle Walls protect a face-down monster?",
+   "query_type": "card_effect",
+   "reference": "No. Castle Walls targets a face-up monster, so it only helps a monster in face-up Defense Position.",
+   "relevant": [
+    "R-EFF-12"
+   ],
+   "read": [
+    "R-EFF-12"
+   ],
+   "answer": "No. Castle Walls cannot target a face-down monster [R-EFF-12].",
+   "cited": [
+    "R-EFF-12"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 209,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and explains that Castle Walls cannot target a face-down monster, which matches the rule that it targets a face-up monster and aligns with the reference answer.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that a face-down monster cannot be targeted, which directly supports the answer that Castle Walls cannot protect a face-down monster.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-056",
+   "condition": "closed_book",
+   "question": "What do I need on my side to use Two-Pronged Attack?",
+   "query_type": "card_effect",
+   "reference": "At least 2 monsters you control and at least 1 monster the opponent controls.",
+   "relevant": [
+    "R-EFF-14"
+   ],
+   "read": [],
+   "answer": "You need two monsters on your side of the field to use Two-Pronged Attack.",
+   "cited": [],
+   "answer_tokens": 19,
+   "prompt_tokens": 80,
+   "correctness": {
+    "reason": "The answer correctly states that you need two monsters on your side, but it omits the requirement that the opponent must control at least one monster, which is part of the reference answer.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-056",
+   "condition": "rag",
+   "question": "What do I need on my side to use Two-Pronged Attack?",
+   "query_type": "card_effect",
+   "reference": "At least 2 monsters you control and at least 1 monster the opponent controls.",
+   "relevant": [
+    "R-EFF-14"
+   ],
+   "read": [
+    "R-EFF-14",
+    "R-TRP-04"
+   ],
+   "answer": "You need to control at least 2 monsters. [R-EFF-14]",
+   "cited": [
+    "R-EFF-14"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 294,
+   "correctness": {
+    "reason": "The answer correctly states the requirement to control at least 2 monsters but omits the requirement that the opponent must control at least 1 monster.",
+    "grade": "partial"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that you need to control at least 2 monsters, which is explicitly stated in [R-EFF-14] under the 'When' condition: 'only if you control at least 2 monsters and your opponent controls at least 1.' Since the question asks specifically about what is needed 'on my side,' the answer accurately reflects the requirement for the player's own field.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-056",
+   "condition": "gold",
+   "question": "What do I need on my side to use Two-Pronged Attack?",
+   "query_type": "card_effect",
+   "reference": "At least 2 monsters you control and at least 1 monster the opponent controls.",
+   "relevant": [
+    "R-EFF-14"
+   ],
+   "read": [
+    "R-EFF-14"
+   ],
+   "answer": "You need to control at least 2 monsters. [R-EFF-14]",
+   "cited": [
+    "R-EFF-14"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 201,
+   "correctness": {
+    "reason": "The answer correctly states the requirement to control at least 2 monsters, but omits the equally important requirement that the opponent must control at least 1 monster.",
+    "grade": "partial"
+   },
+   "faithfulness": {
+    "reason": "The rule section [R-EFF-14] explicitly states in its 'When' condition that the trap can only be used 'if you control at least 2 monsters', which directly supports the answer that you need to control at least 2 monsters on your side.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-057",
+   "condition": "closed_book",
+   "question": "I attack a face-down Man-Eater Bug. What happens to my attacking monster?",
+   "query_type": "card_effect",
+   "reference": "Man-Eater Bug's FLIP effect resolves before damage and destroys the opponent's highest-ATK monster, usually the attacker.",
+   "relevant": [
+    "R-EFF-15",
+    "R-BAT-04"
+   ],
+   "read": [],
+   "answer": "Your attacking monster is destroyed. Man-Eater Bug's flip effect destroys the attacking monster.",
+   "cited": [],
+   "answer_tokens": 19,
+   "prompt_tokens": 82,
+   "correctness": {
+    "reason": "The answer correctly states that the attacking monster is destroyed by Man-Eater Bug's FLIP effect, matching the reference answer and rule sections which specify the effect resolves before damage and usually destroys the attacker.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-057",
+   "condition": "rag",
+   "question": "I attack a face-down Man-Eater Bug. What happens to my attacking monster?",
+   "query_type": "card_effect",
+   "reference": "Man-Eater Bug's FLIP effect resolves before damage and destroys the opponent's highest-ATK monster, usually the attacker.",
+   "relevant": [
+    "R-EFF-15",
+    "R-BAT-04"
+   ],
+   "read": [
+    "R-EFF-15",
+    "R-BAT-04"
+   ],
+   "answer": "Your attacking monster is destroyed by Man-Eater Bug's FLIP effect before damage is calculated [R-EFF-15][R-BAT-04].",
+   "cited": [
+    "R-BAT-04",
+    "R-EFF-15"
+   ],
+   "answer_tokens": 34,
+   "prompt_tokens": 422,
+   "correctness": {
+    "reason": "The answer correctly states that the attacking monster is destroyed by Man-Eater Bug's FLIP effect before damage is calculated, which matches the reference answer and the rule sections R-EFF-15 and R-BAT-04.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-EFF-15] and [R-BAT-04] explicitly state that when Man-Eater Bug is attacked face-down, its FLIP effect resolves before damage is calculated and destroys the attacking monster.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-057",
+   "condition": "gold",
+   "question": "I attack a face-down Man-Eater Bug. What happens to my attacking monster?",
+   "query_type": "card_effect",
+   "reference": "Man-Eater Bug's FLIP effect resolves before damage and destroys the opponent's highest-ATK monster, usually the attacker.",
+   "relevant": [
+    "R-EFF-15",
+    "R-BAT-04"
+   ],
+   "read": [
+    "R-EFF-15",
+    "R-BAT-04"
+   ],
+   "answer": "Your attacking monster is destroyed by Man-Eater Bug's FLIP effect before damage is calculated [R-EFF-15][R-BAT-04].",
+   "cited": [
+    "R-BAT-04",
+    "R-EFF-15"
+   ],
+   "answer_tokens": 34,
+   "prompt_tokens": 422,
+   "correctness": {
+    "reason": "The answer correctly states that the attacking monster is destroyed by Man-Eater Bug's FLIP effect before damage is calculated, matching the reference answer and rule R-BAT-04.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-EFF-15] and [R-BAT-04] explicitly state that when Man-Eater Bug is attacked face-down, its FLIP effect resolves before damage calculation and destroys the attacking monster.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-058",
+   "condition": "closed_book",
+   "question": "What does Trap Master do when it gets flipped?",
+   "query_type": "card_effect",
+   "reference": "It destroys the opponent's first Set Trap card; nothing happens if there is none.",
+   "relevant": [
+    "R-EFF-16"
+   ],
+   "read": [],
+   "answer": "Trap Master destroys 1 face-up monster your opponent controls when it is flipped face-up.",
+   "cited": [],
+   "answer_tokens": 20,
+   "prompt_tokens": 75,
+   "correctness": {
+    "reason": "The answer states Trap Master destroys a face-up monster, but the rule sections specify it destroys a Set Trap card, which is a direct contradiction of the reference.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-058",
+   "condition": "rag",
+   "question": "What does Trap Master do when it gets flipped?",
+   "query_type": "card_effect",
+   "reference": "It destroys the opponent's first Set Trap card; nothing happens if there is none.",
+   "relevant": [
+    "R-EFF-16"
+   ],
+   "read": [
+    "R-EFF-16",
+    "R-EFF-09"
+   ],
+   "answer": "Trap Master destroys the first Set Trap card your opponent controls when flipped face-up. [R-EFF-16]",
+   "cited": [
+    "R-EFF-16"
+   ],
+   "answer_tokens": 26,
+   "prompt_tokens": 375,
+   "correctness": {
+    "reason": "The answer correctly identifies that Trap Master destroys the opponent's first Set Trap card when flipped face-up, but it omits the important conditional detail from the reference that nothing happens if the opponent has no Set Trap.",
+    "grade": "partial"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately reflects the FLIP effect described in [R-EFF-16], which states that Trap Master destroys the first Set Trap card the opponent controls when turned face-up.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-058",
+   "condition": "gold",
+   "question": "What does Trap Master do when it gets flipped?",
+   "query_type": "card_effect",
+   "reference": "It destroys the opponent's first Set Trap card; nothing happens if there is none.",
+   "relevant": [
+    "R-EFF-16"
+   ],
+   "read": [
+    "R-EFF-16"
+   ],
+   "answer": "Trap Master destroys the first Set Trap card your opponent controls when flipped face-up [R-EFF-16]. If there are no Set Traps, nothing happens [R-EFF-16].",
+   "cited": [
+    "R-EFF-16"
+   ],
+   "answer_tokens": 43,
+   "prompt_tokens": 276,
+   "correctness": {
+    "reason": "The answer correctly states that Trap Master destroys the opponent's first Set Trap card when flipped face-up and that nothing happens if there are no Set Traps, which matches the reference answer and rule section without any contradictions.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both statements in the answer directly match the FLIP effect and condition described in section [R-EFF-16].",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-059",
+   "condition": "closed_book",
+   "question": "Can Kaibaman bring out Blue-Eyes White Dragon in this game?",
+   "query_type": "card_effect",
+   "reference": "No. Kaibaman plays as a vanilla monster; its effect is ignored.",
+   "relevant": [
+    "R-EFF-20"
+   ],
+   "read": [],
+   "answer": "No. Kaibaman can only summon Blue-Eyes White Dragon from your hand, and the simplified game does not include it in the starter decks.",
+   "cited": [],
+   "answer_tokens": 31,
+   "prompt_tokens": 80,
+   "correctness": {
+    "reason": "The answer correctly states 'No' but incorrectly claims Kaibaman can summon from the hand, contradicting the rule that its effect is ignored entirely.",
+    "grade": "partial"
+   }
+  },
+  {
+   "qid": "rq-059",
+   "condition": "rag",
+   "question": "Can Kaibaman bring out Blue-Eyes White Dragon in this game?",
+   "query_type": "card_effect",
+   "reference": "No. Kaibaman plays as a vanilla monster; its effect is ignored.",
+   "relevant": [
+    "R-EFF-20"
+   ],
+   "read": [
+    "R-EFF-20",
+    "R-SUM-02"
+   ],
+   "answer": "No, Kaibaman cannot Special Summon Blue-Eyes White Dragon in this game [R-EFF-20].",
+   "cited": [
+    "R-EFF-20"
+   ],
+   "answer_tokens": 26,
+   "prompt_tokens": 422,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately reflects that Kaibaman cannot Special Summon Blue-Eyes White Dragon, matching both the reference answer and the explicit example in rule section [R-EFF-20].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Rule section [R-EFF-20] explicitly states that Kaibaman's effect is ignored and provides the exact example that 'Kaibaman cannot Special Summon Blue-Eyes White Dragon'.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-059",
+   "condition": "gold",
+   "question": "Can Kaibaman bring out Blue-Eyes White Dragon in this game?",
+   "query_type": "card_effect",
+   "reference": "No. Kaibaman plays as a vanilla monster; its effect is ignored.",
+   "relevant": [
+    "R-EFF-20"
+   ],
+   "read": [
+    "R-EFF-20"
+   ],
+   "answer": "No. [R-EFF-20]",
+   "cited": [
+    "R-EFF-20"
+   ],
+   "answer_tokens": 11,
+   "prompt_tokens": 234,
+   "correctness": {
+    "reason": "The answer \"No\" matches the reference answer and does not contradict the rule sections, which state that Kaibaman's effect is ignored and it cannot Special Summon Blue-Eyes White Dragon.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section [R-EFF-20] explicitly states that 'Kaibaman cannot Special Summon Blue-Eyes White Dragon', which directly supports the answer 'No'.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-060",
+   "condition": "closed_book",
+   "question": "Why is Book of Secret Arts not in Yugi's deck?",
+   "query_type": "simplification",
+   "reference": "Equip Spells are not implemented, so Book of Secret Arts was removed and replaced by a monster from the same deck.",
+   "relevant": [
+    "R-EFF-21"
+   ],
+   "read": [],
+   "answer": "Book of Secret Arts is not in Yugi's starter deck because it's not included in the original Starter Deck: Yugi. It's a card from a different set.",
+   "cited": [],
+   "answer_tokens": 37,
+   "prompt_tokens": 78,
+   "correctness": {
+    "reason": "The answer contradicts the rule sections, which state that Book of Secret Arts was removed because Equip Spells are not implemented and replaced by a monster from the same deck, not because it belongs to a different set.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-060",
+   "condition": "rag",
+   "question": "Why is Book of Secret Arts not in Yugi's deck?",
+   "query_type": "simplification",
+   "reference": "Equip Spells are not implemented, so Book of Secret Arts was removed and replaced by a monster from the same deck.",
+   "relevant": [
+    "R-EFF-21"
+   ],
+   "read": [
+    "R-EFF-21",
+    "R-GEN-01"
+   ],
+   "answer": "Book of Secret Arts is not in Yugi's deck because its effect is not implemented [R-EFF-21].",
+   "cited": [
+    "R-EFF-21"
+   ],
+   "answer_tokens": 26,
+   "prompt_tokens": 357,
+   "correctness": {
+    "reason": "The answer correctly states that the effect is not implemented, but omits the important detail from the reference that the card was replaced by a copy of a monster from the same deck.",
+    "grade": "partial"
+   },
+   "faithfulness": {
+    "reason": "Section [R-EFF-21] explicitly states that Book of Secret Arts is not in the playable decks because its effect is not implemented, and [R-GEN-01] confirms that Yugi's deck is one of the two playable decks.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-060",
+   "condition": "gold",
+   "question": "Why is Book of Secret Arts not in Yugi's deck?",
+   "query_type": "simplification",
+   "reference": "Equip Spells are not implemented, so Book of Secret Arts was removed and replaced by a monster from the same deck.",
+   "relevant": [
+    "R-EFF-21"
+   ],
+   "read": [
+    "R-EFF-21"
+   ],
+   "answer": "Book of Secret Arts is not in Yugi's deck because its effect is not implemented [R-EFF-21].",
+   "cited": [
+    "R-EFF-21"
+   ],
+   "answer_tokens": 26,
+   "prompt_tokens": 237,
+   "correctness": {
+    "reason": "The answer correctly identifies that the effect is not implemented, but it omits the important detail from the reference that the card was replaced by a copy of a monster from the same deck.",
+    "grade": "partial"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly lists Book of Secret Arts among the cards not in the playable decks because its effect is not implemented.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-061",
+   "condition": "closed_book",
+   "question": "If I take my opponent's monster with Monster Reborn and it dies, whose graveyard does it go to?",
+   "query_type": "graveyard",
+   "reference": "Its owner's graveyard, the opponent's.",
+   "relevant": [
+    "R-GY-02",
+    "R-EFF-02"
+   ],
+   "read": [],
+   "answer": "It goes to your graveyard. The owner of the card doesn't matter, only the controller at the time of destruction.",
+   "cited": [],
+   "answer_tokens": 27,
+   "prompt_tokens": 89,
+   "correctness": {
+    "reason": "The answer contradicts the reference and rule sections [R-GY-02] and [R-EFF-02], which explicitly state that a card leaving the field goes to its owner's graveyard, not the controller's.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-061",
+   "condition": "rag",
+   "question": "If I take my opponent's monster with Monster Reborn and it dies, whose graveyard does it go to?",
+   "query_type": "graveyard",
+   "reference": "Its owner's graveyard, the opponent's.",
+   "relevant": [
+    "R-GY-02",
+    "R-EFF-02"
+   ],
+   "read": [
+    "R-EFF-02",
+    "R-GY-02"
+   ],
+   "answer": "It goes to your opponent's graveyard. [R-GY-02]",
+   "cited": [
+    "R-GY-02"
+   ],
+   "answer_tokens": 19,
+   "prompt_tokens": 412,
+   "correctness": {
+    "reason": "The answer correctly states the monster goes to the opponent's graveyard, matching the reference answer and consistent with R-GY-02 which specifies cards go to their owner's graveyard when leaving the field.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer is directly supported by R-GY-02, which states that a card leaving the field always goes to its owner's graveyard and that a monster Special Summoned from the opponent's graveyard remains owned by the opponent, and R-EFF-02 explicitly confirms it returns to the opponent's graveyard.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-061",
+   "condition": "gold",
+   "question": "If I take my opponent's monster with Monster Reborn and it dies, whose graveyard does it go to?",
+   "query_type": "graveyard",
+   "reference": "Its owner's graveyard, the opponent's.",
+   "relevant": [
+    "R-GY-02",
+    "R-EFF-02"
+   ],
+   "read": [
+    "R-GY-02",
+    "R-EFF-02"
+   ],
+   "answer": "It goes to the opponent's graveyard. [R-GY-02] [R-EFF-02]",
+   "cited": [
+    "R-EFF-02",
+    "R-GY-02"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 412,
+   "correctness": {
+    "reason": "The answer correctly states the monster goes to the opponent's graveyard, which matches the reference answer and aligns with R-GY-02 (cards go to their owner's graveyard) and R-EFF-02 (a monster taken from the opponent's graveyard returns there when it leaves the field).",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both R-GY-02 and R-EFF-02 explicitly state that a monster Special Summoned from the opponent's graveyard with Monster Reborn remains owned by the opponent and goes to the opponent's graveyard when it leaves the field.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-062",
+   "condition": "closed_book",
+   "question": "Is a monster used as a tribute considered destroyed?",
+   "query_type": "graveyard",
+   "reference": "No. A tributed monster is sent to the graveyard but not destroyed.",
+   "relevant": [
+    "R-GY-01"
+   ],
+   "read": [],
+   "answer": "No, a monster used as a Tribute is not considered destroyed. It is simply removed from the field as a cost to Tribute Summon another monster.",
+   "cited": [],
+   "answer_tokens": 31,
+   "prompt_tokens": 75,
+   "correctness": {
+    "reason": "The answer correctly states that a tributed monster is not destroyed, matching the reference and rule section [R-GY-01], and the additional detail about it being a cost does not contradict the rules.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-062",
+   "condition": "rag",
+   "question": "Is a monster used as a tribute considered destroyed?",
+   "query_type": "graveyard",
+   "reference": "No. A tributed monster is sent to the graveyard but not destroyed.",
+   "relevant": [
+    "R-GY-01"
+   ],
+   "read": [
+    "R-GY-01",
+    "R-GLO-01"
+   ],
+   "answer": "No, a monster used as a tribute is not considered destroyed [R-GY-01].",
+   "cited": [
+    "R-GY-01"
+   ],
+   "answer_tokens": 21,
+   "prompt_tokens": 584,
+   "correctness": {
+    "reason": "The answer correctly states that a tributed monster is not destroyed, matching the reference answer and rule section [R-GY-01] which explicitly states that a monster sent to the graveyard as a tribute is not destroyed.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Rule section [R-GY-01] explicitly states that a monster sent to the graveyard as a tribute is not destroyed, which directly supports the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-062",
+   "condition": "gold",
+   "question": "Is a monster used as a tribute considered destroyed?",
+   "query_type": "graveyard",
+   "reference": "No. A tributed monster is sent to the graveyard but not destroyed.",
+   "relevant": [
+    "R-GY-01"
+   ],
+   "read": [
+    "R-GY-01"
+   ],
+   "answer": "No, a monster used as a tribute is not considered destroyed [R-GY-01].",
+   "cited": [
+    "R-GY-01"
+   ],
+   "answer_tokens": 21,
+   "prompt_tokens": 222,
+   "correctness": {
+    "reason": "The answer correctly states that a tributed monster is not destroyed, matching both the reference answer and rule section [R-GY-01] which explicitly says a monster sent to the graveyard as a tribute is not destroyed.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section [R-GY-01] explicitly states that a monster sent to the graveyard as a tribute is not destroyed, which directly supports the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-064",
+   "condition": "closed_book",
+   "question": "Can I see what card my opponent just set face-down?",
+   "query_type": "information",
+   "reference": "No. Face-down cards on the field are hidden from the opponent.",
+   "relevant": [
+    "R-INF-02"
+   ],
+   "read": [],
+   "answer": "No, you cannot see your opponent's face-down cards. Face-down cards remain hidden until flipped face-up or otherwise revealed by a card effect.",
+   "cited": [],
+   "answer_tokens": 30,
+   "prompt_tokens": 77,
+   "correctness": {
+    "reason": "The answer correctly states 'No' and accurately reflects that face-down cards on the field are hidden from the opponent, consistent with rule section [R-INF-02].",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-064",
+   "condition": "rag",
+   "question": "Can I see what card my opponent just set face-down?",
+   "query_type": "information",
+   "reference": "No. Face-down cards on the field are hidden from the opponent.",
+   "relevant": [
+    "R-INF-02"
+   ],
+   "read": [
+    "R-INF-02",
+    "R-EFF-06"
+   ],
+   "answer": "No. The cards in the opponent's Spell & Trap Zones are hidden when face-down [R-INF-02].",
+   "cited": [
+    "R-INF-02"
+   ],
+   "answer_tokens": 26,
+   "prompt_tokens": 469,
+   "correctness": {
+    "reason": "The answer correctly states \"No\" and the additional detail that face-down cards in the opponent's Spell & Trap Zones are hidden is consistent with the rule that face-down cards on the field are hidden from the opponent.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer correctly states that face-down cards in the opponent's Spell & Trap Zones are hidden, which is directly stated in [R-INF-02] as part of what is hidden from the opponent.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-064",
+   "condition": "gold",
+   "question": "Can I see what card my opponent just set face-down?",
+   "query_type": "information",
+   "reference": "No. Face-down cards on the field are hidden from the opponent.",
+   "relevant": [
+    "R-INF-02"
+   ],
+   "read": [
+    "R-INF-02"
+   ],
+   "answer": "No, you cannot see what card your opponent just set face-down. [R-INF-02]",
+   "cited": [
+    "R-INF-02"
+   ],
+   "answer_tokens": 22,
+   "prompt_tokens": 335,
+   "correctness": {
+    "reason": "The answer correctly states \"No\" and explains that you cannot see the face-down card, which matches the reference answer and rule section R-INF-02 stating face-down cards are hidden from the opponent.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that face-down cards on the field are hidden from the opponent and that the agent never sees the opponent's face-down cards, directly supporting the answer that you cannot see what card the opponent just set face-down.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-065",
+   "condition": "closed_book",
+   "question": "What makes a player lose the duel besides running out of life points?",
+   "query_type": "general",
+   "reference": "Deck-out: having to draw at the start of the turn with an empty deck.",
+   "relevant": [
+    "R-GEN-04",
+    "R-TRN-02"
+   ],
+   "read": [],
+   "answer": "A player also loses if they cannot draw a card at the start of their turn, or if they have no cards in their deck and need to draw. Additionally, certain card effects can cause a player to lose.",
+   "cited": [],
+   "answer_tokens": 44,
+   "prompt_tokens": 79,
+   "correctness": {
+    "reason": "The answer correctly identifies deck-out (being unable to draw at the start of the turn with an empty deck) as the way to lose besides LP reaching 0, and the additional mention of card effects does not contradict the provided rule sections.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-065",
+   "condition": "rag",
+   "question": "What makes a player lose the duel besides running out of life points?",
+   "query_type": "general",
+   "reference": "Deck-out: having to draw at the start of the turn with an empty deck.",
+   "relevant": [
+    "R-GEN-04",
+    "R-TRN-02"
+   ],
+   "read": [
+    "R-GEN-01",
+    "R-TRN-02"
+   ],
+   "answer": "A player loses if they must draw but their deck is empty (deck-out) [R-TRN-02].",
+   "cited": [
+    "R-TRN-02"
+   ],
+   "answer_tokens": 25,
+   "prompt_tokens": 335,
+   "correctness": {
+    "reason": "The answer correctly identifies deck-out (having to draw at the start of the turn with an empty deck) as the condition for losing besides LP reaching 0, matching the reference answer and rule sections exactly.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer accurately cites [R-TRN-02], which explicitly states that a player loses the duel if they must draw but their deck is empty (deck-out), providing the correct alternative loss condition to reducing LP to 0.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-065",
+   "condition": "gold",
+   "question": "What makes a player lose the duel besides running out of life points?",
+   "query_type": "general",
+   "reference": "Deck-out: having to draw at the start of the turn with an empty deck.",
+   "relevant": [
+    "R-GEN-04",
+    "R-TRN-02"
+   ],
+   "read": [
+    "R-GEN-04",
+    "R-TRN-02"
+   ],
+   "answer": "A player loses the duel if they must draw a card at the start of their turn but have no cards left in their deck (deck-out) [R-GEN-04][R-TRN-02].",
+   "cited": [
+    "R-GEN-04",
+    "R-TRN-02"
+   ],
+   "answer_tokens": 45,
+   "prompt_tokens": 311,
+   "correctness": {
+    "reason": "The answer correctly identifies deck-out (having to draw at the start of the turn with an empty deck) as the way to lose besides running out of LP, matching the reference and rule sections exactly.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-GEN-04] and [R-TRN-02] explicitly state that a player loses the duel if they must draw a card at the start of their turn but have no cards left in their deck (deck-out).",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-066",
+   "condition": "closed_book",
+   "question": "How many life points does each player start with?",
+   "query_type": "general",
+   "reference": "8000 LP.",
+   "relevant": [
+    "R-GEN-03",
+    "R-DMG-02"
+   ],
+   "read": [],
+   "answer": "Each player starts with 4000 life points.",
+   "cited": [],
+   "answer_tokens": 13,
+   "prompt_tokens": 75,
+   "correctness": {
+    "reason": "The answer states 4000 life points, which directly contradicts the rule sections and reference answer that specify 8000 LP.",
+    "grade": "wrong"
+   }
+  },
+  {
+   "qid": "rq-066",
+   "condition": "rag",
+   "question": "How many life points does each player start with?",
+   "query_type": "general",
+   "reference": "8000 LP.",
+   "relevant": [
+    "R-GEN-03",
+    "R-DMG-02"
+   ],
+   "read": [
+    "R-DMG-02",
+    "R-GEN-01"
+   ],
+   "answer": "Each player starts with 8000 LP. [R-DMG-02]",
+   "cited": [
+    "R-DMG-02"
+   ],
+   "answer_tokens": 20,
+   "prompt_tokens": 329,
+   "correctness": {
+    "reason": "The answer matches the reference answer and is directly supported by both rule sections [R-GEN-03] and [R-DMG-02], which state that each player starts with 8000 LP.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Section [R-DMG-02] explicitly states that both players start with 8000 LP, which directly supports the answer.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-066",
+   "condition": "gold",
+   "question": "How many life points does each player start with?",
+   "query_type": "general",
+   "reference": "8000 LP.",
+   "relevant": [
+    "R-GEN-03",
+    "R-DMG-02"
+   ],
+   "read": [
+    "R-GEN-03",
+    "R-DMG-02"
+   ],
+   "answer": "Each player starts with 8000 LP. [R-GEN-03] [R-DMG-02]",
+   "cited": [
+    "R-DMG-02",
+    "R-GEN-03"
+   ],
+   "answer_tokens": 28,
+   "prompt_tokens": 300,
+   "correctness": {
+    "reason": "The answer states that each player starts with 8000 LP, which matches the reference answer and is explicitly supported by both [R-GEN-03] and [R-DMG-02].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Both [R-GEN-03] and [R-DMG-02] explicitly state that each player starts with 8000 LP.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-068",
+   "condition": "closed_book",
+   "question": "Can I put four copies of Celtic Guardian in my deck?",
+   "query_type": "general",
+   "reference": "No. A deck may contain at most 3 copies of a card with the same name.",
+   "relevant": [
+    "R-GEN-02"
+   ],
+   "read": [],
+   "answer": "No, you can only have up to three copies of the same card in your deck.",
+   "cited": [],
+   "answer_tokens": 19,
+   "prompt_tokens": 77,
+   "correctness": {
+    "reason": "The answer correctly states \"No\" and accurately reflects the rule that a deck may contain at most 3 copies of a card with the same name, matching the reference answer without contradicting any rule sections.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-068",
+   "condition": "rag",
+   "question": "Can I put four copies of Celtic Guardian in my deck?",
+   "query_type": "general",
+   "reference": "No. A deck may contain at most 3 copies of a card with the same name.",
+   "relevant": [
+    "R-GEN-02"
+   ],
+   "read": [
+    "R-GEN-02",
+    "R-EFF-21"
+   ],
+   "answer": "No. A deck may contain at most 3 copies of a card with the same name [R-GEN-02].",
+   "cited": [
+    "R-GEN-02"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 316,
+   "correctness": {
+    "reason": "The answer matches the reference answer exactly and is consistent with rule [R-GEN-02], which states a deck may contain at most 3 copies of a card with the same name.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "Rule [R-GEN-02] explicitly states that a deck may contain at most 3 copies of a card with the same name, which directly prohibits four copies of Celtic Guardian.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-068",
+   "condition": "gold",
+   "question": "Can I put four copies of Celtic Guardian in my deck?",
+   "query_type": "general",
+   "reference": "No. A deck may contain at most 3 copies of a card with the same name.",
+   "relevant": [
+    "R-GEN-02"
+   ],
+   "read": [
+    "R-GEN-02"
+   ],
+   "answer": "No. A deck may contain at most 3 copies of a card with the same name [R-GEN-02].",
+   "cited": [
+    "R-GEN-02"
+   ],
+   "answer_tokens": 27,
+   "prompt_tokens": 204,
+   "correctness": {
+    "reason": "The answer matches the reference answer exactly and is fully consistent with rule section R-GEN-02.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule explicitly states that a deck may contain at most 3 copies of a card with the same name, which directly supports the answer that four copies are not allowed.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-069",
+   "condition": "closed_book",
+   "question": "When the boosts from Reinforcements or Castle Walls wear off, when does that happen?",
+   "query_type": "end_phase",
+   "reference": "At the End Phase of the turn.",
+   "relevant": [
+    "R-END-01"
+   ],
+   "read": [],
+   "answer": "The boosts from Reinforcements or Castle Walls wear off at the end of the turn they were activated.",
+   "cited": [],
+   "answer_tokens": 23,
+   "prompt_tokens": 84,
+   "correctness": {
+    "reason": "The answer correctly states that the boosts wear off at the end of the turn, matching the reference answer and the rule section which specifies these effects end at the End Phase, with no contradictions.",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-069",
+   "condition": "rag",
+   "question": "When the boosts from Reinforcements or Castle Walls wear off, when does that happen?",
+   "query_type": "end_phase",
+   "reference": "At the End Phase of the turn.",
+   "relevant": [
+    "R-END-01"
+   ],
+   "read": [
+    "R-END-01",
+    "R-EFF-12"
+   ],
+   "answer": "At the End Phase, every effect that lasts \"until the end of this turn\" ends, including ATK and DEF bonuses from Reinforcements and Castle Walls. [R-END-01]",
+   "cited": [
+    "R-END-01"
+   ],
+   "answer_tokens": 42,
+   "prompt_tokens": 327,
+   "correctness": {
+    "reason": "The answer correctly states that the boosts wear off at the End Phase and explicitly mentions Reinforcements and Castle Walls, matching the reference and rule section exactly.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly reflects [R-END-01], which explicitly states that ATK and DEF bonuses from Reinforcements and Castle Walls are removed at the End Phase.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-069",
+   "condition": "gold",
+   "question": "When the boosts from Reinforcements or Castle Walls wear off, when does that happen?",
+   "query_type": "end_phase",
+   "reference": "At the End Phase of the turn.",
+   "relevant": [
+    "R-END-01"
+   ],
+   "read": [
+    "R-END-01"
+   ],
+   "answer": "At the End Phase, every effect that lasts \"until the end of this turn\" ends, including ATK and DEF bonuses from Reinforcements and Castle Walls. [R-END-01]",
+   "cited": [
+    "R-END-01"
+   ],
+   "answer_tokens": 42,
+   "prompt_tokens": 239,
+   "correctness": {
+    "reason": "The answer correctly states that the ATK and DEF bonuses from Reinforcements and Castle Walls are removed at the End Phase, which matches the reference answer and rule section R-END-01.",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that at the End Phase, ATK and DEF bonuses from Reinforcements and Castle Walls are removed.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-070",
+   "condition": "closed_book",
+   "question": "If a card's text says one thing and the basic rules say another, which one wins?",
+   "query_type": "general",
+   "reference": "The card's effect wins.",
+   "relevant": [
+    "R-CRD-05"
+   ],
+   "read": [],
+   "answer": "The card's text wins. It overrides the basic rules.",
+   "cited": [],
+   "answer_tokens": 13,
+   "prompt_tokens": 84,
+   "correctness": {
+    "reason": "The answer correctly states that the card's text (effect) wins over basic rules, matching the reference and rule section [R-CRD-05].",
+    "grade": "correct"
+   }
+  },
+  {
+   "qid": "rq-070",
+   "condition": "rag",
+   "question": "If a card's text says one thing and the basic rules say another, which one wins?",
+   "query_type": "general",
+   "reference": "The card's effect wins.",
+   "relevant": [
+    "R-CRD-05"
+   ],
+   "read": [
+    "R-CRD-05",
+    "R-GEN-04"
+   ],
+   "answer": "Card effects take precedence. [R-CRD-05]",
+   "cited": [
+    "R-CRD-05"
+   ],
+   "answer_tokens": 14,
+   "prompt_tokens": 290,
+   "correctness": {
+    "reason": "The answer correctly states that card effects take precedence over basic rules, which matches the reference answer and rule section [R-CRD-05].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The answer directly restates the content of section [R-CRD-05], which explicitly states that when a card's text and a basic rule disagree, the card's effect wins.",
+    "grade": "supported"
+   }
+  },
+  {
+   "qid": "rq-070",
+   "condition": "gold",
+   "question": "If a card's text says one thing and the basic rules say another, which one wins?",
+   "query_type": "general",
+   "reference": "The card's effect wins.",
+   "relevant": [
+    "R-CRD-05"
+   ],
+   "read": [
+    "R-CRD-05"
+   ],
+   "answer": "The card's text wins. [R-CRD-05]",
+   "cited": [
+    "R-CRD-05"
+   ],
+   "answer_tokens": 15,
+   "prompt_tokens": 194,
+   "correctness": {
+    "reason": "The answer correctly identifies that the card's text (effect) takes precedence over basic rules, which matches the reference answer and rule section [R-CRD-05].",
+    "grade": "correct"
+   },
+   "faithfulness": {
+    "reason": "The rule section explicitly states that when a card's text and a basic rule disagree, the card's effect wins, which directly supports the answer that the card's text wins.",
+    "grade": "supported"
+   }
+  }
+ ]
+}

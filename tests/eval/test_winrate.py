@@ -81,6 +81,10 @@ def test_default_pairs_and_order():
     assert sorted(conds, key=winrate.order) == ["llm_tools-on_vs_scripted", "llm_tools-on_vs_random",
                                                 "llm_tools-off_vs_scripted", "scripted_vs_random"]
     assert winrate.label("llm_tools-off_vs_random") == "Agent, tools off vs random bot"
+    on, off = (f"llm-mistral-medium-latest_tools-{x}_vs_scripted" for x in ("on", "off"))
+    assert winrate.default_pairs([on, off, conds[1]]) == [(on, off)]          # never two models together
+    assert winrate.label(on) == "Agent (mistral-medium), tools on vs scripted bot"
+    assert winrate.order(on) < winrate.order(off) < winrate.order("scripted_vs_random")
 
 
 def test_report_writes_table_ablation_and_figure(tmp_path):
