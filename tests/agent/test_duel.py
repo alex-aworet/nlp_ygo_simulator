@@ -57,3 +57,19 @@ def test_a_card_set_face_down_is_not_named_to_the_other_player():
         assert name in describe(m, eng.s, viewer=0)             # the engine's text names it
         assert name not in seen_by(0, m, eng.s) and "face-down" in seen_by(0, m, eng.s)
         assert name in seen_by(1, m, eng.s)                     # its owner still reads the name
+
+
+def test_a_move_speaks_to_the_player_who_reads_it():
+    decks = [load_deck(Path(games.DECK_PATHS[k])) for k in ("yugi", "kaiba")]
+    seen = {}
+    for seed in range(6):                                      # games between bots, until every move was read
+        eng, bot = Engine(*decks, seed=seed), ScriptedBot()
+        while eng.s.winner is None:
+            p, moves = eng.decider(), eng.legal_moves()
+            for m in moves:
+                seen[m.type] = seen_by(p, m, eng.s), seen_by(1 - p, m, eng.s)
+            eng.step_index(bot.choose(eng.view(p), eng.moves_for(p)))
+    own, other = zip(*(seen[t] for t in (MT.DIRECT_ATTACK, MT.RESPOND, MT.END_TURN)))
+    assert "Attack the opponent directly with your" in own[0] and "Attack you directly with the opponent's" in other[0]
+    assert "Activate your face-down trap" in own[1] and "Activate the face-down trap" in other[1]
+    assert own[2] == "End your turn" and other[2] == "End the turn"
