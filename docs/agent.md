@@ -64,7 +64,8 @@ start of another and each label's probability is complete after its last digit.
 
 **Prefix caching.** The system prompt and the few-shot examples are the same at every decision.
 Their key/value cache is computed once per loaded agent (a whole run of games or positions) and
-reused, so the 3 examples cost about 1,000 tokens once, not at every decision.
+reused, so the 3 examples cost about 1,000 tokens once, not at every decision. The demo page also
+keeps it in files from one launch to the next (§4).
 
 **Pinned weights.** The models are loaded at a fixed Hugging Face commit (`REVISIONS` in
 `llm.py`), written in every run's configuration: a model repository can change, a commit cannot.
@@ -167,6 +168,16 @@ be converted just before its product, a block of rows at a time for the large on
   the move recorded in float32 (§9.4), and the probability of the good moves is equal to 4 decimals.
 - Time: 10 to 14 s per decision, depending on what else the laptop is doing. The float32 runs on
   dev had a median of 14.5 s (v1) and 12.5 s (v2), so the conversion costs little next to the products.
+
+**Instructions kept in files** (`prefix_dir`, for the demo page). The instructions of v1, v2 and v3
+are 8,447 tokens in all, and those of v3 are the longest: 3,345 tokens for its lists and 2,740 for its
+questions. The first launch of the page reads them and saves the key/value cache in `results/prefixes/`
+(487 MB); the next ones load it.
+
+- Reading them took about 6 minutes on Dec 28, on the laptop slowed down by its charging battery.
+  Loading them takes about a second per version.
+- The first decision of v3 in a duel, which had to read its instructions first, went from 172 s to 45 s.
+- The probabilities are the same to 4 decimals on the position tried with both, for v1 and v2.
 
 **Check of the scoring code.** The prefix-tree scores equal the scores of a full forward pass
 without cache to 4 decimals (labels `1`, `10`, `2` with the end token; `01`, `11` padded).

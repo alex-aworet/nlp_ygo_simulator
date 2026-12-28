@@ -1,5 +1,5 @@
-"""llm.py on a very small random model of the same architecture: the low-memory mode, and texts read
-after the same beginning."""
+"""llm.py on a very small random model of the same architecture: the low-memory mode, texts read after
+the same beginning, and beginnings kept in a file."""
 import copy
 
 import pytest
@@ -37,8 +37,13 @@ def test_low_memory_computes_what_float32_computes(stored, monkeypatch):
 @pytest.fixture
 def small(stored):
     """LocalLLM around the random model. Its texts are token numbers: "12 5 7"."""
+    return around(stored)
+
+
+def around(stored, prefix_dir=None, precision="float32"):
     m = object.__new__(llm.LocalLLM)
     m.torch, m.model, m._prefixes = torch, copy.deepcopy(stored).float(), {}
+    m.model_id, m.revision, m.prefix_dir, m.precision = "random", None, prefix_dir, precision
     m.encode = lambda text: [int(x) for x in text.split()]
     return m
 
@@ -71,3 +76,32 @@ def test_rewind_forgets_what_came_after(small):
     fresh = small.session("1 2 3 4 5")
     fresh.append("70 71")
     assert torch.allclose(sess.logits, fresh.logits, atol=1e-5) and sess.length == fresh.length
+
+
+def test_a_prefix_kept_in_a_file_is_not_read_again(stored, tmp_path):
+    def scores(m, prefix):
+        sess = m.session(prefix)
+        first = sess.score(["40", "41"])
+        sess.append("6 7 8")
+        return first + sess.score(["40", "41"])
+
+    def never(*args):
+        raise AssertionError("the prefix was read again")
+
+    first, again = around(stored, tmp_path), around(stored, tmp_path)
+    expected = scores(first, "1 2 3 4 5")
+    again._read_prefix = never
+    assert scores(again, "1 2 3 4 5") == expected == scores(around(stored), "1 2 3 4 5")    # the same numbers
+    assert again.session("1 2 3 4 5").length == 5 and len(list(tmp_path.iterdir())) == 1
+    for m, prefix in ((again, "1 2 3 4 6"), (around(stored, tmp_path, "low memory"), "1 2 3 4 5")):
+        assert m._load_prefix(prefix) is None                       # another text or another precision: another file
+
+
+def test_a_prefix_is_read_when_its_file_cannot_be_used(stored, tmp_path):
+    expected = around(stored).session("1 2 3 4 5").score(["40", "41"])
+    around(stored, tmp_path).session("1 2 3 4 5")
+    file, = tmp_path.iterdir()
+    file.write_bytes(file.read_bytes()[:500])                       # damaged: read again, and replaced
+    assert around(stored, tmp_path).session("1 2 3 4 5").score(["40", "41"]) == expected
+    assert around(stored, tmp_path)._load_prefix("1 2 3 4 5")
+    assert around(stored, file).session("1 2 3 4 5").score(["40", "41"]) == expected       # a folder that cannot exist
