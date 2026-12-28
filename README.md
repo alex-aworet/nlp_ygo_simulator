@@ -219,12 +219,19 @@ and its answer, one token with the probability of each move number.
    the choice of agent v2 are played on the table one after the other, and taken back. At the end the
    page lists every move with the probability that each agent gave it, the result of each attack and
    the moves that the engine labels as good, and it keeps the score.
-2. *A game against the agent* is a whole duel against v1 or v2. The page only shows what the player
-   is allowed to see. The other side of the table is the exception: it is the agent's own text, so it
-   also names the cards in its hand. Turn it over after the game, or to explain how the agent works.
+2. *A game against the agent* is a whole duel against v3, v2 or v1. The page only shows what the
+   player is allowed to see. The other side of the table is the exception: it is the agent's own text,
+   so it also names the cards in its hand. Turn it over after the game, or to explain how the agent
+   works. Outside the battles, v3 has no list of moves: the page shows its question for each move, with
+   the probability of a "yes".
 
-- The agent is ready after about a minute, then takes 10 to 15 s per decision. In the first part
-  it thinks while people vote, and prepares the next position while they look at the answers.
+- The agent is ready after about a minute, then takes 10 to 15 s per decision, and up to 30 s for v3,
+  which reads more. In the first part it thinks while people vote, and prepares the next position while
+  they look at the answers.
+- **Launch it once before the day.** The first launch takes a few minutes more: the model reads the
+  instructions of each version, 8,400 tokens in all, and what it has read is kept in `results/prefixes/`
+  (about 500 MB). The next launches load it, so v3 answers its first decision as fast as the others.
+- A laptop that is charging, or on battery, can be two or three times slower: plug it in well before.
 - Other keys: `Enter` for the main button, `Esc` to come back to the duel.
 - The page only opens on this computer (`127.0.0.1`): for a call, share the screen.
 - It is plain HTML, CSS and JavaScript, without any library or anything to load from the web. No

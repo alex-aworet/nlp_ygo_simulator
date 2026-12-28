@@ -9,8 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from app.demo import AGENTS, FILES, FIRST, Brain, Demo, playlist, serve
+from app.demo import AGENTS, FILES, FIRST, OPPONENTS, POSITION, SPARE, Brain, Demo, playlist, serve, told
+from src.agent import value_bench
 from src.agent.outcomes import battle_result, losing
+from src.agent.players import make_agent
 from src.engine.bots import ScriptedBot
 from src.engine.state import Pos
 from src.eval import games
@@ -28,6 +30,8 @@ def first_option(texts, options):
 
 def sets_when_possible(texts, options):
     """Sets a card face-down whenever a legal move allows it, else plays the first option."""
+    if options == ["yes", "no"]:                    # v3 is asked of each move alone
+        return [float(texts[-1].startswith("Move: Set ")), 0.0]
     found = re.findall(r"^(\d+): Set ", texts[-1], re.M)
     return [1.0 if o == (found[0] if found else options[0]) else 0.0 for o in options]
 
@@ -150,7 +154,53 @@ def hidden_names(duel) -> set[str]:
     return {c.data.name for c in it.hand + it.deck + down} - known
 
 
-@pytest.mark.parametrize("version", list(AGENTS))
+@pytest.mark.parametrize("kind, asked", [("main", True), ("hidden", False), ("window", True)])
+@pytest.mark.parametrize("version", list(OPPONENTS))
+def test_the_page_shows_what_the_model_was_given(version, kind, asked):
+    """In a Main Phase, in a battle and when a trap can answer: v3 has a list in the battle only."""
+    for position in [p for p in value_bench.load("dev") if p["kind"] == kind][:12]:
+        _, view, moves = value_bench.rebuild(position)
+        llm = FakeLLM(policy=sets_when_possible)
+        agent = make_agent(OPPONENTS[version], llm=llm)
+        agent.choose(view, moves)
+        shown = told(agent, view, moves)
+        if shown["mode"] != "llm":
+            continue
+        given = llm.sessions[-1].texts
+        assert shown["kept"] == [m["index"] for m in agent.offered(view, moves)] and shown["answer"] in shown["kept"]
+        if version == "v3" and asked:
+            board, asks = "".join(shown["pieces"]), ["".join(q) for q in shown["asks"]]
+            assert shown["read"] == "\n\n".join([board, *asks]) and "labels" not in shown
+            assert board in given[0] and len(asks) == len(shown["kept"]) == len(given) - 1
+            assert all(ask in text and moves[k]["description"].rstrip(".") in ask
+                       for ask, text, k in zip(asks, given[1:], shown["kept"]))
+            assert shown["yes"][shown["answer"]] == max(shown["yes"]) > 0
+        else:
+            assert "".join(shown["pieces"]) == shown["read"] and any(shown["read"] in text for text in given)
+            assert all(f"\n{label}: {moves[k]['description'].rstrip('.')}" in shown["read"]
+                       for label, k in zip(shown["labels"], shown["kept"], strict=True))
+            assert shown["labels"][0] == ("A" if version == "v3" else "0" * len(shown["labels"][0]))
+            assert shown["yes"] is None and "asks" not in shown
+
+
+def test_the_texts_of_v3_are_read_when_nobody_waits():
+    read, started, done = [], threading.Event(), threading.Event()
+
+    class Reader(FakeLLM):
+        def session(self, prefix):
+            read.append(prefix)
+            return super().session(prefix)
+
+    brain = Brain(lambda: started.wait(5) and Reader())
+    brain.ask(POSITION, lambda llm: read.append("a position"))
+    brain.ask(SPARE + 1, lambda llm: done.set())
+    started.set()
+    assert done.wait(10)
+    v1, v2, v3 = (make_agent(spec, llm=FakeLLM()).prefixes for spec in OPPONENTS.values())
+    assert read == [*v1, *v2, "a position", *v3] and [len(v1), len(v2), len(v3)] == [1, 1, 2]
+
+
+@pytest.mark.parametrize("version", list(OPPONENTS))
 def test_a_whole_duel_never_shows_a_hidden_card(version):
     """The scripted bot plays in the person's place, until the end."""
     page = Page(FakeLLM(policy=sets_when_possible))

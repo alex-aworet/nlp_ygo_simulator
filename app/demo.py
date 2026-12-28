@@ -8,11 +8,12 @@ Two parts, both with the model running live:
 1. "Who chooses best?": a battle position is shown, everybody picks a move, then agent v1 and
    agent v2 give theirs, with the probability of each move. The positions are the 60 dev positions
    of src/agent/battle_bench.py, and the engine's labels say which moves were good.
-2. "A game against the agent": a whole duel on the team's engine. The page shows what the player is
-   allowed to see; what the agent thinks is hidden unless asked, because it names its hand.
+2. "A game against the agent": a whole duel on the team's engine, against v1, v2 or v3. The page shows
+   what the player is allowed to see; what the agent thinks is hidden unless asked, because it names its hand.
 
 The duel is played on a table in 3D. Turned over, the table shows the same position as the model gets
-it: a text, cut into the model's tokens, and the probability of each number it can answer.
+it: a text, cut into the model's tokens, and the probability of each number it can answer. For v3, which
+is asked of each move alone whether it is the best one, it shows the questions and the probability of each yes.
 
 The page is served by Python's standard library, on this computer only: demo.html (structure),
 demo.css (look), scene.js (the table) and demo.js (what happens). It loads nothing from the web.
@@ -35,9 +36,11 @@ from urllib.parse import parse_qs, urlencode, urlparse
 
 from src.agent import battle_bench, lookup
 from src.agent.duel import seen_by
-from src.agent.outcomes import battle_result, losing, result_text, verdict_of
+from src.agent.game_analysis import V2, V3
+from src.agent.outcomes import battle_result, result_text, verdict_of
 from src.agent.players import FINAL_MODEL, make_agent
-from src.agent.render import LOG_LINES, render_turn
+from src.agent.prompts import judge_question
+from src.agent.render import described, move_labels, render_board, render_turn
 from src.engine.cards import load_deck
 from src.engine.engine import Engine
 from src.engine.play import DECKS, NAMES
@@ -45,14 +48,16 @@ from src.engine.play import DECKS, NAMES
 FILES = {"/": ("demo.html", "text/html"), "/demo.css": ("demo.css", "text/css"),
          "/scene.js": ("scene.js", "text/javascript"), "/demo.js": ("demo.js", "text/javascript")}
 LOG_DIR = Path("results/agent_logs/demo")
-AGENTS = {"v1": "llm", "v2": "llm:outcomes,verdict,mask"}
+PREFIX_DIR = Path("results/prefixes")           # what the model has read of its instructions
+AGENTS = {"v1": "llm", "v2": V2}                # compared on the positions
+OPPONENTS = {**AGENTS, "v3": V3}                # to play against
 
 # The first positions are chosen to show every kind of decision, also the two dev positions that v2
 # gets wrong (1053-33 and 1100-68). The other ones follow in a fixed random order.
 FIRST = ["1092-80", "1038-75", "1093-14", "1179-41", "1053-33", "1147-65", "1130-104", "1033-47",
          "1100-68", "1059-19", "1166-38", "1195-20"]
 
-WARM_UP, DUEL, POSITION = 0, 1, 2          # who gets the model first
+WARM_UP, DUEL, POSITION, SPARE = 0, 1, 2, 3        # who gets the model first
 
 
 # --------------------------------------------------------------------------- texts in French
@@ -154,8 +159,9 @@ class Brain:
     """The model and the only thread that uses it.
 
     A decision reuses the text already read by the model (llm.py, prefix caching), so two decisions
-    cannot run at the same time. Requests wait in a queue: the instructions are read first, then
-    the duel goes before the positions.
+    cannot run at the same time. Requests wait in a queue: the instructions of v1 and v2 are read
+    first, then the duel goes before the positions. Those of v3, only used in the duel, are read when
+    nobody waits for the model. The first launch keeps them all in PREFIX_DIR, and the next ones load them.
     """
 
     def __init__(self, load, warm_up: bool = True):
@@ -163,17 +169,21 @@ class Brain:
         self.state, self.detail = "loading", ""
         self._tasks, self._order = queue.PriorityQueue(), itertools.count()
         if warm_up:
-            for version in AGENTS:
-                self.ask(WARM_UP, lambda llm, v=version: self._read_prompt(llm, v))
+            for version in OPPONENTS:
+                self.ask(WARM_UP if version in AGENTS else SPARE, lambda llm, v=version: self._read_prompt(llm, v))
         threading.Thread(target=self._run, daemon=True).start()
 
     def ask(self, priority: int, task) -> None:
         self._tasks.put((priority, next(self._order), task))
 
-    def _read_prompt(self, llm, version: str) -> None:
-        """The system prompt and the examples are read once per version, then reused."""
+    def _read_prompt(self, llm, version: str, k: int = 0) -> None:
+        """The system prompt and the examples are read once per version, then reused. v3 has two of these
+        texts, one for the lists and one for the questions: the second one waits for its turn too."""
         self.state, self.detail = "reading", version
-        llm.session(make_agent(AGENTS[version], llm=llm).prefix)
+        prefixes = make_agent(OPPONENTS[version], llm=llm).prefixes
+        llm.session(prefixes[k])
+        if k + 1 < len(prefixes):
+            self.ask(SPARE, lambda llm: self._read_prompt(llm, version, k + 1))
 
     def _run(self) -> None:
         try:
@@ -194,23 +204,34 @@ class Brain:
                 self.state, self.detail = "error", f"{type(e).__name__}: {e}"
 
 
-def text_read(llm, view: dict, moves: list[dict], version: str) -> dict:
-    """What a version of the agent reads at this decision, whole and cut into the model's tokens.
+def text_read(agent, view: dict, moves: list[dict]) -> dict:
+    """What an agent reads at this decision, whole and cut into the model's tokens.
 
-    v2 is not offered the attacks that can only lose, and the moves that stay are numbered again:
-    `kept` gives, for each number in the text, the move of the page.
+    v2 and v3 are not offered every move, and the moves that stay are labelled again: `kept` gives, for
+    each label of the text, the move of the page. Where v3 has no list, the text is the board, and `asks`
+    holds the question on each of these moves.
     """
-    v2 = version == "v2"
-    kept = [m for m in moves if not (v2 and losing(view, m))]
-    text = render_turn(view, [{**m, "index": j} for j, m in enumerate(kept)], LOG_LINES, v2, v2)
-    return {"read": text, "pieces": llm.pieces(text), "kept": [m["index"] for m in kept]}
+    c, deck, pieces = agent.config, agent.faced(view), agent.llm.pieces
+    kept = agent.offered(view, moves)
+    shown = [{**m, "index": j} for j, m in enumerate(kept)]
+    if agent.asks_alone(view):
+        board = render_board(view, c.log_lines)
+        asks = [judge_question(m["description"])
+                for m in described(shown, view, c.outcomes, c.verdict, deck, c.facts)]
+        read = {"read": "\n\n".join([board, *asks]), "pieces": pieces(board), "asks": [pieces(q) for q in asks]}
+    else:
+        text = render_turn(view, shown, c.log_lines, c.outcomes, c.verdict, deck, c.facts, c.letters)
+        read = {"read": text, "pieces": pieces(text), "labels": move_labels(shown, c.letters)}
+    return {**read, "kept": [m["index"] for m in kept]}
 
 
-def told(llm, view: dict, moves: list[dict], rec: dict, version: str) -> dict:
-    """One decision of an agent, for the page: its answer, how it was made and what it read."""
-    read = text_read(llm, view, moves, version) if rec["mode"] == "llm" else {"read": None}
+def told(agent, view: dict, moves: list[dict]) -> dict:
+    """The last decision of an agent, for the page: its answer, how it was made and what it read. `yes` is
+    the probability of a yes to each question, when v3 is asked of each move alone."""
+    rec = agent.records[-1]
+    read = text_read(agent, view, moves) if rec["mode"] == "llm" else {"read": None}
     return {"state": "done", "answer": rec["answer"], "mode": rec["mode"],
-            "probs": rec.get("all_probs"), "masked": rec.get("masked", []),
+            "probs": rec.get("all_probs"), "yes": rec.get("yes"), "masked": rec.get("masked", []),
             "latency_s": rec["latency_s"], **read}
 
 
@@ -247,11 +268,11 @@ class Positions:
         _, view, moves = self.board(i)
         self.answers[i, version] = {"state": "thinking", "since": time.time()}
         if i not in self.texts:
-            self.texts[i] = text_read(llm, view, moves, "v1")
+            self.texts[i] = text_read(make_agent(AGENTS["v1"], llm=llm), view, moves)
         try:
             agent = make_agent(AGENTS[version], llm=llm, log_path=LOG_DIR / "positions.jsonl")
             agent.choose(view, moves)
-            self.answers[i, version] = told(llm, view, moves, agent.records[-1], version)
+            self.answers[i, version] = told(agent, view, moves)
         except Exception:
             self.answers[i, version] = {"state": "error"}
             raise
@@ -330,20 +351,21 @@ class Duel:
         seat = 1 - self.human
         if self.agent is None:
             me, opponent = NAMES[seat].lower(), NAMES[self.human].lower()
-            self.agent = make_agent(AGENTS[self.version], llm=llm, log_path=self.log_path,
+            self.agent = make_agent(OPPONENTS[self.version], llm=llm, log_path=self.log_path,
                                     decks={"me": me, "opponent": opponent})
         with self.lock:
             view, moves = self.engine.view(seat), self.engine.moves_for(seat)
         i = self.agent.choose(view, moves)
-        rec = told(llm, view, moves, self.agent.records[-1], self.version)
+        rec = told(self.agent, view, moves)
         with self.lock:
             en = seen_by(self.human, self.engine.legal_moves()[i], self.engine.s)
             if rec["mode"] == "llm":
                 self.thought = {**rec, "moves": for_page(view, moves)}
             seen = self._step(moves[i], i)
             if moves[i]["type"] != "pass":          # a pass would tell the person of a trap
+                sure = rec["yes"] or rec["probs"]
                 self.played.append({**seen, "fr": move_fr(view, moves[i], hidden=True), "en": en,
-                                    "sure": rec["probs"][i] if rec["probs"] else None,
+                                    "sure": sure[i] if sure else None, "said_yes": bool(rec["yes"]),
                                     "latency_s": rec["latency_s"]})
             self.stopped = False
             self._next()
@@ -499,10 +521,11 @@ def main(argv=None) -> None:
 
     def load():
         from src.agent.llm import LocalLLM
-        return LocalLLM(a.model, low_memory=True)
+        return LocalLLM(a.model, low_memory=True, prefix_dir=PREFIX_DIR)
 
     server = serve(Demo(load, a.model.split("/")[-1]), a.port)
-    print(f"The demo is on {url}\nThe model takes about a minute to be ready. Ctrl+C to stop.")
+    print(f"The demo is on {url}\nThe model takes about a minute to be ready, and a few minutes the first time: "
+          "it reads its instructions. Ctrl+C to stop.")
     if not a.no_browser:
         webbrowser.open(url)
     try:
