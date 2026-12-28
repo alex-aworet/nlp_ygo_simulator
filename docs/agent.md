@@ -11,7 +11,9 @@ games: the four versions of the agent, the matches against the bots, another age
 and the plan of the runs. §9 is agent v2: the result of each attack written in the move text, its
 benchmark of 180 battle positions generated from bot games and labelled by the engine, and its
 protocol and results; §9.7 holds the games of v1 and v2, and §9.8 sums up what the test showed
-and which agent is used for the tools ablation.
+and which agent is used for the tools ablation. §10 is agent v3: what loses the games of v2, what
+changes, a benchmark where a move is worth the games won after it, its test and its 90 games. It wins
+46 % of them against the scripted bot, where v2 wins 2 %.
 
 ## 1. What one decision looks like
 
@@ -42,7 +44,8 @@ index returned to the engine, one JSON line written to results/agent_logs/<run>/
 (PyTorch). Nothing leaves the machine and the results do not depend on a provider changing its
 model. Mistral Medium through the API (`src/agent/mistral.py`) was added later for
 machines without enough memory, and is now the default of the commands (`--model
-Qwen/Qwen2.5-1.5B-Instruct` gives the agent described here). No number in this document comes from it.
+Qwen/Qwen2.5-1.5B-Instruct` gives the agent described here). No number in this document comes from it,
+except in one comparison, at the end of §10.7.
 
 **Qwen2.5-Instruct, 0.5B and 1.5B.** These are the instruction-tuned models used in the course
 labs (TP9 with the 0.5B, TP10 RAG with the 1.5B), small enough for a CPU, and they follow the
@@ -64,7 +67,8 @@ start of another and each label's probability is complete after its last digit.
 
 **Prefix caching.** The system prompt and the few-shot examples are the same at every decision.
 Their key/value cache is computed once per loaded agent (a whole run of games or positions) and
-reused, so the 3 examples cost about 1,000 tokens once, not at every decision.
+reused, so the 3 examples cost about 1,000 tokens once, not at every decision. The demo page also
+keeps it in files from one launch to the next (§4).
 
 **Pinned weights.** The models are loaded at a fixed Hugging Face commit (`REVISIONS` in
 `llm.py`), written in every run's configuration: a model repository can change, a commit cannot.
@@ -125,6 +129,7 @@ Every setting is in `AgentConfig` (`src/agent/agent.py`) or at the top of its mo
 | `model` | `Qwen/Qwen2.5-1.5B-Instruct` in the final configuration; the scripts default to the 0.5B | Best dev accuracy over 3 move orders; the 0.5B is 3 times faster for long runs of games | §6.1 |
 | `dtype` | float32 | bfloat16 is much slower on this CPU: the 1.5B benchmark did not finish in 10 min in bf16, about 3 min in fp32 | Measured, §4 |
 | `low_memory` | False; True in the demo page | The weights stay in bfloat16 in memory and are converted to float32 layer by layer: 3.6 GB instead of about 6 GB for the 1.5B, with the same answers | Measured, §4 |
+| `prefix_dir` | None; `results/prefixes` in the demo page | What the model has read of its instructions is kept in files | Measured, §4 |
 | `threads` | 6 | Number of physical cores of the test laptop (i7-10810U) | — |
 | `few_shot` | True | 3 solved examples in the prefix | +21 points (0.5B) and +13 (1.5B) on dev, §6.2 |
 | `rules` | True | The key rules in the system prompt. False keeps only the goal and the answer format: the agent that is not told the rules (§8.1) | `tests/agent/test_players.py` |
@@ -143,8 +148,8 @@ Every setting is in `AgentConfig` (`src/agent/agent.py`) or at the top of its mo
 | BM25 `k1`, `b` | 1.5, 0.75 | Usual defaults, not tuned | `tests/agent/test_lookup.py` |
 | Random bot `keep_playing` | 0.8 | Same policy as the random player of `src/engine/play.py` | — |
 
-Nothing is tuned on the test positions: settings are chosen on the dev positions only, then the
-test positions are run once (§5).
+The options of agent v2 and agent v3 are described in §9.1, §9.4 and §10.2. Nothing is tuned on the test
+positions: settings are chosen on the dev positions only, then the test positions are run once (§5).
 
 ## 4. Measurements
 
@@ -188,6 +193,16 @@ be converted just before its product, a block of rows at a time for the large on
   the move recorded in float32 (§9.4), and the probability of the good moves is equal to 4 decimals.
 - Time: 10 to 14 s per decision, depending on what else the laptop is doing. The float32 runs on
   dev had a median of 14.5 s (v1) and 12.5 s (v2), so the conversion costs little next to the products.
+
+**Instructions kept in files** (`prefix_dir`, for the demo page). The instructions of v1, v2 and v3
+are 8,447 tokens in all, and those of v3 are the longest: 3,345 tokens for its lists and 2,740 for its
+questions. The first launch of the page reads them and saves the key/value cache in `results/prefixes/`
+(487 MB); the next ones load it.
+
+- Reading them took about 6 minutes on Dec 28, on the laptop slowed down by its charging battery.
+  Loading them takes about a second per version.
+- The first decision of v3 in a duel, which had to read its instructions first, went from 172 s to 45 s.
+- The probabilities are the same to 4 decimals on the position tried with both, for v1 and v2.
 
 **Check of the scoring code.** The prefix-tree scores equal the scores of a full forward pass
 without cache to 4 decimals (labels `1`, `10`, `2` with the end token; `01`, `11` padded).
@@ -486,7 +501,10 @@ the agent needs new positions. For agent v2 they are generated from the engine (
 positions from 600 bot games, balanced between dev and test on the kind of good move. On their test
 part, v2 beats v1 (0.600 against 0.492, exact McNemar p = 0.0002), and the version that also
 removes the attacks that can only lose reaches 0.967 (§9.5). The full games planned in §8.6 are
-played for the agents without tools (§9.7). The games with the tools wait for the team's tools.
+played for the agents without tools (§9.7), and the tools ablation was then played by Mistral Medium
+(`reports/tools_ablation.md`). Agent v3 has a benchmark of its own, where a move is worth the games won
+after it (§10.3): on its test positions, the moves of v3 are worth 63.1 games out of 100 against 56.0 for
+v2, and it wins 41 of its 90 games against the scripted bot, where v2 wins 2 (§10.7).
 
 ## 8. Matches: the agent against the bots, another agent or a human
 
@@ -637,8 +655,8 @@ Written on Dec 21, before the series below are read.
 Runs A, B and C were played on Dec 21 and 22, together with the games of agent v2, which uses the
 same seeds. Their win rates and the comparisons planned above (told against not told the rules)
 are in §9.7: v1 wins 1 game of 30 against the scripted bot and 24 against the random bot, and
-telling it the rules changes no result that 30 games can show. Runs D to F wait for the team's
-tools.
+telling it the rules changes no result that 30 games can show. Runs D to F were not played with this
+model: the tools ablation uses Mistral Medium (`reports/tools_ablation.md`).
 
 ## 9. Agent v2: the result of each attack in the move text
 
@@ -1016,8 +1034,9 @@ change to the agent between the series. The agent gave 0 invalid answers in the 
 
 Damage counts every hit in full, the last one included, and a player may gain LP (Dian Keto the
 Cure Master), so the damage dealt can exceed 8000. Win rates, intervals and paired tests come from
-`python -m src.eval.winrate report` with the pairs below given as `--pair`; damage, from the
-LP recorded at the end of each game.
+`python -m src.eval.winrate report` with the pairs below given as `--pair`; damage, from
+`python -m src.agent.game_analysis replay <condition>`, which plays the recorded games again without the
+model.
 
 **Paired comparisons** (exact McNemar test on the 30 games, which every condition plays with the
 same seeds, decks and turn order):
@@ -1027,11 +1046,10 @@ same seeds, decks and turn order):
 - **Told against not told the rules** (§8.6, A against C and B against C). Against the scripted
   bot no game changes result (p = 1); against the random bot, 3 games go to the told agent and 2 to
   the other (p = 1). Holm's correction over the four tests of §8.6 cannot change this. The two
-  other tests (the tools, runs D and E) wait for the team's tools.
+  other tests (the tools, runs D and E) were not played with this model (§8.7).
 - §8.6 expected only large effects to show in 30 games, and none does. Against the scripted bot
   there is almost nothing to compare: the three versions win the same single game (game 20, Yugi
-  going first), a game that the scripted bot itself loses from the same seat in the check without
-  the model below.
+  going first), a game that the scripted bot itself loses from the same seat.
 
 **What the games say.**
 - v1 and v2 win 80 % and 90 % of their games against the random bot, so the agent plays a sensible
@@ -1040,9 +1058,9 @@ same seeds, decks and turn order):
 - v2 does in the games what its benchmark measured: it no longer attacks into stronger monsters.
   This is not what loses the games against the scripted bot, so no difference can show.
 - Telling the agent the rules makes no difference that 30 games can show, against either bot.
-- A 1.5B model on a CPU, reading the board once, is weak at strategy. The project does not try to
-  close this gap: the win rate is supporting evidence (project plan), and what it must show is the
-  difference with and without the retrieval tools, on the same games.
+- A 1.5B model on a CPU, reading the board once, is weak at strategy. Agent v3 works on this gap (§10).
+  For the project as a whole, the win rate is supporting evidence (project plan), and what it must show is
+  the difference with and without the retrieval tools, on the same games.
 
 ### 9.8 What the test says about agent v2
 
@@ -1058,3 +1076,276 @@ same seeds, decks and turn order):
 - **Agent used for the tools ablation: v1.** In v1 the language model makes every decision, so a
   difference with and without the tools measures the tools, not the calculator or the mask. v2 stays
   an option (`llm:outcomes`), used by the demo to show the battles.
+
+## 10. Agent v3: the same model, asked in another way
+
+v3 keeps the model of v1 and v2: Qwen2.5-1.5B, same revision, on the laptop, without any training. It is
+v2 with six more options, chosen one by one on dev data:
+`llm:outcomes,verdict,mask,facts,examples,letters,judge,stay,useful`.
+
+| 90 games against the scripted bot | Won [95 % Wilson interval] |
+|---|---|
+| v2 | 2 (2 %) [1 %, 8 %] |
+| **v3** | **41 (46 %) [36 %, 56 %]** |
+| The rules of v3 with a random choice, no model | 5 (6 %) [2 %, 12 %] |
+| The scripted bot itself, in the same seat | 44 (49 %) [39 %, 59 %] |
+
+This chapter sums up the work of Dec 24 to 28. The full record, with each rule written before the runs
+that it judges and every intermediate result, is in the history of this file, §9.9 and §9.10 at commit
+`1400301` (`git show 1400301:docs/agent.md`).
+
+### 10.1 What loses the games of v2
+
+**Both halves of its decisions.** In a direct test (Dec 24, protocol written before the games), v2 and the
+scripted bot shared the decisions of the same player, on 60 games against this bot:
+
+| Games won, of 60 | Battles and traps by v2 | Battles and traps by the bot |
+|---|---|---|
+| **Main Phases by v2** | 2 | 11 |
+| **Main Phases by the bot** | 13 | 25 |
+
+With the bot's Main Phases, v2 wins 13 games instead of 2 (exact McNemar p = 0.003). With the bot's battles
+and traps, it wins about as many (11). So there are two faults to correct, not one.
+
+**In the battles, it stops in front of a face-down monster** (§9.8). It attacks in 67 of the 137 decisions
+where this is the best target; v1 did in 97 of 98. This habit is expensive: the scripted bot, given this
+one alone, falls from 49.6 % to 29.1 % of games won against itself (1,000 games). It has two causes:
+
+- *The result says "unknown".* Then the model often goes to the next phase. Without the results, on the same
+  lists of ten moves at most, it attacks every time.
+- *The long lists.* With more than ten moves, it stops whatever is written. 11 of these lists (11 to 27
+  moves) were put to the model again, with one thing changed each time:
+
+  | What the model reads | It stops | Probability of stopping (mean) |
+  |---|---|---|
+  | The list numbered 00, 01, 02..., as in the games | 11 of 11 | 0.62 |
+  | The same list, labelled A, B, C... | 0 of 11 | 0.02 |
+  | The same numbers, with the phase moves first in the list | 0 of 11 | 0.02 |
+  | The list cut to ten moves, numbered 0 to 9 | 0 of 11 | 0.07 |
+
+  So the length of the list is not the cause, the two-digit numbers are. The model seems to lose the link
+  between its answer and a move, and goes to the end of the list, where the phase moves are.
+
+**In the Main Phases, it hardly compares.** When v2 can summon or Set several monsters, it takes the first
+one of the list in 91 % of the decisions (507 of 558), the scripted bot in 43 %. This list only follows the
+order of the hand.
+
+### 10.2 What changes
+
+| Option | What it changes |
+|---|---|
+| `letters` | In a Battle Phase, the moves are labelled A, B, C...: one token each, whatever the length of the list |
+| `judge` | Everywhere else, there is no list. After the board, the model is asked of each move alone "Is it the best move now?", and the move with the most probable "yes" is played. No move has a place before the others |
+| `facts` | The calculator of v2 now covers the Main Phases and the traps: each move ends with what it does by the rules, starting with its verdict (`src/agent/facts.py`) |
+| `examples` | Three more solved decisions in the prompt, from real games: an attack on a face-down monster and two Main Phases |
+| `stay` | Two moves wait for Main Phase 2, which still allows them: the end of the turn, and the change to defense of a monster that can still attack |
+| `useful` | Six kinds of moves that bring nothing are not offered, such as a trap that gives 500 ATK to a monster of the opponent, or a spell on one's own card (`is_useless` in `src/agent/facts.py`) |
+
+| Move | What `facts` writes after it |
+|---|---|
+| Normal Summon Giant Soldier of Stone in attack position | "it is in danger: the opponent's Ryu-Kishin Powered (ATK 1600) can destroy it; it can destroy no monster of the opponent this turn" |
+| Set Mystical Elf | "it is safe for now: no face-up monster of the opponent can destroy it; it cannot attack this turn" |
+| Activate Trap Hole | "it destroys the opponent's Terra the Terrible (ATK 1200), which your Celtic Guardian (ATK 1400) can destroy in battle" |
+| Go to the Battle Phase, with a monster to play | "you have no monster that can attack; a monster you play after that cannot attack this turn" |
+
+- These texts only use what the agent sees: the board, the log and the rules. They describe a move and
+  never say which one is better.
+- *Checked against the engine* (`tests/agent/test_facts.py`): on every Main Phase move of 8 bot games and
+  every answer in the response windows of 36, playing the move gives what the text says. Other tests check
+  that the moves put off by `stay` are still legal in Main Phase 2, and that no move left out by `useful`
+  leaves the player better off.
+- *The three examples* are chosen by a rule (`choose_examples` in `src/agent/value_bench.py`) among 140
+  decisions of games used for nothing else: those whose best move wins the most games above the second best.
+- *Cost of the questions.* The board is read once, and all the questions of a decision in a single pass
+  (`score_each` in `src/agent/llm.py`).
+- The prompts of v1 and v2 do not change by a byte (`test_the_prompts_of_v1_are_unchanged_by_v2`).
+- `judge` compares probabilities, so v3 plays with the local model. Mistral Medium, through the API, gives an
+  answer without its probability: the five other options work with it, `judge` is refused.
+
+**Tried and left out.** `odds` replaces "unknown" by a count: how many of the monsters that may lie face-down
+are destroyed by the attack. The count is good (80 % announced, 76 % in fact, on 453 attacks), but it brings
+nothing: with the letters and one solved example, the model already attacks. `orders` has the list read
+twice, in the engine's order and backwards, to cancel the preference for a place in the list: 55 % more time
+and no gain. Both are still options of the code.
+
+### 10.3 A benchmark where a move is worth the games it wins
+
+The benchmark of §9.2 has no face-down monster and no Main Phase, and its labels come from the battle alone.
+The new one measures every kind of decision in the same unit (`src/agent/value_bench.py`).
+
+1. *Value of a move* (`src/agent/move_values.py`). The cards that the player does not see are drawn again at
+   random among those that are possible, the move is played, then the scripted bot finishes the game on both
+   sides. The value is the share of 100 such games that the player wins. All the moves of a position get the
+   same draws.
+2. *Positions* (`data/agent_bench/value_positions.json`). 400 decisions of games between the two bots, on seeds
+   used nowhere else, at most one per game and kind, drawn at random. Games already decided are left out: a
+   first simulation, with other draws, must give the player between 10 % and 90 % of the games. No model
+   plays any part in the choice.
+
+   | Kind | Decision | dev | test |
+   |---|---|---|---|
+   | `hidden` | Battle Phase, ten moves at most, the best target is face-down | 40 | 60 |
+   | `main` | Main Phase with a monster to play or to turn, or a spell to activate, ten moves at most | 40 | 60 |
+   | `long` | More than ten moves | 40 | 60 |
+   | `window` | Response window: activate a trap or not | 40 | 60 |
+
+   The Main Phases where the only question is to Set a trap or not are left out, since this choice costs
+   nothing: the scripted bot that forgets these traps as often as v2 wins as many games (−0.4 points,
+   95 % interval −1.2 to +0.3, on 1,000 games).
+3. *Whole turns* (`src/agent/turn_bench.py`, `data/agent_bench/turn_positions.json`: 60 for dev, 60 for test).
+   They were added during dev, when the first runs showed what a single move does not see. A player that goes
+   to the next phase with a monster in its hand loses nothing there, since the bot plays the monster a moment
+   later. Here the agent makes every decision of its turn, and the position that it leaves is valued in the
+   same way, on 200 games.
+
+*What it cannot say.* A move is worth what it brings when the scripted bot plays the rest of the game, and this
+bot is not perfect.
+
+### 10.4 Protocol
+
+Written on Dec 25, after the positions were built and before any model was run on them. The points marked
+"added" were written later, during dev, but before the test.
+
+1. **Everything is chosen on dev**, by rules written before the runs that they judge, with one exception
+   (§10.5).
+2. **Test on the positions**, run once: v2 and v3 on the 240 test positions. *Main result:* the mean value of
+   the moves chosen by v3 minus that of v2, with a 95 % paired bootstrap interval (10,000 resamples of the
+   positions, seed 0). v3 is better if the interval is above 0.
+3. **Games:** v2 and v3 against the scripted bot, on 90 games (seeds 42 to 131): the 60 of §10.1, already played
+   by v2, and 30 new ones. The test is the exact McNemar on the 90 games, two-sided, α = 0.05. The faults that
+   v3 corrects were found in the first 60, so the new ones are also described apart. If v3 won as often as
+   the player with the bot's battles (11 of 60), this test would find the difference 9 times out of 10.
+4. **Described, not tested:** each kind of decision; the 120 test positions of §9.2, to see whether something is
+   lost in the simple battles; the 60 test turns (added); the 30 games of §9.7 against the random bot (added);
+   tokens and seconds.
+5. **A control** (added). v3 is offered fewer moves than v2, so a player without any idea does better too. The
+   rules of v3 with a random choice in place of the model (`ChanceModel` in `src/agent/game_analysis.py`) show
+   what comes from the rules. What v3 does beyond comes from the model.
+6. Nothing is changed after the test run.
+
+### 10.5 Dev: from the first version to the final one
+
+The numbers are games won out of 100 after the chosen moves (or after the whole turn).
+
+| Question | Result on dev | What is kept |
+|---|---|---|
+| Which way of asking? | A list with letters 58.4, the list in two orders 57.9, each move alone 58.7 (v2: 56.4). The list is better in front of a face-down monster (72.5 against 66.5), the questions are better in the response windows (55.5 against 49.2) | A list in the Battle Phases, a question for each move elsewhere |
+| Which wording of the facts? | With the verdict first, and a text for the traps too: 56.7 on `main`, `long` and `window`, against 56.0 | The second wording |
+| Does each option help? | Without `facts`: −3.1 on `main` and `window`. Without `examples`: −1.0 on `hidden` and `main`. Without `odds`: +0.1 on `hidden` | `facts` and `examples`, not `odds` |
+| Does it finish its turn? | 11 turns of 60 end with a monster left to play. The end of the turn now waits for Main Phase 2, the phase moves say what the player gives up, and the examples show when not to go to the next phase: 0 turns of 60, and 55.9 instead of 54.0 | These three corrections |
+| Why does it turn monsters to defense before the battle? | 14 times in 60 turns, the bot never. Another text changed nothing. This move now waits for Main Phase 2 too: 56.8 instead of 55.9 | The rule in `stay` |
+| What still looks absurd in 8 trial games? | It could give 500 ATK or DEF to a monster of the *opponent* 3 times, and did it 3 times. The moves that bring nothing are no longer offered: 57.3 instead of 56.8 | `useful` |
+
+The plan of Dec 25 kept a single way of asking, and allowed one other wording of the facts. The mix of two ways
+was chosen after the first runs had been read. `stay` and `useful` were added when later runs showed a fault, each
+with a rule written before its own runs. So dev was used more than planned, and only the test counts.
+
+| Dev, games won out of 100 | v2 | v3, final | Scripted bot | v3 minus v2 (95 % interval) |
+|---|---|---|---|---|
+| One move, 160 positions | 56.4 | **61.0** | 61.0 | +4.6 [+2.9, +6.4] |
+| A whole turn, 60 turns | 46.3 | **57.3** | 57.5 | +11.1 [+7.3, +15.2] |
+
+These are the data on which v3 was chosen, so these numbers are optimistic. The test says what is left.
+
+### 10.6 Test on the positions and on the turns (run once)
+
+Dec 26 and 27, code of commit `c8ee180`.
+
+| Test, games won out of 100 | v2 | v3 | Scripted bot | v3 minus v2 (95 % interval) | v3 worth more, less |
+|---|---|---|---|---|---|
+| **One move, 240 positions** | 56.0 | **63.1** | 63.2 | **+7.1 [+5.3, +9.2]** | 105, 22 (sign test p = 4e-14) |
+| `hidden`, 60 | 67.8 | 74.8 | 76.1 | +7.0 [+4.4, +9.9] | 29, 3 |
+| `main`, 60 | 52.6 | 59.4 | 60.0 | +6.8 [+2.0, +12.2] | 16, 7 |
+| `long`, 60 | 50.5 | 58.3 | 57.2 | +7.8 [+4.6, +11.2] | 38, 8 |
+| `window`, 60 | 52.9 | 59.9 | 59.5 | +6.9 [+3.2, +11.2] | 22, 4 |
+| **A whole turn, 60 turns** | 45.2 | **53.1** | 53.3 | +7.9 [+4.3, +11.9] | 35, 13 (p = 0.002) |
+
+- *Main result: v3 is better than v2.* The gain is about the same in the four kinds of decisions, and it is not
+  smaller than on dev.
+- *v3 decides as well as the scripted bot*: −0.1 [−0.9, +0.7] on the positions, −0.2 [−2.1, +2.1] on the turns. A
+  turn where nothing is played is worth 39.1.
+- *What comes from the model.* The control separates it from the rules:
+
+  | Test, 240 positions | A random choice among its moves | The choice of the model | Difference (95 % interval) |
+  |---|---|---|---|
+  | v2 | 57.5 | 56.0 | −1.5 [−3.2, +0.0] |
+  | v3 | 59.5 | 63.1 | +3.6 [+2.7, +4.6] |
+
+  In these decisions, the model of v2 chose no better than chance. Of the 7 points gained, 2 come from the moves
+  that v3 no longer offers and 5 from the choices of the model. The model is the same in both versions: what
+  changes is what it reads and how it is asked.
+- *The faults of §10.1.* In front of a face-down monster, v2 stops 32 times out of 60, v3 4 times, the bot never.
+- *The simple battles of §9.2.* v3 is right 115 times out of 120, v2 116 times: nothing is lost there.
+- *Cost.* 693 tokens read per decision on average, all its questions together, against 537 for v2. On dev, v2
+  took 11 s per decision and v3 22 s.
+
+### 10.7 Games
+
+Dec 27 and 28, code of commit `c8ee180`, read once, when the last game was played.
+
+| Against the scripted bot | Won, of 90 [95 % interval] | Of the 60 of §10.1 | Of the 30 new ones | LP margin at the end (mean) |
+|---|---|---|---|---|
+| v2 | 2 (2 %) [1 %, 8 %] | 2 | 0 | −7,071 |
+| **v3** | **41 (46 %) [36 %, 56 %]** | 26 | 15 | −911 |
+| The rules of v3 with a random choice | 5 (6 %) [2 %, 12 %] | 2 | 3 | −7,019 |
+| Scripted bot | 44 (49 %) [39 %, 59 %] | 25 | 19 | −173 |
+
+- *Main result: v3 wins more games than v2.* It wins 39 games that v2 loses, and loses none that v2 wins (exact
+  McNemar p = 4e-12). The gain is as large on the 30 new games: 15 wins against 0, and 7,022 LP more at the end
+  of a game [+4,533, +9,528].
+- *The choices of the model win these games.* With the same rules and a random choice, 5 games are won. Between
+  this player and v3, 38 games go to v3 and 2 to chance (p = 1e-9).
+- *v3 plays at the level of the scripted bot.* 34 games are won by both, 7 by v3 only and 10 by the bot only: −3
+  points, with a 95 % interval of [−12, +6]. It is the same with each deck: v3 wins 14 games of 46 with Yugi's and
+  the bot 15, 27 of 44 with Kaiba's and the bot 29.
+
+**What changes on the table.** The games were played again without the model, from its recorded answers
+(`python -m src.agent.game_analysis replay`). They all end the same way as the first time.
+
+| 90 games against the scripted bot | v2 | v3 | Scripted bot |
+|---|---|---|---|
+| LP dealt per game | 948 | 4,533 | 4,871 |
+| LP lost per game | 8,824 | 5,618 | 5,118 |
+| Decisions with a direct attack on offer (the model attacks every time) | 36 | 276 | |
+| Attacks, when the best target is face-down | 61 of 175 | 226 of 235 | |
+| Normal Summons of a monster weaker than the opponent's strongest face-up one | 62 % | 29 % | 0 % |
+| Same move as the bot: Main Phases | 35 % | 44 % | |
+| ... Battle Phases | 45 % | 72 % | |
+
+v3 attacks the face-down monsters, so it gets a direct attack on offer 276 times instead of 36, and deals nearly
+five times as much damage. It does not copy the bot: in the Main Phases, it plays the bot's move in less than half
+of its decisions, and wins about as many games.
+
+**Next to Mistral Medium.** The first 30 of these games are also those of the tools ablation
+(`reports/tools_ablation.md`), played by Mistral Medium with the prompt of v1. It wins 8 of them without the tools
+and 7 with the tools; v2 wins 1, v3 11. Between v3 and Mistral Medium without the tools, 4 games are won by v3 only
+and 1 by Mistral Medium only (exact McNemar p = 0.38), so these games do not separate them. The comparison was not
+planned, and it mixes two things, the model and the way it is asked.
+
+**Against the random bot**, on the 30 games of §9.7: v3 wins 29 games, v2 27, v1 24, the scripted bot 30.
+
+**Cost.** 22 decisions of the model per game, with 634 tokens and 23 s each on average: 8 to 9 minutes of thinking
+per game. No invalid answer in the 120 games.
+
+### 10.8 What v3 shows, and its limits
+
+With the same model of 1.5 billion parameters, without any training, the agent goes from 2 % to 46 % of games won
+against the scripted bot. What changed is the text, which says what each move does; the question, which is about one
+move at a time instead of a long list; and the moves on offer, without those that bring nothing. Each change answers
+a fault that had been measured first.
+
+**Limits.** The scripted bot looks one move ahead: to play at its level is not to play well. It is also the player
+that finishes the games of the benchmark, so v3 was chosen in games played its way, and nothing here says how it
+does against a person. One model and two decks. v3 does not use the tools: `judge` was built without them, and in
+the ablation they did not help to win.
+
+**Leads for a next version**, from the errors of the test:
+1. *Moves that do the same thing share the answer.* In position 5088-36, three attacks on the same monster get 0.20,
+   0.18 and 0.24, and the end of the phase wins with 0.37. A first question (attack or not), then the choice of the
+   attacker, would avoid this.
+2. *Clear errors remain in the Main Phases.* In 5304-114, v3 has no monster in front of two of the opponent's, and
+   Dark Hole in its hand would destroy both. It ends its turn: 10 games won out of 100 instead of 55.
+3. *The even trade.* In 5256-42, its only monster attacks a monster of the same ATK. Both are destroyed, and its
+   field is empty in front of another monster: 24 games instead of 56. The text says that both are destroyed, not
+   what is left on the field.
+4. *The other options with Mistral Medium.* All but `judge` work with it, and none has been tried.

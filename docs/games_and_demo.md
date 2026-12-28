@@ -4,8 +4,8 @@ How to run games, duels and the demo page, and the results of the local agent (Q
 results of the project (retrieval, RAG, tools ablation) are in the [README](../README.md).
 
 Commands without `--model` use Mistral Medium, through the API. The results of this page were made with
-Qwen2.5: add `--model Qwen/Qwen2.5-1.5B-Instruct` to run them again. The demo page and `battle_bench`
-always use it.
+Qwen2.5: add `--model Qwen/Qwen2.5-1.5B-Instruct` to run them again. The demo page and the benchmarks of
+v2 and v3 (`battle_bench`, `value_bench`, `turn_bench`, `game_analysis`) always use it.
 
 ## The local models
 
@@ -45,10 +45,10 @@ The laptop: Windows 11, Python 3.12, Intel i7-10810U (6 cores), 16 GB of RAM, no
 
 ## Matches: the agent against the bots, another agent or you
 
-The agent comes in four versions, named by a short spec. They differ only in what they are told
-(the key rules in the system prompt) and what they may do (look up cards and rules); the rest is
-the same (few-shot, constrained choice). The results below were played by the local 1.5B: add
-`--model Qwen/Qwen2.5-1.5B-Instruct` to play them again.
+The agent comes in several versions, named by a short spec. They differ in what they are told
+(the key rules, the result of each move), in what they may do (look up cards and rules) and in the way
+they are asked; the rest is the same (few-shot, constrained choice). The results below were played by the
+local 1.5B: add `--model Qwen/Qwen2.5-1.5B-Instruct` to play them again.
 
 | Player | Told the rules | Lookups | What comparing it shows |
 |---|---|---|---|
@@ -58,6 +58,7 @@ the same (few-shot, constrained choice). The results below were played by the lo
 | `llm:tools,no-rules` | no | yes | whether looking the rules up makes up for not being told them |
 | `llm:outcomes` | yes | no | agent v2: each attack shows its result (next part); against `llm`, what this adds |
 | `llm:outcomes,verdict,mask` | yes | no | agent v2 as it plays the games: the result starts with its verdict, and attacks that can only lose are not offered |
+| `llm:outcomes,verdict,mask,facts,examples,letters,judge,stay,useful` | yes | no | agent v3: every move says what it does, and outside the battles each one is judged alone |
 | `scripted`, `random` | | | Alex's bots (`src/engine/bots.py`) |
 | `human` | | | you, in the terminal duel only |
 
@@ -115,12 +116,22 @@ and its answer, one token with the probability of each move number.
    the choice of agent v2 are played on the table one after the other, and taken back. At the end the
    page lists every move with the probability that each agent gave it, the result of each attack and
    the moves that the engine labels as good, and it keeps the score.
-2. *A game against the agent* is a whole duel against v1 or v2. The page only shows what the player
-   is allowed to see. The other side of the table is the exception: it is the agent's own text, so it
-   also names the cards in its hand. Turn it over after the game, or to explain how the agent works.
+2. *A game against the agent* is a whole duel against v3, v2 or v1. The page only shows what the
+   player is allowed to see. The other side of the table is the exception: it is the agent's own text,
+   so it also names the cards in its hand. Turn it over after the game, or to explain how the agent
+   works. Outside the battles, v3 has no list of moves: the page shows its question for each move, with
+   the probability of a "yes".
 
-- The agent is ready after about a minute, then takes 10 to 15 s per decision. In the first part
-  it thinks while people vote, and prepares the next position while they look at the answers.
+- The first start on a computer downloads the model (3.1 GB, about 20 minutes at 20 Mbit/s), and
+  the page shows the progress. After that, the demo needs no network. It takes about 4 GB of free
+  memory.
+- The agent is ready after about a minute, then takes 10 to 15 s per decision, and up to 30 s for v3,
+  which reads more. In the first part it thinks while people vote, and prepares the next position while
+  they look at the answers.
+- **Launch it once before the day.** The first launch takes a few minutes more: the model reads the
+  instructions of each version, 8,400 tokens in all, and what it has read is kept in `results/prefixes/`
+  (about 500 MB). The next launches load it, so v3 answers its first decision as fast as the others.
+- A laptop that is charging, or on battery, can be two or three times slower: plug it in well before.
 - Other keys: `Enter` for the main button, `Esc` to come back to the duel.
 - The page only opens on this computer (`127.0.0.1`): for a call, share the screen.
 - It is plain HTML, CSS and JavaScript, without any library or anything to load from the web. No
@@ -176,6 +187,49 @@ moves in another order.
 no model); they are already in `data/agent_bench/battle_positions.json`, and a fingerprint of each
 position checks that the engine still gives the same one.
 
+## Agent v3: every move says what it does
+
+A direct test (`docs/agent.md` §10.1) showed two faults of v2: it stops in front of a face-down monster, and it
+loses as many games in its Main Phases as in its battles, since nothing there helps it to compare the moves.
+Agent v3 is v2 with these options, chosen one by one on dev positions:
+
+| Option | What it changes |
+|---|---|
+| `facts` | The calculator now covers the Main Phases and the traps: each move ends with what it does by the rules (`src/agent/facts.py`) |
+| `examples` | Three more solved examples in the prompt, taken from real games |
+| `letters` | In a Battle Phase, the moves are labelled A, B, C...: with two-digit numbers, the model answered the end of the list |
+| `judge` | Everywhere else there is no list. The model is asked of each move alone whether it is the best one, and the most probable "yes" is played |
+| `stay` | What can wait for Main Phase 2 is offered there only: the end of the turn, and turning a monster to defense |
+| `useful` | A move that brings nothing is not offered, for example a trap that gives 500 ATK to a monster of the opponent |
+
+A Main Phase of the benchmark, as v3 reads it, with one question per move. The last column is not in the prompt:
+it is what the move is worth, measured by 100 simulated games.
+
+| The question | Games won |
+|---|---|
+| Normal Summon Destroyer Golem (Level 4, ATK 1500 / DEF 1000) in attack position. Result: it is safe for now: no face-up monster of the opponent can destroy it; it can destroy the opponent's Winged Dragon, Guardian of the Fortress #1 this turn. Is it the best move now? | 62 % |
+| Set Destroyer Golem (Level 4, ATK 1500 / DEF 1000) face-down in defense position. Result: it is in danger: the opponent's Winged Dragon, Guardian of the Fortress #1 (ATK 1400) can destroy it; it cannot attack this turn. Is it the best move now? | 13 % |
+| Go to the Battle Phase. Result: you have no monster that can attack; a monster you play after that cannot attack this turn. Is it the best move now? | 40 % |
+
+v3 is measured in games won, at three scales:
+- *one move* (`value_bench.py`, 400 positions): the move is played, then the scripted bot finishes the game on both
+  sides, 100 times, with the hidden cards drawn again each time;
+- *a whole turn* (`turn_bench.py`, 120 turns): the agent makes all the decisions of the turn, then the same;
+- *whole games* against the scripted bot (`game_analysis.py versions`).
+
+```bash
+V3=llm:outcomes,verdict,mask,facts,examples,letters,judge,stay,useful             # in PowerShell: $V3 = "llm:..."
+python -m src.agent.duel --yugi human --kaiba $V3 --model Qwen/Qwen2.5-1.5B-Instruct    # play against it
+python -m src.agent.value_bench show 4028-77                                     # the position above, with its values
+python -m src.agent.value_bench run $V3 --split dev --low-memory                 # one move
+python -m src.agent.value_bench chance $V3 --split dev                           # the same rules with a random choice
+python -m src.agent.value_bench compare llm:outcomes,verdict,mask $V3 --split dev
+python -m src.agent.turn_bench run $V3 --split dev --low-memory                  # whole turns
+python -m src.agent.game_analysis versions llm:outcomes,verdict,mask $V3 --n 90 --low-memory    # games, about a day
+```
+
+v3 needs the local model: `judge` compares probabilities, which the API does not give.
+
 ## Results of the local agent
 
 **First benchmark**: 24 positions of 12 kinds, built and labelled by hand (`docs/agent.md` §5
@@ -213,23 +267,58 @@ attacking is right, and a third where the attacker or the target must be chosen
   the model. What is left is the value of the target and the order of the attacks, where the
   scripted bot's one-step rule does better (`docs/agent.md` §9.5 and §9.8).
 
-**Games**: 30 games per series, on the same seeds for every player (`docs/agent.md` §9.7). The
-agent gave no invalid answer.
+**Games**: 30 games per series, on the same seeds for every player (`docs/agent.md` §9.7 and §10.7).
+The agent gave no invalid answer.
 
 | First player | Against the scripted bot | Against the random bot |
 |---|---|---|
 | v1: the final configuration | 1/30 | 24/30 |
 | v2 without the attacks that can only lose | 1/30 | 27/30 |
 | v1 not told the rules | 1/30 | 23/30 |
+| **v3** (90 games below) | **11/30** | **29/30** |
 | Scripted bot in the same seat (no model) | 11/30 | 30/30 |
 
-- No difference between the versions is significant (exact McNemar, v2 against v1: p = 1 against
-  the scripted bot, p = 0.375 against the random bot).
+- Between v1 and v2, no difference is significant (exact McNemar: p = 1 against the scripted bot,
+  p = 0.375 against the random bot).
 - In the games, v2 no longer attacks into stronger monsters (51 such attacks by v1 in its 30 games
   against the scripted bot, none by v2), yet it wins no more of them.
 
 - The win rate is supporting evidence: what the games must show is the difference with and
   without the retrieval tools, played by v1 on the same seeds (`docs/agent.md` §9.8).
+
+### Agent v3
+
+The games won out of 100 after its moves, on test positions used for nothing else, run once (`docs/agent.md`
+§10.6):
+
+| | One move (240 positions) | A whole turn (60 turns) |
+|---|---|---|
+| v2 | 56.0 | 45.2 |
+| **v3** | **63.1** | **53.1** |
+| Scripted bot (no model) | 63.2 | 53.3 |
+| A random choice among the moves offered to v3 (no model) | 59.5 | |
+| Do nothing: next phase, no trap (no model) | 57.8 | 39.1 |
+
+- v3 is better than v2, by 7.1 games out of 100 per move (95 % interval: 5.3 to 9.2) and 7.9 per turn (4.3 to
+  11.9). It decides as well as the scripted bot.
+- The choices of the model now count. Those of v2 were worth no more than a random choice among its moves; those of
+  v3 are worth 3.6 games more (2.7 to 4.6). It is the same model: what changes is what it reads and how it is asked.
+
+The games confirm it. Every player below plays the same 90 games against the scripted bot (`docs/agent.md` §10.7):
+
+| | Games won, of 90 | 95 % interval |
+|---|---|---|
+| v2 | 2 (2 %) | 1 % to 8 % |
+| **v3** | **41 (46 %)** | 36 % to 56 % |
+| The rules of v3 with a random choice (no model) | 5 (6 %) | 2 % to 12 % |
+| Scripted bot (no model) | 44 (49 %) | 39 % to 59 % |
+
+- v3 wins 39 games that v2 loses, and loses none that v2 wins (exact McNemar p = 4e-12). With the same rules and a
+  random choice, only 5 games are won: the choices of the model make the difference (p = 1e-9).
+- It is now at the level of the scripted bot, without copying it: in the Main Phases, it plays the bot's move in 44 %
+  of its decisions. This bot looks one move ahead, so there is still a lot to gain.
+- On the first 30 of these games, Mistral Medium with the prompt of v1 wins 8, v3 11: these games do not separate
+  them (p = 0.38).
 
 ### Effect of the tools on the dev positions
 
@@ -325,7 +414,7 @@ Bot baselines (30 games each, seed 42): scripted vs random 100% [89%, 100%], scr
 
 - **Slow decisions.** Everything runs on the CPU. Use the 0.5B for long runs, set `--threads` to
   the number of physical cores, and close heavy programs: the same run can take twice as long on a
-  busy laptop.
+  busy laptop, and two or three times as long on battery or while the battery is charging.
 - **Not enough memory.** The 1.5B needs about 6 GB of free RAM for its weights in float32; the
   0.5B about 2 GB. `LocalLLM(..., low_memory=True)`, which the demo page uses, brings the 1.5B down
   to 3.6 GB with the same answers (`docs/agent.md` §4).

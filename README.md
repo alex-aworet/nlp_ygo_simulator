@@ -13,9 +13,10 @@ whether searching helps the agent to play.
 | Which method finds the right card? | Hybrid + re-ranker: MRR **0.697**, against 0.584 for BM25 | [cards](reports/card_error_analysis.md) |
 | Does reading the rules give right answers? | **86 %** of correct answers with RAG, 45 % without | [RAG](reports/rag_evaluation.md) |
 | Do the tools help the agent to win? | **No effect seen**: 7 games won out of 30 with tools, 8 without | [ablation](reports/tools_ablation.md) |
+| Can a small model on a laptop play too? | **41 games won out of 90** against the scripted bot, which wins 44 in the same seat; the version before won 2 | [agent v3](docs/agent.md#10-agent-v3-the-same-model-asked-in-another-way) |
 
-The first three are measured on test questions that were not used to choose the settings. The figures are
-in [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb), already executed (to run it again:
+The first three are measured on test questions that were not used to choose the settings. The figures of the
+first four are in [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb), already executed (to run it again:
 `pip install notebook`, no key needed).
 
 **Contents:** [Team](#team) · [Data](#data) · [Models](#models) · [Install](#install) ·
@@ -80,7 +81,7 @@ pip install -r requirements.txt
 python data/export_cards.py                  # card database -> data/cards.json (not in git)
 python src/engine/build_decks.py             # original decklists
 python -m src.engine.adapt_decks --seed 42   # the two playable decks
-python -m pytest -q                          # about 1 min
+python -m pytest -q                          # 1 to 2 min, up to 10 on an older laptop
 ```
 
 **The language model.** The agent uses `mistral-medium-latest` through the API by default. Copy
@@ -264,6 +265,13 @@ this is what the tools are for.
 5. **Decision log.** One JSON line per decision: the move, the lookups, the
    number of tokens read and the time.
 
+**Agent v3, for the local model.** A model of 1.5 billion parameters does not compare a long list of moves: it
+often takes the first one, or stops. Outside the battles, v3 asks it about one move at a time ("Is it the best
+move now?"), and each move ends with what it does by the rules, written by a program. The model and its weights
+do not change. Against the scripted bot, it wins 41 games out of 90; the same rules with random choices win 5
+([what changes, protocol, test and games](docs/agent.md#10-agent-v3-the-same-model-asked-in-another-way)). It
+is the opponent of the demo page.
+
 ### The tools
 
 The agent calls the team's retrieval systems through `src/agent/tools.py`: `check_card` (hybrid +
@@ -314,10 +322,11 @@ src/agent/
   mistral.py      default model: Mistral Medium through the API, same interface
   render.py       view and moves as compact text, move labels
   outcomes.py     agent v2: the result of each attack, written in its move text
+  facts.py        agent v3: what every other move does, and the moves that bring nothing
   prompts.py      system prompt and few-shot examples (built from the train positions)
   tools.py        the agent's tools: the team's check_card and check_rules, and card texts
   lookup.py       first temporary check_card / check_rules (BM25), used by the tests
-  players.py      the agents (v1 and v2), the bots and a human, named by a short spec
+  players.py      the agents (v1 to v3), the bots and a human, named by a short spec
   matches.py      series of games between two players, through src/eval/games.py
   duel.py         one duel in the terminal: you against an agent, or two players to watch
   bots.py         random bot
@@ -325,11 +334,18 @@ src/agent/
   positions.py    builds a benchmark position card by card with the engine
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
   battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
+  move_values.py  what a move is worth: the games won after it, with the hidden cards drawn again
+  value_bench.py  decisions of every kind, each move with its value (benchmark of v3)
+  turn_bench.py   whole turns, with the same value (benchmark of v3)
+  game_analysis.py two versions on the same games, and recorded games played again without the model
 app/demo.py       the demo page's server: the positions, the duel and the model's queue
 app/demo.html     the demo page, with app/demo.css (its look), app/scene.js (the table in 3D) and
                   app/demo.js (what happens on it, in both languages)
 data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
 data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
+data/agent_bench/value_positions.json    400 decisions with the value of each move (160 dev, 240 test)
+data/agent_bench/turn_positions.json     120 turns (60 dev, 60 test)
+data/agent_bench/game_examples.json      the three solved examples added in v3, from real games
 docs/agent.md                            design, settings, measurements, protocol, results
 docs/tools_contract.md                   agent <-> tools contract
 tests/agent/                             tests with a fake model (tests/agent/fake_llm.py)
