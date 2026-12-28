@@ -5,14 +5,26 @@ import re
 class FakeSession:
     def __init__(self, llm):
         self.llm, self.prefill_tokens, self.texts = llm, 0, []
+        self.length = 0
 
     def append(self, text):
         self.texts.append(text)
         self.prefill_tokens += len(text.split())
+        self.length += len(text.split())
+
+    def rewind(self, length):
+        self.length = length
 
     def score(self, options, end=False):
         self.llm.score_calls.append(list(options))
         return self.llm.policy(self.texts, options)
+
+    def score_each(self, texts, options):
+        out = []
+        for t in texts:
+            self.append(t)
+            out.append(self.score(options))
+        return out
 
     def generate(self, max_new_tokens=16, stop=("\n",)):
         return self.llm.reply

@@ -1,0 +1,696 @@
+{
+ "meta": {
+  "seeds": {
+   "examples": [
+    4200,
+    4399
+   ]
+  },
+  "draws": 100,
+  "per_kind": {
+   "examples": 100
+  },
+  "sample_seed": 0,
+  "candidates": {
+   "examples": {
+    "hidden": 481,
+    "main": 3831,
+    "long": 1034,
+    "window": 435
+   }
+  },
+  "decided": {
+   "examples main": 58
+  }
+ },
+ "examples": [
+  {
+   "id": "4374-19",
+   "kind": "hidden",
+   "what": "attack",
+   "good": 0,
+   "bad": 2,
+   "margin": 25,
+   "won": [
+    47,
+    22,
+    22
+   ],
+   "draws": 100,
+   "view": {
+    "you_are": 0,
+    "turn": 4,
+    "phase": "battle",
+    "phase_name": "Battle Phase",
+    "your_turn": true,
+    "window": null,
+    "you": {
+     "lp": 8000,
+     "deck_size": 33,
+     "normal_summon_used": true,
+     "hand": [
+      {
+       "uid": 36,
+       "name": "Wall of Illusion",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1000,
+       "defense": 1850
+      },
+      {
+       "uid": 35,
+       "name": "Feral Imp",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1300,
+       "defense": 1400
+      },
+      {
+       "uid": 34,
+       "name": "Dark Magician",
+       "kind": "monster",
+       "level": 7,
+       "atk": 2500,
+       "defense": 2100
+      },
+      {
+       "uid": 33,
+       "name": "Winged Dragon, Guardian of the Fortress #1",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1400,
+       "defense": 1200
+      }
+     ],
+     "monsters": [
+      {
+       "uid": 37,
+       "name": "Ancient Elf",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1950,
+       "defense": 1200,
+       "position": "attack"
+      },
+      null,
+      null,
+      null,
+      null
+     ],
+     "spells_traps": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "graveyard": [
+      "Remove Trap",
+      "Dragon Zombie"
+     ]
+    },
+    "opponent": {
+     "lp": 8000,
+     "deck_size": 34,
+     "hand_size": 2,
+     "monsters": [
+      {
+       "uid": 75,
+       "face_down": true
+      },
+      null,
+      null,
+      null,
+      null
+     ],
+     "spells_traps": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "graveyard": [
+      "Battle Ox",
+      "Fissure",
+      "Reinforcements"
+     ]
+    },
+    "log": [
+     "The duel starts: the opponent goes first",
+     "--- Turn 1: the opponent's turn ---",
+     "The opponent Set a monster face-down",
+     "The opponent Set a Spell/Trap card face-down",
+     "--- Turn 2: your turn ---",
+     "You drew a card",
+     "You activated Remove Trap targeting the opponent's face-down Spell/Trap in zone 1",
+     "The target was not a Trap, it stays face-down",
+     "You Normal Summoned Dragon Zombie (ATK 1600)",
+     "You attacked the opponent's face-down monster in zone 1 with Dragon Zombie (ATK 1600)",
+     "The opponent's Battle Ox (ATK 1700 / DEF 1000) was flipped face-up",
+     "The opponent's Battle Ox was destroyed by battle",
+     "--- Turn 3: the opponent's turn ---",
+     "The opponent drew a card",
+     "The opponent Set a monster face-down",
+     "The opponent activated Fissure",
+     "Your Dragon Zombie was destroyed",
+     "The opponent Set a Spell/Trap card face-down",
+     "--- Turn 4: your turn ---",
+     "You drew a card",
+     "You Normal Summoned Ancient Elf (ATK 1450)",
+     "The opponent activated the trap Reinforcements targeting your Ancient Elf (ATK 1450, attack position)",
+     "Your Ancient Elf gains +500 ATK until the end of the turn (now ATK 1950 / DEF 1200)"
+    ],
+    "winner": null
+   },
+   "moves": [
+    {
+     "index": 0,
+     "type": "attack",
+     "description": "Attack the opponent's face-down monster in zone 1 with your Ancient Elf (ATK 1950, attack position)",
+     "card": 37,
+     "card_name": "Ancient Elf",
+     "targets": [
+      75
+     ],
+     "target_cards": [
+      {
+       "uid": 75,
+       "face_down": true
+      }
+     ],
+     "tributes": [],
+     "atk": 1950,
+     "target_value": null
+    },
+    {
+     "index": 1,
+     "type": "next_phase",
+     "description": "Go to Main Phase 2",
+     "card": null,
+     "card_name": null,
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": null,
+     "target_value": null
+    },
+    {
+     "index": 2,
+     "type": "end_turn",
+     "description": "End your turn",
+     "card": null,
+     "card_name": null,
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": null,
+     "target_value": null
+    }
+   ]
+  },
+  {
+   "id": "4228-0",
+   "kind": "main",
+   "what": "set_monster",
+   "good": 3,
+   "bad": 5,
+   "margin": 23,
+   "won": [
+    60,
+    58,
+    51,
+    83,
+    55,
+    23,
+    55,
+    55,
+    46
+   ],
+   "draws": 100,
+   "view": {
+    "you_are": 0,
+    "turn": 1,
+    "phase": "main1",
+    "phase_name": "Main Phase 1",
+    "your_turn": true,
+    "window": null,
+    "you": {
+     "lp": 8000,
+     "deck_size": 35,
+     "normal_summon_used": false,
+     "hand": [
+      {
+       "uid": 39,
+       "name": "Magical Ghost",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1300,
+       "defense": 1400
+      },
+      {
+       "uid": 38,
+       "name": "Man-Eater Bug",
+       "kind": "monster",
+       "level": 2,
+       "atk": 450,
+       "defense": 600
+      },
+      {
+       "uid": 37,
+       "name": "X-Saber Anu Piranha",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1800,
+       "defense": 1100
+      },
+      {
+       "uid": 36,
+       "name": "Two-Pronged Attack",
+       "kind": "trap"
+      },
+      {
+       "uid": 35,
+       "name": "Curse of Dragon",
+       "kind": "monster",
+       "level": 5,
+       "atk": 2000,
+       "defense": 1500
+      }
+     ],
+     "monsters": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "spells_traps": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "graveyard": []
+    },
+    "opponent": {
+     "lp": 8000,
+     "deck_size": 35,
+     "hand_size": 5,
+     "monsters": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "spells_traps": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "graveyard": []
+    },
+    "log": [
+     "The duel starts: you go first",
+     "--- Turn 1: your turn ---"
+    ],
+    "winner": null
+   },
+   "moves": [
+    {
+     "index": 0,
+     "type": "normal_summon",
+     "description": "Normal Summon Magical Ghost (Level 4, ATK 1300 / DEF 1400) in attack position",
+     "card": 39,
+     "card_name": "Magical Ghost",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1300,
+     "target_value": null
+    },
+    {
+     "index": 1,
+     "type": "set_monster",
+     "description": "Set Magical Ghost (Level 4, ATK 1300 / DEF 1400) face-down in defense position",
+     "card": 39,
+     "card_name": "Magical Ghost",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1300,
+     "target_value": null
+    },
+    {
+     "index": 2,
+     "type": "normal_summon",
+     "description": "Normal Summon Man-Eater Bug (Level 2, ATK 450 / DEF 600) in attack position",
+     "card": 38,
+     "card_name": "Man-Eater Bug",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 450,
+     "target_value": null
+    },
+    {
+     "index": 3,
+     "type": "set_monster",
+     "description": "Set Man-Eater Bug (Level 2, ATK 450 / DEF 600) face-down in defense position",
+     "card": 38,
+     "card_name": "Man-Eater Bug",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 450,
+     "target_value": null
+    },
+    {
+     "index": 4,
+     "type": "normal_summon",
+     "description": "Normal Summon X-Saber Anu Piranha (Level 4, ATK 1800 / DEF 1100) in attack position",
+     "card": 37,
+     "card_name": "X-Saber Anu Piranha",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1800,
+     "target_value": null
+    },
+    {
+     "index": 5,
+     "type": "set_monster",
+     "description": "Set X-Saber Anu Piranha (Level 4, ATK 1800 / DEF 1100) face-down in defense position",
+     "card": 37,
+     "card_name": "X-Saber Anu Piranha",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1800,
+     "target_value": null
+    },
+    {
+     "index": 6,
+     "type": "set_spell_trap",
+     "description": "Set Two-Pronged Attack face-down in your Spell & Trap Zone",
+     "card": 36,
+     "card_name": "Two-Pronged Attack",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": null,
+     "target_value": null
+    },
+    {
+     "index": 7,
+     "type": "next_phase",
+     "description": "Go to Main Phase 2",
+     "card": null,
+     "card_name": null,
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": null,
+     "target_value": null
+    },
+    {
+     "index": 8,
+     "type": "end_turn",
+     "description": "End your turn",
+     "card": null,
+     "card_name": null,
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": null,
+     "target_value": null
+    }
+   ]
+  },
+  {
+   "id": "4365-4",
+   "kind": "main",
+   "what": "normal_summon",
+   "good": 6,
+   "bad": 3,
+   "margin": 15,
+   "won": [
+    64,
+    52,
+    65,
+    28,
+    64,
+    52,
+    80,
+    46,
+    53,
+    53
+   ],
+   "draws": 100,
+   "view": {
+    "you_are": 1,
+    "turn": 2,
+    "phase": "main1",
+    "phase_name": "Main Phase 1",
+    "your_turn": true,
+    "window": null,
+    "you": {
+     "lp": 8000,
+     "deck_size": 34,
+     "normal_summon_used": false,
+     "hand": [
+      {
+       "uid": 79,
+       "name": "Blue-Eyes White Dragon",
+       "kind": "monster",
+       "level": 8,
+       "atk": 3000,
+       "defense": 2500
+      },
+      {
+       "uid": 78,
+       "name": "Unknown Warrior of Fiend",
+       "kind": "monster",
+       "level": 3,
+       "atk": 1000,
+       "defense": 500
+      },
+      {
+       "uid": 77,
+       "name": "La Jinn the Mystical Genie of the Lamp",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1800,
+       "defense": 1000
+      },
+      {
+       "uid": 76,
+       "name": "Blue-Eyes White Dragon",
+       "kind": "monster",
+       "level": 8,
+       "atk": 3000,
+       "defense": 2500
+      },
+      {
+       "uid": 75,
+       "name": "Lord of D.",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1200,
+       "defense": 1100
+      },
+      {
+       "uid": 74,
+       "name": "Skull Red Bird",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1550,
+       "defense": 1200
+      }
+     ],
+     "monsters": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "spells_traps": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "graveyard": []
+    },
+    "opponent": {
+     "lp": 8000,
+     "deck_size": 35,
+     "hand_size": 3,
+     "monsters": [
+      {
+       "uid": 39,
+       "name": "Mystic Clown",
+       "kind": "monster",
+       "level": 4,
+       "atk": 1500,
+       "defense": 1000,
+       "position": "attack"
+      },
+      null,
+      null,
+      null,
+      null
+     ],
+     "spells_traps": [
+      {
+       "uid": 37,
+       "face_down": true
+      },
+      null,
+      null,
+      null,
+      null
+     ],
+     "graveyard": []
+    },
+    "log": [
+     "The duel starts: the opponent goes first",
+     "--- Turn 1: the opponent's turn ---",
+     "The opponent Normal Summoned Mystic Clown (ATK 1500)",
+     "The opponent Set a Spell/Trap card face-down",
+     "--- Turn 2: your turn ---",
+     "You drew a card"
+    ],
+    "winner": null
+   },
+   "moves": [
+    {
+     "index": 0,
+     "type": "normal_summon",
+     "description": "Normal Summon Unknown Warrior of Fiend (Level 3, ATK 1000 / DEF 500) in attack position",
+     "card": 78,
+     "card_name": "Unknown Warrior of Fiend",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1000,
+     "target_value": null
+    },
+    {
+     "index": 1,
+     "type": "set_monster",
+     "description": "Set Unknown Warrior of Fiend (Level 3, ATK 1000 / DEF 500) face-down in defense position",
+     "card": 78,
+     "card_name": "Unknown Warrior of Fiend",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1000,
+     "target_value": null
+    },
+    {
+     "index": 2,
+     "type": "normal_summon",
+     "description": "Normal Summon La Jinn the Mystical Genie of the Lamp (Level 4, ATK 1800 / DEF 1000) in attack position",
+     "card": 77,
+     "card_name": "La Jinn the Mystical Genie of the Lamp",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1800,
+     "target_value": null
+    },
+    {
+     "index": 3,
+     "type": "set_monster",
+     "description": "Set La Jinn the Mystical Genie of the Lamp (Level 4, ATK 1800 / DEF 1000) face-down in defense position",
+     "card": 77,
+     "card_name": "La Jinn the Mystical Genie of the Lamp",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1800,
+     "target_value": null
+    },
+    {
+     "index": 4,
+     "type": "normal_summon",
+     "description": "Normal Summon Lord of D. (Level 4, ATK 1200 / DEF 1100) in attack position",
+     "card": 75,
+     "card_name": "Lord of D.",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1200,
+     "target_value": null
+    },
+    {
+     "index": 5,
+     "type": "set_monster",
+     "description": "Set Lord of D. (Level 4, ATK 1200 / DEF 1100) face-down in defense position",
+     "card": 75,
+     "card_name": "Lord of D.",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1200,
+     "target_value": null
+    },
+    {
+     "index": 6,
+     "type": "normal_summon",
+     "description": "Normal Summon Skull Red Bird (Level 4, ATK 1550 / DEF 1200) in attack position",
+     "card": 74,
+     "card_name": "Skull Red Bird",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1550,
+     "target_value": null
+    },
+    {
+     "index": 7,
+     "type": "set_monster",
+     "description": "Set Skull Red Bird (Level 4, ATK 1550 / DEF 1200) face-down in defense position",
+     "card": 74,
+     "card_name": "Skull Red Bird",
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": 1550,
+     "target_value": null
+    },
+    {
+     "index": 8,
+     "type": "next_phase",
+     "description": "Go to the Battle Phase",
+     "card": null,
+     "card_name": null,
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": null,
+     "target_value": null
+    },
+    {
+     "index": 9,
+     "type": "end_turn",
+     "description": "End your turn",
+     "card": null,
+     "card_name": null,
+     "targets": [],
+     "target_cards": [],
+     "tributes": [],
+     "atk": null,
+     "target_value": null
+    }
+   ]
+  }
+ ]
+}

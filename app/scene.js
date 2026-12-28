@@ -34,7 +34,7 @@ const Scene = (() => {
   const ROW = { them: { monsters: -158, spells: -84 }, you: { monsters: 136, spells: 214 } };
   const LIFE = { them: { x: -318, y: -172 }, you: { x: -318, y: 120 } };
   const PILE = { them: { deck: [316, -222], grave: [316, -104] }, you: { deck: [316, 44], grave: [316, 168] } };
-  const COLOUR = { v1: "#D9480F", v2: "#1C5FB8", you: "#0C2A21" };
+  const COLOUR = { v1: "#D9480F", v2: "#1C5FB8", v3: "#B8235A", you: "#0C2A21" };
 
   const stage = document.getElementById("stage"),
     set = document.getElementById("set");

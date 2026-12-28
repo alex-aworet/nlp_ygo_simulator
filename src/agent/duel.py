@@ -56,14 +56,24 @@ def explain(rec: dict, full: bool) -> str | None:
 
 
 def seen_by(viewer: int, move, state) -> str:
-    """A move of either player as `viewer` sees it, before it is played. describe() always names the
-    card, so a card that the other player Sets face-down gets its own text."""
-    if viewer != state.active:
-        if move.type is MT.SET_MONSTER:
+    """A move of either player as `viewer` sees it, before it is played. describe() speaks to the player
+    who decides and always names the card, so the other player gets another text for a card Set
+    face-down, and for what is said to "you"."""
+    text = describe(move, state, viewer=viewer)
+    if viewer == (state.window.responder if state.window else state.active):
+        return text
+    match move.type:
+        case MT.SET_MONSTER:
             return "Set a monster face-down in defense position"
-        if move.type is MT.SET_ST:
+        case MT.SET_ST:
             return "Set a card face-down in the Spell & Trap Zone"
-    return describe(move, state, viewer=viewer)
+        case MT.DIRECT_ATTACK:
+            return text.replace("Attack the opponent directly", "Attack you directly")
+        case MT.RESPOND:
+            return text.replace("your face-down trap", "the face-down trap")
+        case MT.END_TURN:
+            return "End the turn"
+    return text
 
 
 def file_safe(spec: str) -> str:

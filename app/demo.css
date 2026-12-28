@@ -1,7 +1,8 @@
 /* The look of the demo page. Two worlds, one on each side of the table:
    - the duel, in daylight: a glazed table, thick cards engraved like banknotes, with painted edges;
    - the text the model reads, at night: a page where the tokens light up.
-   Orange is agent v1 and blue is agent v2, everywhere. 1 rem is sized by demo.js to fill the window. */
+   Orange is agent v1, blue is agent v2 and raspberry is agent v3, everywhere. 1 rem is sized by demo.js
+   to fill the window. */
 :root {
   --ink: #0c2a21;
   --soft: #3a564b;
@@ -12,11 +13,13 @@
   --trap: #6b2f63;
   --v1: #d9480f;
   --v2: #1c5fb8;
+  --v3: #b8235a;
   --good: #0f6b4f;
   --night: #0a231b;
   --mint: #cde7da;
   --v1-light: #ff9a63;
   --v2-light: #8fbeff;
+  --v3-light: #ff9dbd;
   --sign: Bahnschrift, "DIN Alternate", "DIN Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
   --book: "Sitka Text", Charter, "Iowan Old Style", Georgia, serif;
   --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
@@ -1164,6 +1167,9 @@ button.move:hover,
 .reading .v2 {
   background: var(--v2);
 }
+.reading .v3 {
+  background: var(--v3);
+}
 .score {
   width: 100%;
   min-height: 1.45rem;
@@ -1196,6 +1202,9 @@ button.move:hover,
 }
 #stamp.v2 {
   color: var(--v2);
+}
+#stamp.v3 {
+  color: var(--v3);
 }
 
 /* a card seen from close up, while the pointer is on it */
@@ -1367,6 +1376,9 @@ button.move:hover,
 .text.v2 {
   --light: var(--v2-light);
 }
+.text.v3 {
+  --light: var(--v3-light);
+}
 .text i {
   font-style: normal;
   border-radius: 0.16rem;
@@ -1385,7 +1397,7 @@ button.move:hover,
   color: var(--light);
 }
 .text i.result {
-  color: var(--v2-light);
+  color: var(--light);
 }
 .text i.chosen {
   color: #fff;
@@ -1393,6 +1405,42 @@ button.move:hover,
 }
 .text i.chosen:nth-child(odd) {
   background: color-mix(in srgb, var(--light) 46%, transparent);
+}
+/* v3 is asked of each move alone: its question, and in the margin the probability of a yes */
+.question {
+  position: relative;
+  break-inside: avoid;
+  margin-top: 0.7em;
+  padding-left: 5.4em;
+}
+.question > b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4.2em;
+  font: 700 1.08em/1.35 var(--sign);
+  white-space: nowrap;
+}
+.question span {
+  display: block;
+  height: 0.26em;
+  border-radius: 0.13em;
+  overflow: hidden;
+  background: rgba(205, 231, 218, 0.2);
+}
+.question span span {
+  background: currentColor;
+  transform-origin: left;
+}
+.question.best > b {
+  color: var(--light);
+}
+.question.best > i {
+  color: #fff;
+  background: color-mix(in srgb, var(--light) 26%, transparent);
+}
+.question.best > i:nth-child(odd) {
+  background: color-mix(in srgb, var(--light) 40%, transparent);
 }
 .reply {
   display: flex;
@@ -1430,6 +1478,9 @@ button.move:hover,
 }
 .odds.v2 .best .coin {
   --rim: var(--v2);
+}
+.odds.v3 .best .coin {
+  --rim: var(--v3);
 }
 .odds .low {
   opacity: 0.6;

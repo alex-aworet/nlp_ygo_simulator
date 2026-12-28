@@ -1,4 +1,4 @@
-"""The players of a match: the agent in its four versions, the two bots, and a human.
+"""The players of a match: the versions of the agent, the two bots, and a human.
 
 A player is named by a short spec, the same in src.agent.matches (many games, for the
 evaluation) and src.agent.duel (one game in the terminal, for the demo):
@@ -12,15 +12,29 @@ evaluation) and src.agent.duel (one game in the terminal, for the demo):
                          option goes with the others (llm:tools,outcomes, ...)
     llm:outcomes,verdict the result starts with its verdict ("you lose this battle: ...")
     llm:outcomes,mask    attacks that can only lose are not offered to the model (docs/agent.md 9.4)
+    llm:outcomes,facts   agent v3: Main Phase moves and traps end with what they do (src/agent/facts.py)
+    llm:examples         three more solved examples, taken from real games (docs/agent.md 10.2)
+    llm:letters          the options are labelled A, B, C... instead of 0, 1, 2...
+    llm:judge            no list: each move is judged alone, the most probable "yes" is played
+    llm:letters,judge    a list with letters in the Battle Phases, each move judged alone elsewhere
+    llm:stay             what can wait for Main Phase 2 is not offered before it: the end of the turn, and
+                         the change to defense of a monster that can still attack (docs/agent.md 10.5)
+    llm:useful           a move that brings nothing is not offered: a trap that helps the opponent, a spell
+                         on one's own card, a stronger Tribute than needed (src/agent/facts.py)
+    llm:outcomes,odds    tried for v3 and left out: the monsters that may lie face-down are counted
+    llm:orders           tried for v3 and left out: the list is read in two orders (docs/agent.md 10.2)
     scripted, random     Alex's bots (src/engine/bots.py)
     human                you, in the terminal (src.agent.duel only)
 
-The four agents differ in two things only: what they are told (the rules in the system prompt)
+The first four agents differ in two things only: what they are told (the rules in the system prompt)
 and what they may do (the lookups). The model, the three solved examples and the way a move is
 chosen (scoring the legal labels) stay the same, so a difference between two agents comes from
-that one change. Every agent uses Mistral Medium through the API (mistral.py) unless --model
-says otherwise (Qwen2.5-1.5B-Instruct is the local model, 6.1); one copy of the model is loaded and shared by all the agents of a
-process, so an agent-vs-agent match needs the memory of one model.
+that one change. The others add the options of agents v2 and v3 to them.
+
+Every agent uses Mistral Medium through the API (mistral.py) unless --model says otherwise
+(Qwen2.5-1.5B-Instruct is the local model, 6.1). `judge` and `orders` compare probabilities, which the
+API does not give: agent v3 plays with the local model. One copy of the model is loaded and shared by
+all the agents of a process, so an agent-vs-agent match needs the memory of one model.
 
 The agent knows which deck it plays and which deck it faces (its "hat"): check_card searches the
 deck of the card's owner (LLMAgent.decks). It reads its own deck from its own cards, so the same
@@ -35,7 +49,13 @@ from .llm import DEFAULT_MODEL
 # The local model of docs/agent.md 6.1. Its results have no model name in their condition, so games
 # already played with it are never mixed with those of the default model.
 FINAL_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
-MODIFIERS = {"tools", "no-rules", "outcomes", "verdict", "mask"}
+V2 = "llm:outcomes,verdict,mask"        # agent v2 as it plays the games (docs/agent.md 9.4)
+V3 = V2 + ",facts,examples,letters,judge,stay,useful"                             # agent v3 (10.5)
+V3_OPTIONS = ("odds", "facts", "examples", "letters", "orders", "judge", "stay", "useful")
+SWITCHES = ("outcomes", "verdict", "mask") + V3_OPTIONS      # the options that AgentConfig has by name
+MODIFIERS = {"tools", "no-rules", *SWITCHES}
+NEED_OUTCOMES = {"verdict": "a wording of the results", "odds": "the results of the attacks on face-down monsters",
+                 "facts": "the results of the other moves"}
 BOTS = {"random", "scripted"}
 
 
@@ -47,6 +67,14 @@ class Spec:
     outcomes: bool = False     # agent v2
     verdict: bool = False
     mask: bool = False
+    odds: bool = False         # agent v3
+    facts: bool = False
+    examples: bool = False
+    letters: bool = False
+    orders: bool = False
+    judge: bool = False
+    stay: bool = False
+    useful: bool = False
 
 
 def parse(spec: str) -> Spec:
@@ -61,10 +89,14 @@ def parse(spec: str) -> Spec:
     if flags - MODIFIERS:
         raise ValueError(f"{spec!r}: unknown option(s) {sorted(flags - MODIFIERS)}; "
                          f"options are {sorted(MODIFIERS)}")
-    if "verdict" in flags and "outcomes" not in flags:
-        raise ValueError(f"{spec!r}: verdict is a wording of the results, it needs outcomes")
+    for flag, what in NEED_OUTCOMES.items():
+        if flag in flags and "outcomes" not in flags:
+            raise ValueError(f"{spec!r}: {flag} is {what}, it needs outcomes")
+    for way, no in (("orders", {"tools"}), ("judge", {"tools", "orders"})):
+        if way in flags and flags & no:
+            raise ValueError(f"{spec!r}: {way} does not go with {' or '.join(sorted(flags & no))}")
     return Spec(kind, tools="tools" in flags, rules="no-rules" not in flags,
-                outcomes="outcomes" in flags, verdict="verdict" in flags, mask="mask" in flags)
+                **{f: f in flags for f in SWITCHES})
 
 
 def model_tag(model_id: str) -> str:
@@ -80,16 +112,17 @@ def condition_part(spec: str, model_id: str = FINAL_MODEL) -> str:
 
     llm -> llm_tools-off and llm:tools -> llm_tools-on, the names src/eval/games.py gives the agent,
     so `winrate report` pairs them on its own (McNemar). Not telling the rules adds _rules-off,
-    agent v2 adds _outcomes-on (and _verdict-on, _mask-on); another model than the final one adds its size
-    (llm-0.5b_tools-off): results of two models never share a file.
+    agent v2 adds _outcomes-on (and _verdict-on, _mask-on), agent v3 _odds-on, _facts-on, _examples-on,
+    _letters-on, _orders-on, _judge-on, _stay-on and _useful-on; another model than the final one adds its
+    size (llm-0.5b_tools-off): results of two models never share a file.
     """
     s = parse(spec)
     if s.kind != "llm":
         return s.kind
     tag = model_tag(model_id)
     return (f"llm{'-' + tag if tag else ''}_tools-{'on' if s.tools else 'off'}"
-            + ("" if s.rules else "_rules-off") + ("_outcomes-on" if s.outcomes else "")
-            + ("_verdict-on" if s.verdict else "") + ("_mask-on" if s.mask else ""))
+            + ("" if s.rules else "_rules-off")
+            + "".join(f"_{f}-on" for f in SWITCHES if getattr(s, f)))
 
 
 def label(spec: str) -> str:
@@ -98,7 +131,8 @@ def label(spec: str) -> str:
     if s.kind != "llm":
         return {"random": "random bot", "scripted": "scripted bot", "human": "you"}[s.kind]
     told = "" if s.rules else ", not told the rules"
-    name = "agent v2" if s.outcomes or s.mask else "agent"
+    name = "agent v3" if any(getattr(s, f) for f in V3_OPTIONS) \
+        else "agent v2" if s.outcomes or s.mask else "agent"
     masked = ", no losing attacks" if s.mask else ""
     return f"{name} {'with' if s.tools else 'without'} tools{told}{masked}"
 
@@ -165,8 +199,7 @@ def make_agent(spec: str, llm=None, model_id: str = DEFAULT_MODEL, log_path=None
     if s.kind != "llm":
         raise ValueError(f"{spec!r} is not an agent")
     return LLMAgent(llm if llm is not None else shared_llm(model_id),
-                    AgentConfig(tools=s.tools, rules=s.rules, outcomes=s.outcomes,
-                                verdict=s.verdict, mask=s.mask),
+                    AgentConfig(tools=s.tools, rules=s.rules, **{f: getattr(s, f) for f in SWITCHES}),
                     log_path=log_path, name=spec, decks=decks)
 
 

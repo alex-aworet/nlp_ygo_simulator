@@ -9,8 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from app.demo import AGENTS, FILES, FIRST, Brain, Demo, playlist, serve
+from app import demo as app
+from app.demo import AGENTS, FILES, FIRST, OPPONENTS, POSITION, SPARE, Brain, Demo, playlist, serve, told
+from src.agent import value_bench
 from src.agent.outcomes import battle_result, losing
+from src.agent.players import make_agent
 from src.engine.bots import ScriptedBot
 from src.engine.state import Pos
 from src.eval import games
@@ -28,6 +31,8 @@ def first_option(texts, options):
 
 def sets_when_possible(texts, options):
     """Sets a card face-down whenever a legal move allows it, else plays the first option."""
+    if options == ["yes", "no"]:                    # v3 is asked of each move alone
+        return [float(texts[-1].startswith("Move: Set ")), 0.0]
     found = re.findall(r"^(\d+): Set ", texts[-1], re.M)
     return [1.0 if o == (found[0] if found else options[0]) else 0.0 for o in options]
 
@@ -150,7 +155,53 @@ def hidden_names(duel) -> set[str]:
     return {c.data.name for c in it.hand + it.deck + down} - known
 
 
-@pytest.mark.parametrize("version", list(AGENTS))
+@pytest.mark.parametrize("kind, asked", [("main", True), ("hidden", False), ("window", True)])
+@pytest.mark.parametrize("version", list(OPPONENTS))
+def test_the_page_shows_what_the_model_was_given(version, kind, asked):
+    """In a Main Phase, in a battle and when a trap can answer: v3 has a list in the battle only."""
+    for position in [p for p in value_bench.load("dev") if p["kind"] == kind][:12]:
+        _, view, moves = value_bench.rebuild(position)
+        llm = FakeLLM(policy=sets_when_possible)
+        agent = make_agent(OPPONENTS[version], llm=llm)
+        agent.choose(view, moves)
+        shown = told(agent, view, moves)
+        if shown["mode"] != "llm":
+            continue
+        given = llm.sessions[-1].texts
+        assert shown["kept"] == [m["index"] for m in agent.offered(view, moves)] and shown["answer"] in shown["kept"]
+        if version == "v3" and asked:
+            board, asks = "".join(shown["pieces"]), ["".join(q) for q in shown["asks"]]
+            assert shown["read"] == "\n\n".join([board, *asks]) and "labels" not in shown
+            assert board in given[0] and len(asks) == len(shown["kept"]) == len(given) - 1
+            assert all(ask in text and moves[k]["description"].rstrip(".") in ask
+                       for ask, text, k in zip(asks, given[1:], shown["kept"]))
+            assert shown["yes"][shown["answer"]] == max(shown["yes"]) > 0
+        else:
+            assert "".join(shown["pieces"]) == shown["read"] and any(shown["read"] in text for text in given)
+            assert all(f"\n{label}: {moves[k]['description'].rstrip('.')}" in shown["read"]
+                       for label, k in zip(shown["labels"], shown["kept"], strict=True))
+            assert shown["labels"][0] == ("A" if version == "v3" else "0" * len(shown["labels"][0]))
+            assert shown["yes"] is None and "asks" not in shown
+
+
+def test_the_texts_of_v3_are_read_when_nobody_waits():
+    read, started, done = [], threading.Event(), threading.Event()
+
+    class Reader(FakeLLM):
+        def session(self, prefix):
+            read.append(prefix)
+            return super().session(prefix)
+
+    brain = Brain(lambda: started.wait(5) and Reader())
+    brain.ask(POSITION, lambda llm: read.append("a position"))
+    brain.ask(SPARE + 1, lambda llm: done.set())
+    started.set()
+    assert done.wait(10)
+    v1, v2, v3 = (make_agent(spec, llm=FakeLLM()).prefixes for spec in OPPONENTS.values())
+    assert read == [*v1, *v2, "a position", *v3] and [len(v1), len(v2), len(v3)] == [1, 1, 2]
+
+
+@pytest.mark.parametrize("version", list(OPPONENTS))
 def test_a_whole_duel_never_shows_a_hidden_card(version):
     """The scripted bot plays in the person's place, until the end."""
     page = Page(FakeLLM(policy=sets_when_possible))
@@ -223,3 +274,77 @@ def test_a_model_that_cannot_load_is_reported():
             break
         time.sleep(0.01)
     assert brain.state == "error" and "MemoryError" in brain.detail
+
+
+def test_the_first_start_gets_the_model_and_says_how_far_it_is():
+    done, arrived = [], threading.Event()
+
+    def fetch(received):
+        received(1.234, 3.1)
+        done.append("fetch")
+        arrived.wait(5)
+
+    def load():
+        done.append("load")
+        return FakeLLM(policy=first_option)
+
+    first = Demo(load, "fake", warm_up=False, fetch=fetch)
+
+    def until(state):
+        for _ in range(500):
+            if (answer := first.get("/api/status", {}))["state"] == state:
+                return answer
+            time.sleep(0.01)
+        raise AssertionError(answer)
+
+    assert until("downloading")["detail"] == "1.2 / 3.1"
+    arrived.set()
+    assert until("ready")["detail"] == "" and done == ["fetch", "load"]
+    # the page has a sentence for this, and for a download that fails, in both languages
+    texts = Path(app.__file__).with_name("demo.js").read_text(encoding="utf-8")
+    assert texts.count("downloading: d =>") == texts.count("notDownloaded: ") == 2
+
+
+def test_only_a_complete_model_is_on_this_computer(tmp_path, monkeypatch):
+    from huggingface_hub import constants
+    monkeypatch.setattr(constants, "HF_HUB_CACHE", str(tmp_path))
+    model, revision = next(iter(app.REVISIONS.items()))
+    folder = tmp_path / f"models--{model.replace('/', '--')}"
+    assert not app.on_this_computer(model)
+    (folder / "blobs").mkdir(parents=True)
+    (folder / "blobs" / "abc.incomplete").write_bytes(b"0" * 2000)
+    (folder / "snapshots" / revision).mkdir(parents=True)
+    (folder / "snapshots" / revision / "config.json").write_text("{}")
+    assert not app.on_this_computer(model)                  # the download was cut
+    for name in app.NEEDED:
+        (folder / "snapshots" / revision / name).write_text("{}")
+    assert app.on_this_computer(model)
+    assert app.on_this_computer(str(tmp_path))              # --model also takes a folder
+
+
+def test_the_progress_counts_only_this_download(tmp_path, monkeypatch):
+    """Hugging Face never uses again what a download that was cut has left, so it is not counted."""
+    from huggingface_hub import constants
+    monkeypatch.setattr(constants, "HF_HUB_CACHE", str(tmp_path))
+    blobs = tmp_path / "models--team--model" / "blobs"
+    blobs.mkdir(parents=True)
+    (blobs / "abc.1.incomplete").write_bytes(b"0" * 5000)
+    monkeypatch.setattr(app, "GET", f"import pathlib, time; pathlib.Path({str(blobs / 'abc.2')!r})"
+                                    ".write_bytes(b'0' * 300); time.sleep(1.5)")
+    sizes = []
+    app.download("team/model", lambda here, whole: sizes.append((round(here * 1e9), whole)))
+    assert sizes[-1] == (300, None) and {here for here, _ in sizes} <= {0, 300}
+
+
+def test_a_download_that_fails_is_reported(tmp_path, monkeypatch):
+    """The real download process, sent to an address where nobody answers."""
+    monkeypatch.setenv("HF_ENDPOINT", "http://127.0.0.1:9")
+    monkeypatch.setenv("HF_HOME", str(tmp_path))
+    with pytest.raises(ConnectionError, match="could not be downloaded"):
+        app.download("team/no-such-model", lambda here, whole: None)
+
+
+def test_missing_decks_are_explained(monkeypatch, tmp_path):
+    monkeypatch.setattr(app, "DECKS", {"Yugi": tmp_path / "a.json", "Kaiba": tmp_path / "b.json"})
+    with pytest.raises(SystemExit, match="src.engine.adapt_decks --seed 42"):
+        app.main(["--no-browser", "--port=0"])

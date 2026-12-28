@@ -133,6 +133,12 @@ def card_catalogue() -> dict[str, dict]:
     return cards
 
 
+@lru_cache(maxsize=None)
+def decklist(deck: str) -> tuple:
+    """The 40 cards of a deck, copies included. Both decklists are known to both players."""
+    return tuple(load_deck(DECK_PATHS[deck]))
+
+
 def _pool_names(pool: str, seat: int | None) -> list[str]:
     cards = card_catalogue()
     if pool == "all":

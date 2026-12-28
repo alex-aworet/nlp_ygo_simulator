@@ -14,7 +14,8 @@ from src.agent.agent import (MY_CARD_OPTION, NO_LOOKUP, OPP_CARD_OPTION, RULES_O
                              LLMAgent, parse_index, softmax)
 from src.agent.bots import RandomBot
 from src.agent.positions import Position
-from src.agent.prompts import ASK_OPP_CARD_QUERY, SYSTEM, _examples, build_prefix, system_prompt
+from src.agent.prompts import (ASK_OPP_CARD_QUERY, GAME_EXAMPLES, SYSTEM, _examples, build_prefix,
+                               system_prompt)
 
 from .fake_llm import FakeLLM
 
@@ -186,7 +187,7 @@ def test_a_card_text_is_a_dictionary_lookup():
 
 def test_few_shot_examples_are_correct_and_varied():
     ex = _examples()
-    assert [a for _, a, _ in ex] == ["1", "2", "0"]        # not always the same index
+    assert [a for _, a in ex] == ["1", "2", "0"]           # not always the same index
     prefix = build_prefix(few_shot=True)
     assert prefix.count("<|im_start|>user") == 3 and prefix.count("<|im_start|>assistant") == 3
     assert "<|im_start|>user" not in build_prefix(few_shot=False)
@@ -334,3 +335,332 @@ def test_v2_writes_the_attack_results_in_the_examples_and_the_decisions():
     assert "Result: your Celtic Guardian is destroyed and you lose 400 LP." in seen[True]
     assert seen[True].count("Result:") == 1                         # attacks only, not phase moves
     assert LLMAgent(FakeLLM(), AgentConfig(outcomes=True)).describe()["outcomes"] is True
+
+
+# --------------------------------------------------------------------------- agent v3
+V3 = dict(outcomes=True, verdict=True, mask=True, odds=True, facts=True, letters=True, stay=True)
+
+
+def test_v3_letters_change_the_labels_and_the_question_only():
+    from src.agent.prompts import ask_move, tool_menu_text
+
+    eng = main_phase()
+    view, moves = eng.view(0), eng.moves_for(0)
+    llm = FakeLLM(policy=lambda texts, opts: [1.0 if o == "B" else 0.0 for o in opts])
+    agent = LLMAgent(llm, AgentConfig(letters=True))
+    assert agent.choose(view, moves) == 1                            # B is the second move
+    assert llm.score_calls == [[chr(65 + i) for i in range(len(moves))]]
+    asked = llm.sessions[-1].texts[-1]
+    assert "Legal moves:\nA: " in asked and "Answer with its letter only." in asked
+    v1, v3 = build_prefix(True), build_prefix(True, letters=True)
+    assert "with the letter of exactly one legal move" in v3 and "number" not in v3.split("Key rules")[0]
+    assert ask_move() == "Which move do you play? Answer with its number only."
+    assert tool_menu_text(["x", "y"], letters=True).endswith("the letter of one option only.\nA: x\nB: y")
+    assert [a for _, a in _examples(letters=True)] == ["B", "C", "A"]          # the same three answers
+    assert len(v1.splitlines()) == len(v3.splitlines())
+
+
+def test_v3_letters_in_a_generated_answer_and_in_the_lookup_menu():
+    view, moves = main_phase().view(0), main_phase().moves_for(0)
+    agent = LLMAgent(FakeLLM(reply=" B."), AgentConfig(letters=True, choice="generate"))
+    assert agent.choose(view, moves) == 1
+    assert LLMAgent(FakeLLM(reply="?"), AgentConfig(letters=True, choice="generate")).choose(view, moves) == -1
+    # the menu of the tools has letters too, and the model's choices are written back as letters
+    first = lambda texts, opts: [1.0 if o == ("B" if "Before choosing" in texts[-1] else "A") else 0.0 for o in opts]
+    eng = facing_a_set_card()
+    llm = FakeLLM(policy=first, reply="a trap that stops an attack")
+    agent = LLMAgent(llm, AgentConfig(letters=True, tools=True))
+    assert agent.choose(eng.view(0), eng.moves_for(0)) == 0
+    assert [c["option"] for c in agent.records[0]["tool_calls"]] == ["opp_card", "my_card"]
+    texts = llm.sessions[0].texts
+    assert f"A: {NO_LOOKUP}\nB: {OPP_CARD_OPTION}" in texts[0] and f"B: {MY_CARD_OPTION}" in "".join(texts)
+    assert sum(t.startswith("B<|im_end|>") for t in texts) == 2 and not any(t[:1].isdigit() for t in texts)
+
+    def reads_trap_hole(texts, opts):                                # a card text, then "no lookup"
+        m = re.search(r'([A-Z]): Read the text of "Trap Hole"', texts[-1])
+        return [1.0 if o == (m.group(1) if m else "A") else 0.0 for o in opts]
+
+    llm = FakeLLM(policy=reads_trap_hole)
+    agent = LLMAgent(llm, AgentConfig(letters=True, tools=True, max_card_options=5))
+    agent.choose(eng.view(0), eng.moves_for(0))
+    assert [c["tool"] for c in agent.records[0]["tool_calls"]] == ["card_text", None]
+    assert [t[:1] for t in llm.sessions[0].texts if t[1:].startswith("<|im_end|>")] == ["E", "A"]
+
+
+def test_v3_says_what_every_move_does_and_what_may_be_hidden():
+    from src.agent.positions import build
+    from src.agent.prompts import FACTS_LINE, ODDS_LINE, RESULTS_LINE
+
+    v2, v3 = build_prefix(True, outcomes=True), build_prefix(True, outcomes=True, odds=True, facts=True)
+    assert FACTS_LINE in v3 and ODDS_LINE in v3 and RESULTS_LINE not in v3
+    assert FACTS_LINE not in v2 and ODDS_LINE not in v2
+    eng = build({"id": "t", "seat": 0, "turn": 3, "phase": "battle",
+                 "me": {"hand": ["Feral Imp"], "monsters": [["Celtic Guardian", "atk"]]},
+                 "opp": {"monsters": [["Rude Kaiser", "set"]]}})
+    view, moves = eng.view(0), eng.moves_for(0)
+    for odds, words in ((False, "Result: unknown"), (True, "monsters that may be hidden there are destroyed")):
+        llm = FakeLLM()
+        agent = LLMAgent(llm, AgentConfig(outcomes=True, odds=odds))
+        agent.choose(view, moves)                                    # its hand says it plays Yugi's deck
+        assert words in llm.sessions[-1].texts[-1] and agent.faced(view) == ("kaiba" if odds else None)
+    eng = main_phase()
+    llm = FakeLLM()
+    LLMAgent(llm, AgentConfig(outcomes=True, facts=True)).choose(eng.view(0), eng.moves_for(0))
+    assert llm.sessions[-1].texts[-1].count(". Result: ") == len(eng.moves_for(0))
+
+
+@pytest.mark.parametrize("seed", [6, 7])
+def test_full_games_of_agent_v3(seed):
+    decks = [load_deck("data/decks/yugi_playable.json"), load_deck("data/decks/kaiba_playable.json")]
+    llm = FakeLLM(policy=lambda texts, opts: [float(len(opts) - i) for i in range(len(opts))])
+    agent = LLMAgent(llm, AgentConfig(**V3))
+    seat = seed % 2
+    players = [agent, RandomBot(seed=seed)] if seat == 0 else [RandomBot(seed=seed), agent]
+    res = play_game(Engine(*decks, seed=seed, first=0), players)
+    assert res["winner"] in (0, 1) and res["invalid"][seat] == 0 and res["defaults"][seat] == 0
+    assert all(len(o) == 1 for call in llm.score_calls for o in call)          # one letter per option
+
+
+def test_v3_reads_the_list_in_two_orders():
+    """A model that always answers the first label takes the first move, then the last one before the
+    phase moves; what it says of a move in both orders decides."""
+    eng = main_phase()
+    view, moves = eng.view(0), eng.moves_for(0)
+    acts = [m["index"] for m in moves if m["type"] not in ("next_phase", "end_turn")]
+    first = FakeLLM(policy=lambda texts, opts: [3.0 if o == "0" else 0.0 for o in opts])
+    agent = LLMAgent(first, AgentConfig(orders=True))
+    agent.choose(view, moves)
+    rec = agent.records[-1]
+    assert rec["answers"] == [acts[0], acts[-1]] and len(acts) > 2
+    assert rec["all_probs"][acts[0]] == rec["all_probs"][acts[-1]] > max(rec["all_probs"][i] for i in acts[1:-1])
+    assert abs(sum(rec["all_probs"]) - 1) < 0.01
+    (board, a, b), = [s.texts for s in first.sessions]               # the board is read once
+    assert board.endswith("Legal moves:\n") and "Battle Ox" in board
+    a, b = a.splitlines(), b.splitlines()
+    strip = lambda lines: [x.split(": ", 1)[1] for x in lines if x[:1].isdigit()]
+    assert strip(b)[:len(acts)] == strip(a)[:len(acts)][::-1] and strip(b)[-2:] == strip(a)[-2:]
+
+    def likes(texts, opts):                                          # one move, wherever it stands
+        line = next(x for x in texts[-1].splitlines() if moves[1]["description"] in x)
+        return [2.0 if line.startswith(f"{o}: ") else 2.5 if o == "0" else 0.0 for o in opts]
+
+    agent = LLMAgent(FakeLLM(policy=likes), AgentConfig(orders=True))
+    assert agent.choose(view, moves) == 1 and agent.records[-1]["answers"][0] == 0
+    few = [{**m, "index": j} for j, m in enumerate([moves[1], *moves[len(acts):]])]
+    agent = LLMAgent(llm := FakeLLM(policy=likes), AgentConfig(orders=True))
+    assert agent.choose(view, few) == 0 and len(llm.sessions[0].texts) == 2      # one order: one reading
+    with pytest.raises(ValueError):
+        LLMAgent(FakeLLM(), AgentConfig(orders=True, tools=True))
+
+
+def test_v3_two_orders_with_the_mask():
+    """The answers of the two readings are given in the engine's numbers."""
+    from src.agent.positions import build
+
+    eng = build({"id": "t", "seat": 0, "turn": 3, "phase": "battle",
+                 "me": {"monsters": [["Celtic Guardian", "atk"], ["Dark Magician", "atk"]]},
+                 "opp": {"monsters": [["Rude Kaiser", "atk"]]}})
+    view, moves = eng.view(0), eng.moves_for(0)
+    agent = LLMAgent(FakeLLM(policy=lambda texts, opts: [3.0 if o == "A" else 0.0 for o in opts]),
+                     AgentConfig(orders=True, letters=True, mask=True))
+    assert agent.choose(view, moves) == 1
+    rec = agent.records[-1]
+    assert rec["masked"] == [0] and rec["answers"] == [1, 1] and rec["all_probs"][0] == 0.0
+
+
+def test_v3_judges_each_move_alone():
+    """No list: the board is read once, then each move gets its own question; the move whose yes is the
+    most probable is played, wherever it stands."""
+    from src.agent.prompts import ASK_JUDGE, JUDGE_LINE, judge_prefix
+
+    eng = main_phase()
+    view, moves = eng.view(0), eng.moves_for(0)
+
+    def policy(texts, opts):
+        assert opts == ["yes", "no"]
+        return [2.0 if moves[2]["description"] in texts[-1] else -1.0, 0.0]
+
+    llm = FakeLLM(policy=policy)
+    agent = LLMAgent(llm, AgentConfig(judge=True, outcomes=True, facts=True))
+    assert agent.choose(view, moves) == 2
+    rec, texts = agent.records[-1], llm.sessions[-1].texts
+    assert len(texts) == 1 + len(moves) and texts[0].startswith("<|im_start|>user\nTurn 5")
+    assert all(t.startswith(f"Move: {m['description']}. Result: ") for t, m in zip(texts[1:], moves))
+    assert all(t.endswith(f"{ASK_JUDGE}<|im_end|>\n<|im_start|>assistant\n") for t in texts[1:])
+    assert rec["yes"][2] == max(rec["yes"]) and abs(sum(rec["all_probs"]) - 1) < 0.01
+    prefix = judge_prefix(True, True, True, True, True)
+    assert prefix.count("yes<|im_end|>") == 3 and prefix.count("no<|im_end|>") == 3
+    assert JUDGE_LINE in prefix and "Legal moves" not in prefix and "number" not in prefix
+    assert "Result: you win this battle" in prefix and "Result: you lose this battle" in prefix
+    for bad in (dict(orders=True), dict(tools=True), dict(choice="generate")):
+        with pytest.raises(ValueError):
+            LLMAgent(FakeLLM(), AgentConfig(judge=True, **bad))
+
+
+@pytest.mark.parametrize("way", ["judge", "orders", "calibrate"])
+def test_what_needs_probabilities_is_refused_with_the_api_model(way):
+    """Mistral Medium gives its choice, not how sure it is (mistral.py): the other options of v3 work with it."""
+    llm = FakeLLM()
+    llm.gives_probabilities = False
+    with pytest.raises(ValueError, match="need a model that gives probabilities"):
+        LLMAgent(llm, AgentConfig(**{way: True}))
+    eng = main_phase()
+    agent = LLMAgent(llm, AgentConfig(outcomes=True, verdict=True, mask=True, facts=True, examples=True,
+                                      letters=True, stay=True, useful=True))
+    agent.choose(eng.view(0), eng.moves_for(0))
+    assert "probs" not in agent.records[0] and "Answer with its letter only." in llm.sessions[0].texts[-1]
+
+
+def test_v3_reads_a_list_in_the_battles_and_judges_the_other_moves():
+    """letters and judge together: a list in the Battle Phases, a question for each move everywhere else,
+    also in a window that opens during the opponent's Battle Phase."""
+    from src.agent.positions import build
+
+    llm = FakeLLM()
+    agent = LLMAgent(llm, AgentConfig(**V3, judge=True))
+    assert agent.prefixes == [agent.prefix, agent.judge_prefix]
+    assert "Legal moves" in agent.prefix and "Legal moves" not in agent.judge_prefix
+    battle = {"id": "t", "seat": 0, "turn": 3, "phase": "battle", "opp": {"monsters": [["Ryu-Kishin", "atk"]]},
+              "me": {"monsters": [["Celtic Guardian", "atk"]], "st": ["Waboku"]}}
+    window = {**battle, "before": {"type": "attack"}}
+    for eng, alone in ((main_phase(), True), (build(battle), False), (build(window), True)):
+        view, moves = eng.view(0), eng.moves_for(0)
+        agent.choose(view, moves)
+        assert agent.asks_alone(view) == alone == ("yes" in agent.records[-1])
+        assert ("Legal moves" in llm.sessions[-1].texts[-1]) != alone
+    judge_only = LLMAgent(llm, AgentConfig(judge=True))
+    assert judge_only.prefixes == [judge_only.judge_prefix]              # the list is not read for nothing
+    assert LLMAgent(llm, AgentConfig()).prefixes == [build_prefix(True)]
+
+
+@pytest.mark.parametrize("way", ["orders", "judge", "letters judge"])
+def test_full_game_of_the_other_ways_to_ask(way):
+    decks = [load_deck("data/decks/yugi_playable.json"), load_deck("data/decks/kaiba_playable.json")]
+    llm = FakeLLM(policy=lambda texts, opts: [float(len(opts) - i) for i in range(len(opts))])
+    agent = LLMAgent(llm, AgentConfig(outcomes=True, verdict=True, mask=True, odds=True, facts=True,
+                                      **{w: True for w in way.split()}))
+    res = play_game(Engine(*decks, seed=8, first=0), [agent, RandomBot(seed=8)])
+    assert res["winner"] in (0, 1) and res["invalid"][0] == 0 and res["defaults"][0] == 0
+    asked = [r for r in agent.records if r["mode"] == "llm"]
+    assert any(r.get("masked") for r in asked)
+    assert all(len(r["all_probs"]) == r["n_moves"] and r["answer"] not in r.get("masked", []) for r in asked)
+
+
+@pytest.mark.skipif(not GAME_EXAMPLES.exists(), reason="the examples are not chosen yet")
+def test_v3_adds_solved_decisions_of_real_games():
+    """After the three examples of v1, with the same renderer and the same options as live decisions."""
+    from src.agent.prompts import judge_prefix
+
+    for letters in (False, True):
+        ex = _examples(True, True, True, True, letters, more=True)
+        assert ex[:3] == _examples(True, True, True, True, letters) and len(ex) == 6
+        attack, *main = (dict(line.split(": ", 1) for line in user.split("Legal moves:\n")[1].splitlines())[answer]
+                         for user, answer in ex[3:])
+        assert attack.startswith("Attack the opponent's face-down monster")
+        assert all(". Result: " in text for text in (attack, *main))
+        assert len({a for _, a in ex}) >= 4                          # not always the same label
+    prefix = build_prefix(True, True, True, True, True, True, True, True)
+    assert prefix.startswith(build_prefix(True, True, True, True, True, True, True))
+    assert prefix.count("<|im_start|>user") == 6
+    judged = judge_prefix(True, True, True, True, True, True)
+    assert judged.count("yes<|im_end|>") == 6 and judged.count("no<|im_end|>") == 8
+    asked = re.findall(r"Move: (.+?)\nIs it.+?assistant\n(yes|no)", judged, flags=re.S)
+    stops = [(text.split(".")[0], answer) for text, answer in asked if text.startswith("Go to")]
+    assert stops == [("Go to Main Phase 2", "yes"),                      # a battle where the only attack loses
+                     ("Go to Main Phase 2", "no"), ("Go to the Battle Phase", "no")]     # a monster to play
+
+
+def test_v3_offers_the_end_of_the_turn_in_main_phase_2_only():
+    """Before it, "End your turn" can never be better: the next phase still allows it, and all the rest."""
+    from src.agent.positions import build
+
+    llm = FakeLLM(policy=lambda texts, opts: [float(i) for i in range(len(opts))])          # the last option
+    agent = LLMAgent(llm, AgentConfig(outcomes=True, mask=True, stay=True))
+    spec = {"id": "t", "seat": 0, "turn": 3, "me": {"monsters": [["Celtic Guardian", "atk"]], "hand": ["Feral Imp"],
+                                                    "st": ["Waboku"]}, "opp": {"monsters": [["Ryu-Kishin", "atk"]]}}
+    for phase, last in (("main1", "next_phase"), ("battle", "next_phase"), ("main2", "end_turn")):
+        eng = build({**spec, "phase": phase})
+        view, moves = eng.view(0), eng.moves_for(0)
+        assert moves[-1]["type"] == "end_turn"
+        assert moves[agent.choose(view, moves)]["type"] == last
+        rec = agent.records[-1]
+        assert (len(moves) - 1 in rec.get("masked", [])) == (phase != "main2")
+        assert ("End your turn" in llm.sessions[-1].texts[-1]) == (phase == "main2")
+    eng = build({**spec, "phase": "battle", "before": {"type": "attack"}})               # the opponent's turn
+    view, moves = eng.view(0), eng.moves_for(0)
+    agent.choose(view, moves)
+    assert "masked" not in agent.records[-1]
+
+
+def test_v3_turns_a_monster_to_defense_after_the_battle_only():
+    """In Main Phase 1 the change gives up the attack of the monster; the change to attack is offered."""
+    from src.agent.positions import build
+
+    mine = [["Celtic Guardian", "atk"], ["Mystical Elf", "def"]]
+    for stay, phase, offered in ((True, "main1", ["Mystical Elf"]), (True, "main2", ["Celtic Guardian", "Mystical Elf"]),
+                                 (False, "main1", ["Celtic Guardian", "Mystical Elf"])):
+        eng = build({"id": "t", "seat": 0, "turn": 3, "phase": phase, "me": {"monsters": mine},
+                     "opp": {"monsters": [["Ryu-Kishin", "atk"]]}})
+        view, moves = eng.view(0), eng.moves_for(0)
+        agent = LLMAgent(FakeLLM(), AgentConfig(outcomes=True, mask=True, stay=stay))
+        agent.choose(view, moves)
+        masked = agent.records[-1].get("masked", [])
+        assert [m["card_name"] for m in moves
+                if m["type"] == "change_position" and m["index"] not in masked] == offered
+
+
+def test_v3_is_not_offered_the_moves_that_bring_nothing():
+    """The model does not read them, its answer keeps the engine's index, and with nothing left to choose it
+    is not asked at all."""
+    from src.agent.positions import build
+
+    def first_card_played(texts, opts):
+        label = re.search(r"^(\d+): Activate", texts[-1], flags=re.M)[1]
+        return [float(o == label) for o in opts]
+
+    def decide(useful, **spec):
+        llm = FakeLLM(policy=first_card_played)
+        eng = build({"id": "t", "seat": 0, "turn": 3, **spec})
+        view, moves = eng.view(0), eng.moves_for(0)
+        agent = LLMAgent(llm, AgentConfig(outcomes=True, mask=True, useful=useful))
+        chosen = moves[agent.choose(view, moves)]
+        return llm, agent.records[-1], moves, chosen
+
+    main = dict(phase="main1", me={"hand": ["De-Spell"], "st": ["Trap Hole"], "monsters": [["Celtic Guardian", "atk"]]},
+                opp={"monsters": [["Ryu-Kishin", "atk"]], "st": ["Just Desserts"]})
+    for useful in (False, True):
+        llm, rec, moves, chosen = decide(useful, **main)
+        own = [m["index"] for m in moves if "targeting your" in m["description"]]
+        assert len(own) == 1 and rec.get("masked", []) == own * useful
+        assert ("targeting your" in llm.sessions[-1].texts[-1]) == (not useful)
+        assert chosen["card_name"] == "De-Spell" and ("targeting your" in chosen["description"]) == (not useful)
+
+    window = dict(phase="battle", before={"type": "attack"}, opp={"monsters": [["Ryu-Kishin Powered", "atk"]]},
+                  me={"st": ["Castle Walls"], "monsters": [["Celtic Guardian", "atk"]]})
+    llm, rec, moves, chosen = decide(False, **window)
+    assert rec["mode"] == "llm" and chosen["card_name"] == "Castle Walls"
+    llm, rec, moves, chosen = decide(True, **window)
+    assert rec["mode"] == "fast" and chosen["type"] == "pass" and not llm.sessions
+
+
+def test_what_waits_is_still_allowed_in_main_phase_2():
+    """In real games: a player that goes on without attacking finds again each move that v3 was not offered."""
+    from collections import Counter
+
+    from src.agent.agent import can_wait
+    from src.agent.battle_bench import decisions
+    from src.agent.move_values import clone
+    from src.engine.engine import Engine
+    from src.engine.state import Phase
+
+    seen = Counter()
+    for seed in range(4500, 4506):
+        for _, eng, seat in decisions(seed):
+            waiting = {(m["type"], m["card"]) for m in eng.moves_for(seat) if can_wait(eng.view(seat), m)}
+            if waiting:
+                later = Engine.from_state(clone(eng.s))
+                while later.s.phase != Phase.MAIN2:
+                    later.next_phase()
+                assert waiting <= {(m["type"], m["card"]) for m in later.moves_for(seat)}
+                seen.update((eng.s.phase.value, kind) for kind, _ in waiting)
+    assert {k[1] for k in seen} == {"end_turn", "change_position"} and min(seen.values()) >= 10, seen

@@ -19,6 +19,14 @@ from what the agent sees (outcomes.py): a calculator for the comparison the mode
 `verdict=True` starts each result with its verdict; `mask=True` removes the attacks that can only
 lose before anything else (outcomes.losing): the model is offered the other moves, numbered again
 from 0, and its answer is turned back into the engine's index.
+Agent v3 adds options to v2: `odds` counts what may lie face-down instead of "unknown", `facts` ends the
+Main Phase moves and the traps with what they do (facts.py), `examples` adds three solved decisions of
+real games to the prompt, `letters` labels the options A, B, C..., `orders` has the list read in two
+orders, and `judge` asks of each move alone, without a list, whether it is the best one. `letters` and
+`judge` together: a list in the Battle Phases, a question for each move everywhere else. `stay` offers in
+Main Phase 2 only the two moves that can wait for it and cost something before it: the end of the turn, and
+the change to defense of a monster that can still attack (can_wait). `useful` does not offer the moves that
+bring nothing, such as a trap that gives 500 ATK to a monster of the opponent (facts.is_useless).
 Every decision is written as one JSON line (results/agent_logs/), for the evaluation and the demo.
 """
 import json
@@ -29,14 +37,17 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from . import lookup, tools
+from .facts import is_useless
 from .llm import END, assistant_start, chat_block
 from .outcomes import losing
-from .prompts import (ASK_MOVE, ASK_MY_CARD_QUERY, ASK_OPP_CARD_QUERY, ASK_RULE_QUESTION,
-                      build_prefix, tool_menu_text)
-from .render import LOG_LINES, move_labels, render_content_free, render_turn
+from .prompts import (ASK_MY_CARD_QUERY, ASK_OPP_CARD_QUERY, ASK_RULE_QUESTION, ask_move, build_prefix,
+                      judge_prefix, judge_question, tool_menu_text)
+from .render import (LIST_TITLE, LOG_LINES, described, move_labels, option_labels, render_board,
+                     render_content_free, render_turn)
 
 PHASE_MOVES = {"next_phase", "end_turn", "pass"}
 PRUNABLE = {"next_phase", "end_turn"}
+EARLY = ("main1", "battle")          # the phases after which another one follows in the same turn
 NO_LOOKUP = "No lookup: choose a move now"
 RULES_OPTION = "check_rules: ask a question about the rules"
 OPP_CARD_OPTION = "check_card: search the opponent's deck for what its face-down card could be"
@@ -60,6 +71,15 @@ class AgentConfig:
     outcomes: bool = False         # agent v2: each attack shows its result (outcomes.py)
     verdict: bool = False          # agent v2: the result starts with its verdict
     mask: bool = False             # agent v2: attacks that can only lose are not offered
+    odds: bool = False             # agent v3: what may lie face-down is counted (outcomes.py)
+    facts: bool = False            # agent v3: Main Phase moves and traps end with what they do (facts.py)
+    examples: bool = False         # agent v3: three more solved examples, from real games (prompts.py)
+    letters: bool = False          # agent v3: the options are labelled A, B, C..., not 0, 1, 2...
+    orders: bool = False           # agent v3: the list is read in two orders (see _in_two_orders)
+    judge: bool = False            # agent v3: each move is judged alone (see _judge); with letters too,
+                                   # the Battle Phases keep their list
+    stay: bool = False             # agent v3: what can wait for Main Phase 2 is not offered before it (can_wait)
+    useful: bool = False           # agent v3: a move that brings nothing is not offered (facts.is_useless)
 
 
 def softmax(xs: list[float]) -> list[float]:
@@ -73,6 +93,23 @@ def parse_index(text: str) -> int:
     """First integer in a generated answer, -1 if there is none (engine contract)."""
     m = re.search(r"\d+", text)
     return int(m.group()) if m else -1
+
+
+def parse_label(text: str, labels: list[str]) -> int:
+    """Place of the first label found in a generated answer (letters), -1 if there is none."""
+    found = next((c for c in text if c in labels), None)
+    return labels.index(found) if found else -1
+
+
+def can_wait(view: dict, move: dict) -> bool:
+    """True for a move that Main Phase 2 will still allow and that gives something up if it is made now:
+    - the end of the turn, before Main Phase 2: it gives up all the moves of the next phases;
+    - the change of a monster to defense, in Main Phase 1: it gives up its attack. If the monster does not
+      attack, Main Phase 2 allows the same change (R-POS-01)."""
+    if move["type"] == "end_turn":
+        return view["phase"] in EARLY
+    return move["type"] == "change_position" and view["phase"] == "main1" and any(
+        c and c["uid"] == move["card"] and c["position"] == "attack" for c in view["you"]["monsters"])
 
 
 def lookup_candidates(view: dict, moves: list[dict], limit: int) -> list[tuple[str, str]]:
@@ -163,12 +200,28 @@ class LLMAgent:
     _priors: dict = field(default_factory=dict, repr=False)   # calibration, per label list
 
     def __post_init__(self):
-        if self.config.calibrate and not getattr(self.llm, "gives_probabilities", True):
-            raise ValueError("calibration needs a model that gives probabilities")
-        self.prefix = build_prefix(self.config.few_shot, self.config.rules, self.config.outcomes,
-                                   self.config.verdict)
+        c = self.config
+        if (c.orders or c.judge) and (c.tools or c.choice != "score" or c.orders == c.judge):
+            raise ValueError("orders and judge work on scores, one or the other: no lookups, no generation")
+        if (c.calibrate or c.orders or c.judge) and not getattr(self.llm, "gives_probabilities", True):
+            raise ValueError("calibration, orders and judge need a model that gives probabilities")
+        # What the model reads before every decision: once for the lists, once for the questions.
+        self.prefix = build_prefix(c.few_shot, c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.letters,
+                                   c.examples) if c.letters or not c.judge else None
+        self.judge_prefix = judge_prefix(c.rules, c.outcomes, c.verdict, c.odds, c.facts, c.examples) \
+            if c.judge else None
         if self.log_path:
             Path(self.log_path).parent.mkdir(parents=True, exist_ok=True)
+
+    @property
+    def prefixes(self) -> list[str]:
+        """The texts read once and kept in memory (one, or two when both ways of asking are used)."""
+        return [p for p in (self.prefix, self.judge_prefix) if p]
+
+    def asks_alone(self, view: dict) -> bool:
+        """True if each move is judged alone in this decision, False if the model reads a list."""
+        battle = view["phase"] == "battle" and not view.get("window")
+        return self.config.judge and not (self.config.letters and battle)
 
     def pools(self, view: dict) -> dict:
         """check_card pool for each owner: the two decks, or "all" while the deck is unknown."""
@@ -177,26 +230,40 @@ class LLMAgent:
             return {"me": "all", "opponent": "all"}
         return {"me": me, "opponent": lookup.other_deck(me)}
 
+    def faced(self, view: dict) -> str | None:
+        """The opponent's deck, for the results of agent v3; None for v1 and v2, or if not known yet."""
+        deck = self.pools(view)["opponent"] if self.config.odds else "all"
+        return None if deck == "all" else deck
+
+    def offered(self, view: dict, moves: list[dict]) -> list[dict]:
+        """The moves that the model may choose: the legal ones, without those that `mask`, `stay` and `useful`
+        leave out. A phase move, or no answer in a response window, always remains."""
+        c, deck = self.config, self.faced(view)
+        return [m for m in moves if not (c.mask and losing(view, m, deck) or c.stay and can_wait(view, m)
+                                         or c.useful and is_useless(view, m, moves))]
+
     # ------------------------------------------------------------------ Player
     def choose(self, view: dict, moves: list[dict]) -> int:
         t0 = time.perf_counter()
         rec = {"game": self.game_id, "turn": view["turn"], "phase": view["phase"],
                "seat": view["you_are"], "window": (view.get("window") or {}).get("event"),
                "n_moves": len(moves), "retry": bool(view.get("error")), "tool_calls": []}
-        kept = [m for m in moves if not losing(view, m)] if self.config.mask else moves
+        kept, shown = self.offered(view, moves), moves
         if len(kept) < len(moves):
             rec["masked"] = [m["index"] for m in moves if m not in kept]
-            offered = [{**m, "index": j} for j, m in enumerate(kept)]
-        else:
-            offered = moves
-        if len(offered) == 1:
-            rec.update(mode="fast", answer=offered[0]["index"])
-        elif self.config.prune and {m["type"] for m in offered} <= PRUNABLE:
+            shown = [{**m, "index": j} for j, m in enumerate(kept)]
+        if len(shown) == 1:
+            rec.update(mode="fast", answer=shown[0]["index"])
+        elif self.config.prune and {m["type"] for m in shown} <= PRUNABLE:
             rec.update(mode="pruned",
-                       answer=next(m["index"] for m in offered if m["type"] == "next_phase"))
+                       answer=next(m["index"] for m in shown if m["type"] == "next_phase"))
+        elif self.config.orders:
+            rec.update(mode="llm", **self._in_two_orders(view, shown))
+        elif self.asks_alone(view):
+            rec.update(mode="llm", **self._judge(view, shown))
         else:
-            rec.update(mode="llm", **self._decide(view, offered, rec["tool_calls"]))
-        if offered is not moves:
+            rec.update(mode="llm", **self._decide(view, shown, rec["tool_calls"]))
+        if shown is not moves:
             self._unmask(rec, kept, len(moves))
         ans = rec["answer"]
         if 0 <= ans < len(moves):
@@ -211,6 +278,11 @@ class LLMAgent:
         (a move that was not offered has probability 0)."""
         if 0 <= rec["answer"] < len(kept):
             rec["answer"] = kept[rec["answer"]]["index"]
+        if rec.get("yes"):
+            given = dict(zip((m["index"] for m in kept), rec["yes"]))
+            rec["yes"] = [given.get(i, 0.0) for i in range(n_moves)]
+        if rec.get("answers"):
+            rec["answers"] = [kept[j]["index"] for j in rec["answers"]]
         if rec.get("probs") is not None:
             rec["probs"] = {kept[j]["index"]: p for j, p in rec["probs"].items()}
         if rec.get("all_probs") is not None:
@@ -220,24 +292,81 @@ class LLMAgent:
             rec["all_probs"] = full
 
     # ------------------------------------------------------------------ steps
+    def _render(self, view, moves) -> str:
+        cfg = self.config
+        return render_turn(view, moves, cfg.log_lines, cfg.outcomes, cfg.verdict, self.faced(view),
+                           cfg.facts, cfg.letters)
+
+    def _in_two_orders(self, view, moves) -> dict:
+        """The decision without a preference for a place in the list: the model reads the moves in the
+        engine's order, then backwards (the phase moves stay last), and the two probabilities of each
+        move are averaged. The board is the same text both times, so it is read once. With a single move
+        besides the phase moves, the two orders are the same: one reading is enough."""
+        cfg = self.config
+        ask, labels = ask_move(cfg.letters), option_labels(len(moves), cfg.letters)
+        place = {i: i for i in range(len(moves))}
+        acts = [i for i, m in enumerate(moves) if m["type"] not in PHASE_MOVES]
+        place.update(zip(acts, reversed(acts)))                  # its own inverse
+        sess, start, read = self.llm.session(self.prefix), None, []
+        there, back = list(range(len(moves))), [place[i] for i in range(len(moves))]
+        for order in [there] if there == back else [there, back]:
+            shown = [{**moves[i], "index": j} for j, i in enumerate(order)]
+            text = chat_block("user", self._render(view, shown) + "\n" + ask) + assistant_start()
+            cut = text.index(LIST_TITLE) + len(LIST_TITLE)
+            if start is None:
+                sess.append(text[:cut])
+                start = sess.length
+            sess.rewind(start)
+            sess.append(text[cut:])
+            read.append(softmax(sess.score(labels)))
+        read = [read[0], read[-1]]
+        probs = [(read[0][i] + read[1][place[i]]) / 2 for i in range(len(moves))]
+        top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
+        best = [max(range(len(moves)), key=lambda i: p[i]) for p in read]
+        return {"answer": moves[top[0]]["index"], "all_probs": [round(p, 4) for p in probs],
+                "probs": {moves[i]["index"]: round(probs[i], 4) for i in top},
+                "answers": [moves[best[0]]["index"], moves[place[best[1]]]["index"]],
+                "prompt_tokens": sess.prefill_tokens}
+
+    def _judge(self, view, moves) -> dict:
+        """The decision without a list: after the board, the model is asked of each move alone whether it
+        is the best one. The move whose "yes" is the most probable against "no" is played, so no move has
+        a place before the others. The probabilities are a softmax of the differences."""
+        cfg = self.config
+        sess = self.llm.session(self.judge_prefix)
+        board = render_board(view, cfg.log_lines) + (
+            f"\nYour previous answer was refused: {view['error']}" if view.get("error") else "")
+        opening = chat_block("user", board + "\n")
+        sess.append(opening[:-len(END) - 1])                         # the message goes on with the question
+        said = described(moves, view, cfg.outcomes, cfg.verdict, self.faced(view), cfg.facts)
+        asked = [judge_question(m["description"]) + f"{END}\n" + assistant_start() for m in said]
+        scores = [yes - no for yes, no in sess.score_each(asked, ["yes", "no"])]
+        probs = softmax(scores)
+        top = sorted(range(len(moves)), key=lambda i: -probs[i])[:3]
+        return {"answer": moves[top[0]]["index"], "all_probs": [round(p, 4) for p in probs],
+                "probs": {moves[i]["index"]: round(probs[i], 4) for i in top},
+                "yes": [round(1 / (1 + math.exp(-s)), 4) for s in scores],
+                "prompt_tokens": sess.prefill_tokens}
+
     def _decide(self, view, moves, tool_calls) -> dict:
         cfg = self.config
         sess = self.llm.session(self.prefix)
-        board = render_turn(view, moves, cfg.log_lines, cfg.outcomes, cfg.verdict)
+        board = self._render(view, moves)
+        ask, labels = ask_move(cfg.letters), move_labels(moves, cfg.letters)
         key = any(m["type"] not in PHASE_MOVES for m in moves)
         if cfg.tools and key:
             pending = self._lookups(sess, view, moves, board, tool_calls)
-            sess.append(chat_block("user", (pending + "\n" if pending else "") + ASK_MOVE)
+            sess.append(chat_block("user", (pending + "\n" if pending else "") + ask)
                         + assistant_start())
         else:
-            sess.append(chat_block("user", board + "\n" + ASK_MOVE) + assistant_start())
+            sess.append(chat_block("user", board + "\n" + ask) + assistant_start())
 
         out = {"prompt_tokens": None}
         if cfg.choice == "generate":
             raw = sess.generate(max_new_tokens=6)
-            out.update(raw=raw, answer=parse_index(raw), generated_tokens=self.llm.count_tokens(raw))
+            out.update(raw=raw, answer=parse_label(raw, labels) if cfg.letters else parse_index(raw),
+                       generated_tokens=self.llm.count_tokens(raw))
         else:
-            labels = move_labels(moves)
             logp = sess.score(labels)
             if cfg.calibrate:
                 logp = [a - b for a, b in zip(logp, self._label_prior(labels))]
@@ -264,7 +393,7 @@ class LLMAgent:
         key = tuple(labels)
         if key not in self._priors:
             cf = self.llm.session(self.prefix)
-            cf.append(chat_block("user", render_content_free(labels) + "\n" + ASK_MOVE)
+            cf.append(chat_block("user", render_content_free(labels) + "\n" + ask_move(self.config.letters))
                       + assistant_start())
             self._priors[key] = cf.score(labels)
         return self._priors[key]
@@ -282,8 +411,8 @@ class LLMAgent:
         opts += [(f'Read the text of "{n}"', ("text", (n, owner))) for n, owner in cards]
         return opts
 
-    def _ask_query(self, sess, pick: int, ask: str) -> str:
-        sess.append(f"{pick}{END}\n" + chat_block("user", ask) + assistant_start())
+    def _ask_query(self, sess, label: str, ask: str) -> str:
+        sess.append(f"{label}{END}\n" + chat_block("user", ask) + assistant_start())
         query = (sess.generate(max_new_tokens=self.config.query_tokens) or "").strip()
         sess.append(f"{query}{END}\n")
         return query
@@ -297,20 +426,21 @@ class LLMAgent:
         pending = board
         for _ in range(cfg.max_tool_calls):
             options = self._menu(view, used, cards)
-            sess.append(chat_block("user", pending + "\n" + tool_menu_text([o for o, _ in options]))
+            sess.append(chat_block("user", pending + "\n" + tool_menu_text([o for o, _ in options], cfg.letters))
                         + assistant_start())
-            scores = sess.score([str(i) for i in range(len(options))], end=len(options) > 10)
+            labels = option_labels(len(options), cfg.letters)
+            scores = sess.score(labels)
             pick = max(range(len(options)), key=lambda i: scores[i])
             action = options[pick][1]
             if action is None:
-                sess.append(f"{pick}{END}\n")
+                sess.append(f"{labels[pick]}{END}\n")
                 tool_calls.append({"tool": None})
                 return ""
             what, arg = action
             t0 = time.perf_counter()
             if what == "rules":
                 used.add("rules")
-                question = self._ask_query(sess, pick, ASK_RULE_QUESTION)
+                question = self._ask_query(sess, labels[pick], ASK_RULE_QUESTION)
                 res = tools.backend().check_rules(question or "rules", k=cfg.rules_k)
                 pending = "Result:\n" + rules_note(res)
                 call = {"tool": "check_rules", "option": "rules", "question": question,
@@ -323,7 +453,7 @@ class LLMAgent:
                 used.add(what)
                 owner = "opponent" if what == "opp_card" else "me"
                 ask = ASK_OPP_CARD_QUERY if what == "opp_card" else ASK_MY_CARD_QUERY
-                query = self._ask_query(sess, pick, ask)
+                query = self._ask_query(sess, labels[pick], ask)
                 res = tools.backend().check_card(query or "card", pool=pools[owner], kind=arg,
                                                  k=cfg.card_k)
                 pending = "Result:\n" + card_note(res)
@@ -336,7 +466,7 @@ class LLMAgent:
             else:
                 name, owner = arg
                 cards.remove(arg)
-                sess.append(f"{pick}{END}\n")
+                sess.append(f"{labels[pick]}{END}\n")
                 res = tools.card_text(name)
                 pending = "Result:\n" + card_note(res)
                 call = {"tool": "card_text", "option": "text", "query": name, "owner": owner,

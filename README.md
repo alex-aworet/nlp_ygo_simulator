@@ -16,11 +16,13 @@ whether searching helps the agent to play.
 
 The first three are measured on test questions that were not used to choose the settings. The figures are
 in [`notebooks/02_results.ipynb`](notebooks/02_results.ipynb), already executed (to run it again:
-`pip install notebook`, no key needed).
+`pip install notebook`, no key needed). A [side experiment](#side-experiment-the-prompt-of-a-small-local-model)
+looks at the prompt of a small local model, without the tools.
 
 **Contents:** [Team](#team) · [Data](#data) · [Models](#models) · [Install](#install) ·
 [Retrieval](#retrieval-results) · [Final choice](#why-the-hybrid-with-a-re-ranker) ·
 [RAG](#rag-against-closed-book) · [Tools ablation](#the-agent-with-and-without-tools) ·
+[Side experiment](#side-experiment-the-prompt-of-a-small-local-model) ·
 [Test sets](#test-sets-and-annotation) · [How the agent works](#how-the-agent-works) ·
 [Where things are](#where-things-are) · [Sources](#sources)
 
@@ -80,7 +82,7 @@ pip install -r requirements.txt
 python data/export_cards.py                  # card database -> data/cards.json (not in git)
 python src/engine/build_decks.py             # original decklists
 python -m src.engine.adapt_decks --seed 42   # the two playable decks
-python -m pytest -q                          # about 1 min
+python -m pytest -q                          # 1 to 2 min, up to 10 on an older laptop
 ```
 
 **The language model.** The agent uses `mistral-medium-latest` through the API by default. Copy
@@ -190,6 +192,36 @@ legal moves is allowed.
 python -m src.eval.agent_queries report     # what the agent searched in its games
 ```
 
+## Side experiment: the prompt of a small local model
+
+This experiment by Dylan is not about retrieval: the agent plays **without** `check_card` and `check_rules`.
+It asks how much the way of asking changes the play of the same model, Qwen2.5-1.5B, without any training.
+Agent v3 writes after each move what it does by the rules, asks about one move at a time outside the battles,
+and does not offer the moves that bring nothing.
+
+| 90 games against the scripted bot, same seeds | Won [95 % CI] |
+|---|---|
+| Agent v2 (a list of moves, only the attacks show their result) | 2 (2 %) [1 %, 8 %] |
+| The rules of v3 with a random choice, no model | 5 (6 %) [2 %, 12 %] |
+| **Agent v3** | 41 (46 %) [36 %, 56 %] |
+| The scripted bot in the same seat | 44 (49 %) [39 %, 59 %] |
+
+**Why it is relevant here**
+- *It is a prompting result.* The weights are the same in v2 and v3: what the model reads, how it is asked and
+  which moves it is offered make the difference (exact McNemar p = 4e-12).
+- *The model does the work, not only the filter.* With the same moves on offer, a random choice wins 5 games.
+- *It completes the tools ablation.* The tools bring rules and card texts, and no effect on the wins was seen.
+  Here the consequence of each move is written in the prompt, and the wins change. The two experiments use
+  different models and prompts, so this is a lead and not a comparison.
+- *It runs on a laptop*, without a key or a cost per game, and it is an opponent in the demo page.
+
+**Limits.** The texts after the moves are written by a program that knows the rules, and no simple player that
+reads them without a model was tested: part of the gain may come from them alone. The scripted bot is a modest
+opponent, and it also finishes the simulated games on which v3 was chosen. There is one model and two decks.
+
+[Protocol, dev and test results](docs/agent.md#10-agent-v3-the-same-model-asked-in-another-way) ·
+[how to run it](docs/games_and_demo.md#agent-v3-every-move-says-what-it-does)
+
 ## Test sets and annotation
 
 Our headline results are retrieval metrics, so we built two labelled test sets ourselves. Both are
@@ -264,6 +296,9 @@ this is what the tools are for.
 5. **Decision log.** One JSON line per decision: the move, the lookups, the
    number of tokens read and the time.
 
+The local model can also play as agent v3, which is asked in another way and does not use the tools
+([side experiment](#side-experiment-the-prompt-of-a-small-local-model)).
+
 ### The tools
 
 The agent calls the team's retrieval systems through `src/agent/tools.py`: `check_card` (hybrid +
@@ -314,10 +349,11 @@ src/agent/
   mistral.py      default model: Mistral Medium through the API, same interface
   render.py       view and moves as compact text, move labels
   outcomes.py     agent v2: the result of each attack, written in its move text
+  facts.py        agent v3: what every other move does, and the moves that bring nothing
   prompts.py      system prompt and few-shot examples (built from the train positions)
   tools.py        the agent's tools: the team's check_card and check_rules, and card texts
   lookup.py       first temporary check_card / check_rules (BM25), used by the tests
-  players.py      the agents (v1 and v2), the bots and a human, named by a short spec
+  players.py      the agents (v1 to v3), the bots and a human, named by a short spec
   matches.py      series of games between two players, through src/eval/games.py
   duel.py         one duel in the terminal: you against an agent, or two players to watch
   bots.py         random bot
@@ -325,11 +361,18 @@ src/agent/
   positions.py    builds a benchmark position card by card with the engine
   benchmark.py    decision benchmark: baselines, shuffled orders, bootstrap intervals
   battle_bench.py battle positions from bot games, labelled by the engine (benchmark of v2)
+  move_values.py  what a move is worth: the games won after it, with the hidden cards drawn again
+  value_bench.py  decisions of every kind, each move with its value (benchmark of v3)
+  turn_bench.py   whole turns, with the same value (benchmark of v3)
+  game_analysis.py two versions on the same games, and recorded games played again without the model
 app/demo.py       the demo page's server: the positions, the duel and the model's queue
 app/demo.html     the demo page, with app/demo.css (its look), app/scene.js (the table in 3D) and
                   app/demo.js (what happens on it, in both languages)
 data/agent_bench/positions.json          51 hand-labelled positions (3 train, 24 dev, 24 test)
 data/agent_bench/battle_positions.json   180 battle positions from 600 bot games (60 dev, 120 test)
+data/agent_bench/value_positions.json    400 decisions with the value of each move (160 dev, 240 test)
+data/agent_bench/turn_positions.json     120 turns (60 dev, 60 test)
+data/agent_bench/game_examples.json      the three solved examples added in v3, from real games
 docs/agent.md                            design, settings, measurements, protocol, results
 docs/tools_contract.md                   agent <-> tools contract
 tests/agent/                             tests with a fake model (tests/agent/fake_llm.py)

@@ -8,9 +8,11 @@ const T = {
     tabLab: "Qui choisit le mieux\u00a0?",
     tabDuel: "Une partie contre l’agent",
     loading: "Le modèle se charge, moins d’une minute",
+    downloading: d => `Premier lancement\u00a0: le modèle se télécharge, ${d.replaceAll(".", ",")}\u00a0Go`,
     reading: v => `Le modèle lit la consigne de la ${v}`,
     ready: m => `${m} est prêt, sur ce PC`,
     error: d => `Le modèle s’est arrêté\u00a0: ${d}`,
+    notDownloaded: "Le modèle n’a pas pu être téléchargé. Vérifiez la connexion, puis relancez la démo.",
     gone: "La démo est arrêtée sur ce PC. Relancez-la, la page repartira toute seule.",
     you: "Vous",
     them: "En face",
@@ -75,19 +77,27 @@ const T = {
     later: "La v2 lit en plus le résultat de chaque attaque. Son texte se montre après les réponses.",
     reply: "Sa réponse est un seul jeton, le numéro d’un coup. Voici la probabilité qu’il donne à chacun\u00a0:",
     replyWait: "Sa réponse sera un seul jeton\u00a0: le numéro d’un coup.",
+    replyLetter:
+      "Sa réponse est un seul jeton, la lettre d’un coup. Voici la probabilité qu’il donne à chacune\u00a0:",
+    asked:
+      "Pas de liste ici\u00a0: après la table, le modèle reçoit la même question pour chaque coup, jugé seul, et répond oui ou non. La v3 joue le coup dont le oui est le plus probable.",
+    shown: (n, all) => `On voit ici les ${n} premiers sur ${all}.`,
+    left: (n, all) =>
+      `${n} ${n > 1 ? "coups" : "coup"} sur ${all} ${n > 1 ? "ne lui ont pas été proposés" : "ne lui a pas été proposé"}\u00a0: perdant, inutile, ou possible plus tard dans le tour.`,
     ruled: l =>
       l.length > 1
         ? `La règle a retiré avant la lecture les coups ${l.slice(0, -1).join(", ")} et ${l.at(-1)}.`
         : `La règle a retiré avant la lecture le coup ${l[0]}.`,
     renumbered: (a, b) => `Son ${a} est le ${b} de la table.`,
     startH: "Une partie contre l’agent",
-    startSub: "Une vraie partie sur notre moteur. L’agent met environ 10 secondes à choisir un coup.",
+    startSub: "Une vraie partie sur notre moteur. L’agent met 10 à 30 secondes à choisir un coup.",
     deckOf: "Votre deck",
     yugi: "Dark Magician, pièges",
     kaiba: "Blue-Eyes, attaque",
     against: "Votre adversaire",
     v1: "les valeurs seules",
     v2: "le résultat est écrit",
+    v3: "chaque coup est expliqué",
     first: "Qui commence",
     me: "Vous",
     it: "L’agent",
@@ -107,6 +117,8 @@ const T = {
     took: s => `Décidé en ${s} s.`,
     news: "Ce que l’agent vient de jouer",
     sure: p => `sûr à ${p}`,
+    yes: p => `oui à ${p}`,
+    yesAt: p => `oui ${p}`,
     log: "Journal du moteur",
     human: "Vous avez gagné",
     agent: "L’agent a gagné",
@@ -123,9 +135,11 @@ const T = {
     tabLab: "Who chooses best?",
     tabDuel: "A game against the agent",
     loading: "The model is loading, less than a minute",
+    downloading: d => `First start: the model is downloading, ${d}\u00a0GB`,
     reading: v => `The model reads the instructions of ${v}`,
     ready: m => `${m} is ready, on this computer`,
     error: d => `The model stopped: ${d}`,
+    notDownloaded: "The model could not be downloaded. Check the network, then start the demo again.",
     gone: "The demo is stopped on this computer. Start it again, the page will go on by itself.",
     you: "You",
     them: "Opponent",
@@ -190,19 +204,26 @@ const T = {
     later: "v2 also reads the result of each attack. Its text is shown after the answers.",
     reply: "Its answer is one token, the number of a move. This is the probability it gives to each:",
     replyWait: "Its answer will be one token: the number of a move.",
+    replyLetter: "Its answer is one token, the letter of a move. This is the probability it gives to each one:",
+    asked:
+      "No list here: after the board, the model gets the same question for each move, judged alone, and answers yes or no. v3 plays the move with the most probable yes.",
+    shown: (n, all) => `These are the first ${n} of ${all}.`,
+    left: (n, all) =>
+      `${n} of the ${all} moves ${n > 1 ? "were" : "was"} not offered: losing, useless, or still possible later in the turn.`,
     ruled: l =>
       l.length > 1
         ? `Before the reading, the rule removed the moves ${l.slice(0, -1).join(", ")} and ${l.at(-1)}.`
         : `Before the reading, the rule removed the move ${l[0]}.`,
     renumbered: (a, b) => `Its ${a} is number ${b} on the table.`,
     startH: "A game against the agent",
-    startSub: "A real game on our engine. The agent takes about 10 seconds to choose a move.",
+    startSub: "A real game on our engine. The agent takes 10 to 30 seconds to choose a move.",
     deckOf: "Your deck",
     yugi: "Dark Magician, traps",
     kaiba: "Blue-Eyes, attack",
     against: "Your opponent",
     v1: "the values only",
     v2: "the result is written",
+    v3: "every move is explained",
     first: "Who starts",
     me: "You",
     it: "The agent",
@@ -222,6 +243,8 @@ const T = {
     took: s => `Decided in ${s} s.`,
     news: "What the agent just played",
     sure: p => `${p} sure`,
+    yes: p => `yes at ${p}`,
+    yesAt: p => `yes ${p}`,
     log: "Engine log",
     human: "You won",
     agent: "The agent won",
@@ -703,7 +726,11 @@ function startForm() {
       "fieldset",
       {},
       el("legend", {}, t.against),
-      el("div", { class: "row" }, choice("version", "v2", "v2", t.v2, true), choice("version", "v1", "v1", t.v1)),
+      el(
+        "div",
+        { class: "row" },
+        ["v3", "v2", "v1"].map(v => choice("version", v, v, t[v], v === "v3")),
+      ),
     ),
     el(
       "fieldset",
@@ -966,7 +993,7 @@ function drawDuel() {
               "li",
               {},
               el("b", {}, p[lang]),
-              p.sure === null || p.sure === undefined ? "" : `, ${t.sure(pct(p.sure))}`,
+              p.sure === null || p.sure === undefined ? "" : `, ${t[p.said_yes ? "yes" : "sure"](pct(p.sure))}`,
             ),
           ),
       ),
@@ -1031,6 +1058,7 @@ function pick(item) {
 }
 
 /* ------------------------------------------------- the other side of the table: the text it reads */
+const MOST = 12; // moves shown with their probability, the most probable first
 let version = "v1",
   shownText = null;
 function turn(on) {
@@ -1066,13 +1094,22 @@ function drawNight() {
   if (key && key === shownText) return light(job);
   shownText = key;
   const answered = pieces && job?.probs,
-    kept = text?.kept || [];
+    kept = text?.kept || [],
+    asks = answered && text.asks, // v3 outside the battles: one question for each move, and no list
+    letters = answered && /^[A-Z]$/.test(text.labels?.[0]);
+  const name = j => (letters ? text.labels[j] : j),
+    all = kept.length + (job?.masked?.length || 0);
   const why = !pieces && (inLab ? (job?.state === "done" && ready ? t.notRead : t.notYet) : t.noThought);
   page.replaceChildren(
     el(
       "div",
       { class: "top" },
-      el("div", {}, el("h2", {}, t.reads), el("p", { class: "lead" }, pieces ? t.tokens(pieces.length) : why)),
+      el(
+        "div",
+        {},
+        el("h2", {}, t.reads),
+        el("p", { class: "lead" }, pieces ? t.tokens(pieces.length + (asks || []).flat().length) : why),
+      ),
       inLab &&
         el(
           "div",
@@ -1099,7 +1136,19 @@ function drawNight() {
     el(
       "div",
       { class: `text ${version}`, tabindex: "0" },
-      pieces ? tokens(pieces, answered ? kept.indexOf(job.answer) : -1) : null,
+      pieces ? tokens(pieces, answered && !asks ? text.labels[kept.indexOf(job.answer)] : null) : null,
+      asks &&
+        kept
+          .map((m, j) => [m, asks[j], job.yes[m]])
+          .sort((a, b) => b[2] - a[2])
+          .map(([m, ask, yes], k) =>
+            el(
+              "div",
+              { class: "question" + (m === job.answer ? " best" : "") },
+              el("b", {}, t.yesAt(pct(yes)), el("span", {}, el("span", { style: `transform: scaleX(${yes})` }))),
+              tokens(k ? firstLine(ask) : ask, null), // it ends with the same words for all the moves
+            ),
+          ),
     ),
     el(
       "div",
@@ -1111,41 +1160,66 @@ function drawNight() {
           "p",
           {},
           [
-            job?.masked?.length && t.ruled(job.masked),
-            answered && kept.indexOf(job.answer) !== job.answer && t.renumbered(kept.indexOf(job.answer), job.answer),
+            job?.masked?.length && (version === "v3" ? t.left(job.masked.length, all) : t.ruled(job.masked)),
+            answered &&
+              version !== "v3" &&
+              kept.indexOf(job.answer) !== job.answer &&
+              t.renumbered(kept.indexOf(job.answer), job.answer),
             !inLab && job && t.took(secs(job.latency_s)),
-            answered ? t.reply : inLab && !ready ? `${t.replyWait} ${t.later}` : pieces && t.replyWait,
+            asks
+              ? t.asked
+              : answered
+                ? letters
+                  ? t.replyLetter
+                  : t.reply
+                : inLab && !ready
+                  ? `${t.replyWait} ${t.later}`
+                  : pieces && t.replyWait,
           ]
             .filter(Boolean)
             .join(" "),
+          el("span", { class: "shown" }),
         ),
         answered &&
+          !asks &&
           el(
             "div",
             { class: `odds ${version}` },
             kept
               .map((m, j) => [m, j, job.probs[m]])
               .sort((a, b) => (kept.length > 9 ? b[2] - a[2] : 0))
-              .slice(0, 12)
+              .slice(0, MOST)
               .map(([m, j, p]) =>
-                el("span", { class: m === job.answer ? "best" : p < 0.02 ? "low" : "" }, Scene.coin(j), pct(p)),
+                el("span", { class: m === job.answer ? "best" : p < 0.02 ? "low" : "" }, Scene.coin(name(j)), pct(p)),
               ),
           ),
       ),
       el("button", { class: "key", onclick: () => turn(false) }, t.unflip),
     ),
   );
-  const box = page.querySelector(".text"); // the text is set as large as the page allows
-  for (let size = 0.98; size > 0.6 && (size === 0.98 || box.scrollWidth > box.clientWidth + 2); size -= 0.03)
+  const box = page.querySelector(".text"), // the text is set as large as the page allows
+    tooLong = () => box.scrollWidth > box.clientWidth + 2;
+  for (let size = 0.98; size > (asks ? 0.74 : 0.6) && (size === 0.98 || tooLong()); size -= 0.03)
     box.style.fontSize = `${size}rem`;
+  while (asks && tooLong() && box.lastElementChild.previousElementSibling?.matches(".question")) {
+    // still too long: the question with the least probable yes is left out
+    box.lastElementChild.remove();
+    const n = box.querySelectorAll(".question").length;
+    page.querySelector(".shown").textContent = ` ${t.shown(n, kept.length)}`;
+  }
   light(job);
 }
+function firstLine(pieces) {
+  const n = pieces.findIndex(p => p.includes("\n"));
+  return n < 0 ? pieces : [...pieces.slice(0, n), pieces[n].split("\n")[0]];
+}
 function tokens(pieces, chosen) {
+  // the results written for v2 and v3, and the line of the chosen label
   const whole = pieces.join(""),
     marks = [];
-  for (const m of whole.matchAll(/^(\d+): (?:.*?)( Result: .*)?$/gm)) {
+  for (const m of whole.matchAll(/^(\d+|[A-Za-z]|Move): (?:.*?)( Result: .*)?$/gm)) {
     if (m[2]) marks.push([m.index + m[0].length - m[2].length, m.index + m[0].length, "result"]);
-    if (+m[1] === chosen) marks.push([m.index, m.index + m[0].length, "chosen"]);
+    if (m[1] === chosen) marks.push([m.index, m.index + m[0].length, "chosen"]);
   }
   let at = 0;
   return pieces.map(p => {
@@ -1259,9 +1333,13 @@ async function status() {
         ? t.ready(s.model)
         : s.state === "loading"
           ? t.loading
-          : s.state === "reading"
-            ? t.reading(s.detail)
-            : t.error(s.detail);
+          : s.state === "downloading"
+            ? t.downloading(s.detail)
+            : s.state === "reading"
+              ? t.reading(s.detail)
+              : s.detail.startsWith("ConnectionError")
+                ? t.notDownloaded
+                : t.error(s.detail);
     m.className = s.state === "ready" ? "" : s.state === "error" ? "error" : "wait";
     if (!alive) location.reload(); // the demo was started again
   } catch {

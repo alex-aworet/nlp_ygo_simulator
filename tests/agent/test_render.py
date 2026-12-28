@@ -2,7 +2,7 @@
 from src.engine.cards import CardData, Kind
 from src.engine.state import Phase, Pos
 from src.agent.positions import Position
-from src.agent.render import move_labels, render_turn
+from src.agent.render import LETTERS, move_labels, option_labels, render_turn
 
 OX = CardData(1, "Battle Ox", Kind.MONSTER, level=4, atk=1700, defense=1000)
 SECRET = CardData(2, "Secret Monster", Kind.MONSTER, level=4, atk=1234, defense=999)
@@ -42,6 +42,15 @@ def test_labels_are_padded_and_prefix_free():
     assert labels[0] == "00" and labels[11] == "11"
     assert len({len(x) for x in labels}) == 1
     assert move_labels([{"index": i} for i in range(3)]) == ["0", "1", "2"]
+
+
+def test_letters_give_one_character_whatever_the_length_of_the_list():
+    moves = [{"index": i} for i in range(30)]
+    labels = move_labels(moves, letters=True)
+    assert labels[0] == "A" and labels[25:28] == ["Z", "a", "b"] and len(set(labels)) == 30
+    assert option_labels(len(LETTERS) + 1, letters=True)[0] == "00"        # beyond 52 options: numbers
+    eng = board()
+    assert "Legal moves:\nA: " in render_turn(eng.view(0), eng.moves_for(0), letters=True)
 
 
 def test_retry_error_is_shown():

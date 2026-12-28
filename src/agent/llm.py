@@ -21,16 +21,19 @@ Speed. On a laptop CPU, reading the prompt (prefill) dominates. The system promp
 examples are identical at every decision, so their key/value cache is computed once and reused
 ("prefix caching"); a decision then only pays for its own board and moves. A `Session` is one
 conversation: text appended to it extends the cache, so a tool result added after the board does
-not make the model re-read the board.
+not make the model re-read the board. With `prefix_dir`, what the model has read of a prefix
+is also kept in a file: the next run loads it in a second instead of reading it again.
 
 Memory. The weights are stored in bfloat16 (2 bytes per number) and used in float32 (4 bytes), which
 is much faster on this CPU: about 6 GB for the 1.5B. With `low_memory=True` they stay in bfloat16
 and each layer is converted to float32 only while it computes: 3.6 GB for the whole process. Every
 bfloat16 number is also a float32 number, so nothing is rounded and the answers are the same.
 """
+import hashlib
 import os
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 DEFAULT_MODEL = "mistral-medium-latest"            # every command without --model (mistral.py)
 LOCAL_MODEL = "Qwen/Qwen2.5-0.5B-Instruct"         # the smallest local model
@@ -91,7 +94,7 @@ def compute_in_float32(model) -> None:
 
 class LocalLLM:
     def __init__(self, model_id: str = LOCAL_MODEL, threads: int = 6, dtype: str = "float32",
-                 low_memory: bool = False):
+                 low_memory: bool = False, prefix_dir: Path | None = None):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -115,6 +118,7 @@ class LocalLLM:
         eos = self.model.generation_config.eos_token_id
         self.stop_ids = {self.end_id, *(eos if isinstance(eos, list) else [eos])} - {None}
         self._prefixes: dict[str, tuple] = {}
+        self.prefix_dir, self.precision = prefix_dir, "low memory" if low_memory else dtype
 
     # ---------------------------------------------------------------- tokens
     def encode(self, text: str) -> list[int]:
@@ -146,13 +150,46 @@ class LocalLLM:
     def session(self, prefix: str) -> "Session":
         """A conversation that starts with `prefix` (computed once, then reused)."""
         if prefix not in self._prefixes:
-            ids = self.encode(prefix)
             t0 = time.perf_counter()
-            logits, cache = self._forward(ids, self.new_cache())
-            self._prefixes[prefix] = (cache, len(ids), logits, time.perf_counter() - t0)
+            cache, logits = self._load_prefix(prefix) or self._read_prefix(prefix)
+            self._prefixes[prefix] = (cache, cache.get_seq_length(), logits, time.perf_counter() - t0)
         cache, n, logits, _ = self._prefixes[prefix]
         crop_to(cache, n)                   # drop whatever the previous session appended
         return Session(self, cache, n, logits)
+
+    def _prefix_file(self, prefix: str) -> Path | None:
+        """The file of a prefix. Its name changes with all that the numbers depend on."""
+        if self.prefix_dir is None:
+            return None
+        import transformers
+        key = (self.model_id, self.revision, self.precision, self.torch.__version__, transformers.__version__, prefix)
+        return Path(self.prefix_dir) / f"{hashlib.sha256(repr(key).encode()).hexdigest()[:20]}.pt"
+
+    def _read_prefix(self, prefix: str) -> tuple:
+        logits, cache = self._forward(self.encode(prefix), self.new_cache())
+        path = self._prefix_file(prefix)
+        if path:
+            part = path.with_suffix(".part")        # a run that is stopped here leaves no half file
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                self.torch.save({"logits": logits, "layers": [(x.keys, x.values) for x in cache.layers]}, part)
+                os.replace(part, path)
+            except (OSError, RuntimeError) as e:    # a full disk, for example: the model works without the file
+                print(f"What the model has read is not kept: {e}")
+        return cache, logits
+
+    def _load_prefix(self, prefix: str) -> tuple | None:
+        path = self._prefix_file(prefix)
+        if path is None or not path.exists():
+            return None
+        cache = self.new_cache()
+        try:
+            saved = self.torch.load(path, weights_only=True)
+            for i, (keys, values) in enumerate(saved["layers"]):
+                cache.update(keys, values, i)
+            return cache, saved["logits"]
+        except Exception:                           # a damaged file: the prefix is read again
+            return None
 
 
 def load_llm(model_id: str = DEFAULT_MODEL, threads: int = 6):
@@ -181,6 +218,11 @@ class Session:
         self.length += len(ids)
         self.prefill_tokens += len(ids)
         self.prefill_s += time.perf_counter() - t0
+
+    def rewind(self, length: int) -> None:
+        """Forget what was read after the first `length` tokens (a value of self.length seen before):
+        another text can then follow the same beginning without reading it again."""
+        self.length = length
 
     def score(self, options: list[str], end: bool = False) -> list[float]:
         """log P(option | session) for each option, without changing the session.
@@ -217,6 +259,38 @@ class Session:
         walk(tree, (), self.logits)
         crop_to(self.cache, self.length)
         return [total[tuple(s)] for s in seqs]
+
+    def score_each(self, texts: list[str], options: list[str]) -> list[list[float]]:
+        """log P(option | session, text) for each text, as if each one alone followed the session, which
+        does not change. The options are one token long.
+
+        The texts are read in a single pass, which is much faster than one pass per text: with the
+        attention mask below, a token sees what the session has read and the beginning of its own text,
+        not the other texts; and every text has the positions that follow the session."""
+        llm, torch = self.llm, self.llm.torch
+        seqs, opts = [llm.encode(t) for t in texts], [llm.encode(o) for o in options]
+        if any(len(o) != 1 for o in opts):
+            raise ValueError("score_each takes options of one token")
+        t0, n = time.perf_counter(), sum(map(len, seqs))
+        mask = torch.zeros(1, 1, n, self.length + n, dtype=torch.bool)
+        mask[..., :self.length] = True
+        ends, at = [], 0
+        for s in seqs:
+            own = slice(self.length + at, self.length + at + len(s))
+            mask[0, 0, at:at + len(s), own] = torch.ones(len(s), len(s), dtype=torch.bool).tril()
+            at += len(s)
+            ends.append(at - 1)
+        crop_to(self.cache, self.length)
+        with torch.inference_mode():
+            out = llm.model(input_ids=torch.tensor([[t for s in seqs for t in s]]), cache=self.cache,
+                            position_ids=torch.cat([torch.arange(len(s)) + self.length for s in seqs])[None],
+                            attention_mask={"full_attention": mask}, use_cache=True,
+                            logits_to_keep=torch.tensor(ends))
+        logp = torch.log_softmax(out.logits[0].float(), dim=-1)
+        crop_to(self.cache, self.length)
+        self.prefill_tokens += n
+        self.prefill_s += time.perf_counter() - t0
+        return [[float(row[o[0]]) for o in opts] for row in logp]
 
     def generate(self, max_new_tokens: int = 16, stop: tuple[str, ...] = ("\n",)) -> str:
         """Greedy decoding; the generated text is NOT appended to the session."""
