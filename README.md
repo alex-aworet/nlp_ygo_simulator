@@ -225,6 +225,9 @@ and its answer, one token with the probability of each move number.
    works. Outside the battles, v3 has no list of moves: the page shows its question for each move, with
    the probability of a "yes".
 
+- The first start on a computer downloads the model (3.1 GB, about 20 minutes at 20 Mbit/s), and
+  the page shows the progress. After that, the demo needs no network. It takes about 4 GB of free
+  memory.
 - The agent is ready after about a minute, then takes 10 to 15 s per decision, and up to 30 s for v3,
   which reads more. In the first part it thinks while people vote, and prepares the next position while
   they look at the answers.

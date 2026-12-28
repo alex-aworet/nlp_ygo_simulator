@@ -17,6 +17,7 @@ is asked of each move alone whether it is the best one, it shows the questions a
 
 The page is served by Python's standard library, on this computer only: demo.html (structure),
 demo.css (look), scene.js (the table) and demo.js (what happens). It loads nothing from the web.
+The first start on a computer downloads the model; after that, the demo needs no network.
 """
 import argparse
 import itertools
@@ -26,10 +27,13 @@ import queue
 import random
 import re
 import socket
+import subprocess
+import sys
 import threading
 import time
 import webbrowser
 from datetime import datetime
+from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
@@ -37,6 +41,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from src.agent import battle_bench, lookup
 from src.agent.duel import seen_by
 from src.agent.game_analysis import V2, V3
+from src.agent.llm import REVISIONS
 from src.agent.outcomes import battle_result, result_text, verdict_of
 from src.agent.players import FINAL_MODEL, make_agent
 from src.agent.prompts import judge_question
@@ -164,8 +169,8 @@ class Brain:
     nobody waits for the model. The first launch keeps them all in PREFIX_DIR, and the next ones load them.
     """
 
-    def __init__(self, load, warm_up: bool = True):
-        self.load, self.llm = load, None
+    def __init__(self, load, warm_up: bool = True, fetch=None):
+        self.load, self.fetch, self.llm = load, fetch, None
         self.state, self.detail = "loading", ""
         self._tasks, self._order = queue.PriorityQueue(), itertools.count()
         if warm_up:
@@ -185,8 +190,15 @@ class Brain:
         if k + 1 < len(prefixes):
             self.ask(SPARE, lambda llm: self._read_prompt(llm, version, k + 1))
 
+    def _received(self, here: float, whole: float | None) -> None:
+        """GB of the model that have arrived, and in all when it is known."""
+        self.state, self.detail = "downloading", f"{here:.1f}" + (f" / {whole}" if whole else "")
+
     def _run(self) -> None:
         try:
+            if self.fetch:                          # the model is not on this computer yet
+                self.fetch(self._received)
+                self.state, self.detail = "loading", ""
             self.llm = self.load()
         except Exception as e:                      # shown on the page: most often, not enough memory
             self.state, self.detail = "error", f"{type(e).__name__}: {e}"
@@ -409,8 +421,8 @@ class Duel:
 class Demo:
     """What the page asks for, as plain functions (the HTTP part is below)."""
 
-    def __init__(self, load, model: str, warm_up: bool = True):
-        self.brain, self.model = Brain(load, warm_up), model
+    def __init__(self, load, model: str, warm_up: bool = True, fetch=None):
+        self.brain, self.model = Brain(load, warm_up, fetch), model
         self.positions, self.duel = Positions(self.brain), None
 
     def get(self, path: str, q: dict) -> dict:
@@ -489,6 +501,53 @@ def handler(demo: Demo, port: int):
     return Handler
 
 
+# --------------------------------------------------------------------------- the first start
+NO_DECKS = """The playable decks are not built yet (they are not in git). Run once:
+  python data/export_cards.py
+  python src/engine/build_decks.py
+  python -m src.engine.adapt_decks --seed 42
+Then start the demo again."""
+DOWNLOAD_GB = {"Qwen/Qwen2.5-1.5B-Instruct": 3.1, "Qwen/Qwen2.5-0.5B-Instruct": 1.0}
+NEEDED = ("config.json", "tokenizer_config.json", "tokenizer.json", "model.safetensors")
+GET = ("import sys; from huggingface_hub import snapshot_download; "
+       "snapshot_download(sys.argv[1], revision=sys.argv[2] or None)")
+
+
+def on_this_computer(model: str) -> bool:
+    """Is the model in a folder, or in the Hugging Face cache? A file gets its name there only when
+    it is complete, so a download that was cut does not count."""
+    from huggingface_hub import try_to_load_from_cache
+    return Path(model).is_dir() or all(
+        isinstance(try_to_load_from_cache(model, name, revision=REVISIONS.get(model)), str)
+        for name in NEEDED)
+
+
+def gigabytes(folder: Path, but: set[Path]) -> float:
+    """Size of the files of a folder while they arrive, without the ones in `but`."""
+    total = 0
+    for f in folder.rglob("*"):
+        try:
+            total += 0 if f in but or f.is_symlink() else f.stat().st_size
+        except OSError:                             # a temporary file that has just got its name
+            pass
+    return total / 1e9
+
+
+def download(model: str, received) -> None:
+    """Get the model from Hugging Face. Another process does it, because this one stays offline: once
+    the model is here, a slow or missing network cannot stop the demo."""
+    from huggingface_hub import constants
+    folder = Path(constants.HF_HUB_CACHE) / f"models--{model.replace('/', '--')}"
+    left = set(folder.rglob("*.incomplete"))        # by a download that was cut: never used again
+    with subprocess.Popen([sys.executable, "-c", GET, model, REVISIONS.get(model) or ""],
+                          env={**os.environ, "HF_HUB_OFFLINE": "0"}) as process:
+        while process.poll() is None:
+            received(gigabytes(folder, left), DOWNLOAD_GB.get(model))
+            time.sleep(1)
+    if process.returncode:
+        raise ConnectionError("the model could not be downloaded, the terminal says why")
+
+
 def serve(demo: Demo, port: int) -> ThreadingHTTPServer:
     """The server, on 127.0.0.1 only: nobody else on the network can open the page."""
     server = ThreadingHTTPServer(("127.0.0.1", port), BaseHTTPRequestHandler)
@@ -517,15 +576,22 @@ def main(argv=None) -> None:
         if not a.no_browser:
             webbrowser.open(url)
         return
+    if not all(Path(path).exists() for path in DECKS.values()):
+        raise SystemExit(NO_DECKS)
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    first = not on_this_computer(a.model)
 
     def load():
         from src.agent.llm import LocalLLM
         return LocalLLM(a.model, low_memory=True, prefix_dir=PREFIX_DIR)
 
-    server = serve(Demo(load, a.model.split("/")[-1]), a.port)
-    print(f"The demo is on {url}\nThe model takes about a minute to be ready, and a few minutes the first time: "
-          "it reads its instructions. Ctrl+C to stop.")
+    fetch = partial(download, a.model) if first else None
+    server = serve(Demo(load, a.model.split("/")[-1], fetch=fetch), a.port)
+    print(f"The demo is on {url}\n"
+          + ("First start on this computer: the model is downloaded once, the page shows the progress.\n"
+             if first else "")
+          + "The model takes about a minute to be ready, and a few minutes the first time: it reads its "
+            "instructions. Ctrl+C to stop.")
     if not a.no_browser:
         webbrowser.open(url)
     try:
